@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
-  ROLE_LABELS,
   canAccessModule,
   listModuleRegistry,
   type ModuleKey,
@@ -111,14 +110,6 @@ function formatIndonesianDate(now: Date): string {
   }).format(now);
 }
 
-function getGreeting(now: Date): string {
-  const hour = now.getHours();
-  if (hour < 11) return 'Selamat pagi';
-  if (hour < 15) return 'Selamat siang';
-  if (hour < 18) return 'Selamat sore';
-  return 'Selamat malam';
-}
-
 /**
  * Portal SSO SMK Tiara Nusa One.
  *
@@ -136,9 +127,7 @@ export default async function ModulPage() {
   }
 
   const now = new Date();
-  const roleLabel = user.roles.map((role) => ROLE_LABELS[role]).join(', ');
   const dateLabel = formatIndonesianDate(now);
-  const greeting = getGreeting(now);
 
   // Saring hanya modul website tujuan (tanpa HUMANIS) yang boleh diakses role pengguna
   const accessibleWebsites = listModuleRegistry()
@@ -152,41 +141,7 @@ export default async function ModulPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* Banner sapaan utama + CTA Masuk Dashboard */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-6 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-navy sm:text-[28px]">
-            {greeting}, {user.displayName}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            <span className="font-semibold text-navy">{roleLabel}</span> &bull; {dateLabel}
-          </p>
-        </div>
-
-        <Link
-          href="/dashboard"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-surface transition-colors hover:bg-navy/90"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-4 w-4"
-            aria-hidden="true"
-          >
-            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-            <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          </svg>
-          <span>Masuk Dashboard</span>
-        </Link>
-      </section>
-
-      {/* Baris tengah: Perlu tindakan Anda & Terakhir dibuka */}
+      {/* Baris atas: Perlu tindakan Anda & Terakhir dibuka */}
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Perlu tindakan Anda */}
         <section
@@ -332,7 +287,7 @@ export default async function ModulPage() {
               return (
                 <li key={entry.key} className="flex flex-col">
                   <div className="flex flex-col items-center gap-3 rounded-2xl bg-navy p-3 shadow-xs transition-transform duration-200 hover:-translate-y-1">
-                    <div className="flex aspect-square w-full items-center justify-center rounded-xl bg-cream p-3">
+                    <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-cream">
                       <SsoModuleArtwork moduleKey={entry.key} />
                     </div>
 
