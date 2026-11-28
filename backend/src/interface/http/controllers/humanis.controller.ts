@@ -58,9 +58,20 @@ const CreatePeriodSchema = z.object({
 
 const UpdateSchoolProfileSchema = z.object({
   schoolName: z.string().trim().min(3).max(120),
-  address: z.string().trim().min(5).max(300),
+  schoolType: z.string().trim().min(2).max(120).optional(),
+  motto: z.string().trim().min(2).max(120).optional(),
+  npsn: z.string().trim().min(4).max(32).optional(),
+  globalQualityTarget: z.coerce.number().min(1).max(100).optional(),
+  academicYearLabel: z.string().trim().min(4).max(32).optional(),
+  major1: z.string().trim().max(120).optional(),
+  major2: z.string().trim().max(120).optional(),
   principalName: z.string().trim().min(3).max(120),
-  reportHeaderNote: z.string().trim().min(3).max(200),
+  principalNrks: z.string().trim().max(40).optional(),
+  phone: z.string().trim().max(40).optional(),
+  email: z.string().trim().max(120).optional(),
+  website: z.string().trim().max(120).optional(),
+  address: z.string().trim().min(5).max(300),
+  reportHeaderNote: z.string().trim().min(3).max(200).optional(),
 });
 
 async function readJsonBody(request: Request): Promise<unknown> {

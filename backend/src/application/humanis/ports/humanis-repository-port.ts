@@ -66,8 +66,19 @@ export type ExecutiveReflection = {
 
 export type SchoolProfile = {
   readonly schoolName: string;
-  readonly address: string;
+  readonly schoolType: string;
+  readonly motto: string;
+  readonly npsn: string;
+  readonly globalQualityTarget: number;
+  readonly academicYearLabel: string;
+  readonly major1: string;
+  readonly major2: string;
   readonly principalName: string;
+  readonly principalNrks: string;
+  readonly phone: string;
+  readonly email: string;
+  readonly website: string;
+  readonly address: string;
   readonly reportHeaderNote: string;
   readonly updatedAt: string;
 };

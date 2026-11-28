@@ -637,9 +637,20 @@ export class HumanisService {
   async updateSchoolProfile(input: {
     readonly sessionToken: string | undefined;
     readonly schoolName: string;
-    readonly address: string;
+    readonly schoolType?: string;
+    readonly motto?: string;
+    readonly npsn?: string;
+    readonly globalQualityTarget?: number;
+    readonly academicYearLabel?: string;
+    readonly major1?: string;
+    readonly major2?: string;
     readonly principalName: string;
-    readonly reportHeaderNote: string;
+    readonly principalNrks?: string;
+    readonly phone?: string;
+    readonly email?: string;
+    readonly website?: string;
+    readonly address: string;
+    readonly reportHeaderNote?: string;
     readonly requestId?: string;
   }): Promise<SchoolProfile> {
     const user = await this.requireHumanisUser(input.sessionToken);
@@ -650,11 +661,23 @@ export class HumanisService {
       );
     }
 
+    const current = await this.repository.getSchoolProfile();
     const saved = await this.repository.updateSchoolProfile({
       schoolName: input.schoolName.trim(),
-      address: input.address.trim(),
+      schoolType: input.schoolType?.trim() || current.schoolType,
+      motto: input.motto?.trim() || current.motto,
+      npsn: input.npsn?.trim() || current.npsn,
+      globalQualityTarget: input.globalQualityTarget ?? current.globalQualityTarget,
+      academicYearLabel: input.academicYearLabel?.trim() || current.academicYearLabel,
+      major1: input.major1?.trim() || current.major1,
+      major2: input.major2?.trim() || current.major2,
       principalName: input.principalName.trim(),
-      reportHeaderNote: input.reportHeaderNote.trim(),
+      principalNrks: input.principalNrks?.trim() || current.principalNrks,
+      phone: input.phone?.trim() || current.phone,
+      email: input.email?.trim() || current.email,
+      website: input.website?.trim() || current.website,
+      address: input.address.trim(),
+      reportHeaderNote: input.reportHeaderNote?.trim() || current.reportHeaderNote,
       updatedAt: new Date().toISOString(),
     });
 

@@ -181,8 +181,19 @@ export class InMemoryHumanisRepository implements HumanisRepository {
 
   private schoolProfile: SchoolProfile = {
     schoolName: 'SMK Tiara Nusa One',
-    address: 'Alamat sekolah contoh (Data Demo)',
+    schoolType: 'SMK (Sekolah Menengah Kejuruan)',
+    motto: 'HUMANIS',
+    npsn: '90000001',
+    globalQualityTarget: 95,
+    academicYearLabel: '2026/2027',
+    major1: 'Teknik Jaringan Komputer dan Telekomunikasi',
+    major2: 'Manajemen Perkantoran dan Layanan Bisnis',
     principalName: 'Demo Kepala Sekolah',
+    principalNrks: '9000000000000001',
+    phone: '(021) 0000-0000 (Data Demo)',
+    email: 'demo-sekolah@example.sch.id',
+    website: 'smktiaranusa.sch.id',
+    address: 'Alamat sekolah contoh (Data Demo)',
     reportHeaderNote: 'Laporan Kinerja Internal Berbasis Nilai HUMANIS (Data Demo)',
     updatedAt: '2026-11-20T10:00:00.000Z',
   };
