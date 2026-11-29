@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { listModuleRegistry } from '@humanis/backend';
 import { DevSessionPanel } from '@/components/auth/dev-session-panel';
 import { SsoLoginForm, type DemoAccountHint } from '@/components/auth/sso-login-form';
 import { getDemoSsoPassword, getServices } from '@/lib/server/services';
@@ -9,12 +10,36 @@ export const metadata: Metadata = {
   title: 'Masuk',
 };
 
+const OIDC_CLIENT_LABELS: Readonly<Record<string, string>> = {
+  'sentra-tu': 'SENTRA Tata Usaha',
+  'tracer-study': 'Tracer Study',
+  'epoint-app': 'E-Point',
+  'presta-app': 'Presta',
+  'riasec-app': 'RIASEC',
+  'eraport-app': 'E-Raport',
+  'spmb-app': 'SPMB',
+};
+
 function safeReturnPath(value: string | string[] | undefined): string | null {
   const raw = Array.isArray(value) ? value[0] : value;
   if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) {
     return null;
   }
   return raw;
+}
+
+function resolveOidcTargetLabel(returnTo: string | null): string | null {
+  if (!returnTo || !returnTo.startsWith('/api/oidc/authorize')) {
+    return null;
+  }
+  try {
+    const parsed = new URL(returnTo, 'http://localhost');
+    const clientId = parsed.searchParams.get('client_id');
+    if (!clientId) return 'Aplikasi Bidang';
+    return OIDC_CLIENT_LABELS[clientId] ?? clientId;
+  } catch {
+    return 'Aplikasi Bidang';
+  }
 }
 
 export default async function MasukPage({
@@ -32,6 +57,15 @@ export default async function MasukPage({
   const services = getServices();
   const isDemoMode = services.env.nodeEnv !== 'production';
   const harnessEnabled = services.env.devSessionHarnessEnabled;
+  const moduleCount = listModuleRegistry().length;
+  const storageLabel = services.env.databaseUrl ? 'PostgreSQL Terhubung' : 'Mode Demo Lokal';
+  const oidcTargetLabel = resolveOidcTargetLabel(returnTo);
+  const serverDateLabel = new Intl.DateTimeFormat('id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'Asia/Jakarta',
+  }).format(new Date());
 
   let demoAccounts: DemoAccountHint[] = [];
   if (isDemoMode) {
@@ -58,12 +92,16 @@ export default async function MasukPage({
   }
 
   return (
-    <main className="flex min-h-screen w-full flex-col items-center justify-center bg-cream px-4 py-8 sm:px-6 lg:px-10">
-      <div className="w-full max-w-[1040px]">
+    <main className="auth-stage flex min-h-screen w-full flex-col items-center justify-center px-3 py-4 sm:px-6 sm:py-8 lg:px-10">
+      <div className="w-full max-w-[1060px]">
         <SsoLoginForm
           demoAccounts={demoAccounts}
           demoPassword={getDemoSsoPassword()}
           returnTo={returnTo}
+          moduleCount={moduleCount}
+          storageLabel={storageLabel}
+          oidcTargetLabel={oidcTargetLabel}
+          serverDateLabel={serverDateLabel}
         />
 
         {harnessEnabled ? (
