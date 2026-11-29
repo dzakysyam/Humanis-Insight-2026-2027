@@ -19,26 +19,36 @@ const PORTAL_META: Record<
     readonly externalUrl?: string;
   }
 > = {
-  TATA_USAHA: { title: 'Tata Usaha', subtitle: 'Keuangan & Arsip', order: 1 },
-  ERAPORT: { title: 'E-raport', subtitle: 'Raport Siswa', order: 2 },
+  TATA_USAHA: {
+    title: 'Tata Usaha',
+    subtitle: 'Keuangan & Arsip',
+    order: 1,
+    externalUrl: process.env.SENTRA_APP_URL?.trim() || 'http://localhost:3100/dashboard',
+  },
+  ERAPORT: {
+    title: 'E-raport',
+    subtitle: 'Raport Siswa',
+    order: 2,
+    externalUrl: process.env.ERAPORT_APP_URL?.trim() || undefined,
+  },
   RIASEC: {
     title: 'Riasec',
     subtitle: 'Minat & Bakat',
     order: 3,
-    externalUrl: 'https://riasec.smktiaranusa.sch.id/pages/bk/dashboard.php',
+    externalUrl: process.env.RIASEC_APP_URL?.trim() || 'https://riasec.smktiaranusa.sch.id/pages/bk/dashboard.php',
   },
   EPOINT: {
     title: 'E-point',
     subtitle: 'Tata Tertib & Poin',
     order: 4,
-    externalUrl: 'https://epoint.smktiaranusa.sch.id',
+    externalUrl: process.env.EPOINT_APP_URL?.trim() || 'https://epoint.smktiaranusa.sch.id',
   },
   ALUMNI: { title: 'Alumni', subtitle: 'Tracer Study & Karier', order: 5 },
   PRESTA: {
     title: 'Presta',
     subtitle: 'Presensi & Kehadiran',
     order: 6,
-    externalUrl: 'https://presta.smktiaranusa.sch.id/index.php?route=admin/dashboard',
+    externalUrl: process.env.PRESTA_APP_URL?.trim() || 'https://presta.smktiaranusa.sch.id/index.php?route=admin/dashboard',
   },
 };
 

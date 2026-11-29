@@ -17,6 +17,9 @@ export { createAdminRbacController } from './interface/http/controllers/admin-rb
 export { createStudentMeController } from './interface/http/controllers/student-me.controller';
 export { createHumanisController } from './interface/http/controllers/humanis.controller';
 export { createFieldReportsController } from './interface/http/controllers/field-reports.controller';
+export { createOidcController } from './interface/http/controllers/oidc.controller';
+export { createIntegrationsController } from './interface/http/controllers/integrations.controller';
+export { signRs256Jwt, verifyRs256Jwt } from './infrastructure/oidc/rsa-keypair';
 export {
   DEMO_SSO_PASSWORD,
   InMemoryIdentityRepository,

@@ -19,23 +19,24 @@ import type { SessionIssuer } from '../../application/authorization/ports/sessio
 import type { SessionProvider } from '../../application/authorization/ports/session-port';
 import { loadEnv, type AppEnv } from '../../infrastructure/config/env';
 import { LoggingAuditSink } from '../../infrastructure/audit/logging-audit-sink';
+import { DistributedLoginRateLimiter } from '../../infrastructure/auth/distributed-rate-limiter';
 import { InMemoryIdentityRepository } from '../../infrastructure/auth/in-memory-identity-repository';
 import { LoginRateLimiter } from '../../infrastructure/auth/login-rate-limiter';
+import { PrismaIdentityRepository } from '../../infrastructure/auth/prisma-identity-repository';
 import { ScryptPasswordHasher } from '../../infrastructure/auth/scrypt-password-hasher';
 import { InMemoryHumanisRepository } from '../../infrastructure/humanis/in-memory-humanis-repository';
+import { PrismaHumanisRepository } from '../../infrastructure/humanis/prisma-humanis-repository';
+import { OidcProviderService } from '../../infrastructure/oidc/oidc-provider-service';
+import { loadRsaSigningMaterial, type RsaSigningMaterial } from '../../infrastructure/oidc/rsa-keypair';
+import type { PrismaClient } from '../../infrastructure/persistence/generated/prisma/client';
+import { FieldIntegrationInboxService } from '../../infrastructure/reporting/field-integration-inbox';
 import { CookieSessionProvider } from '../../infrastructure/session/cookie-session-provider';
 import { HmacSessionIssuer } from '../../infrastructure/session/hmac-session-issuer';
 import { verifySessionToken } from '../../infrastructure/session/hmac-session-token';
 import { InMemorySessionRevocationStore } from '../../infrastructure/session/in-memory-session-revocation';
+import { LiveIdentitySessionProvider } from '../../infrastructure/session/live-session-provider';
 
-/**
- * Composition root.
- *
- * Satu tempat seluruh dependency dirangkai. Controller dan route handler
- * hanya menerima objek yang sudah dirangkai, bukan membuat dependency
- * sendiri di dalam request.
- */
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 
 export type AppServices = {
   readonly env: AppEnv;
@@ -48,8 +49,12 @@ export type AppServices = {
   readonly humanisService: HumanisService;
   readonly humanisRepository: HumanisRepository;
   readonly fieldReports: FieldReportService | null;
+  readonly fieldIntegrationInbox: FieldIntegrationInboxService;
+  readonly oidcProvider: OidcProviderService;
+  readonly signingKeys: RsaSigningMaterial | null;
   readonly identityRepository: IdentityRepository;
   readonly loginRateLimiter: LoginRateLimiter;
+  readonly distributedRateLimiter: DistributedLoginRateLimiter;
   readonly sessionProvider: SessionProvider;
   readonly sessionIssuer: SessionIssuer;
   readonly revokeSessionToken: (token: string | undefined) => void;
@@ -58,37 +63,58 @@ export type AppServices = {
 
 export type CreateServicesOptions = {
   readonly env?: AppEnv;
+  readonly prisma?: PrismaClient;
   readonly databaseProbe?: DatabaseProbe;
   readonly sessionProvider?: SessionProvider;
   readonly sessionIssuer?: SessionIssuer;
   readonly identityRepository?: IdentityRepository;
+  readonly humanisRepository?: HumanisRepository;
   readonly passwordHasher?: PasswordHasher;
   readonly audit?: AuditSink;
   readonly fieldGateway?: FieldDecisionGateway;
   readonly fieldIntegrationKey?: string;
+  readonly fetcher?: typeof fetch;
 };
 
 export function createServices(options: CreateServicesOptions = {}): AppServices {
   const env = options.env ?? loadEnv();
+  const prisma = options.prisma;
 
-  // Pada produksi, loadEnv sudah menolak SESSION_SECRET yang kosong.
-  // Di luar produksi dipakai secret acak sementara supaya sesi tetap
-  // ditandatangani dengan nilai yang tidak bisa ditebak, tanpa pernah
-  // memakai secret kosong.
   const sessionSecret = env.sessionSecret ?? randomBytes(32).toString('base64url');
+  const signingKeys = loadRsaSigningMaterial(env.oidcPrivateKeyPem ?? undefined, env.nodeEnv);
+  const oidcIssuer = (env.oidcIssuer ?? env.appBaseUrl).replace(/\/$/, '');
+  const serviceAudience = env.serviceAudience ?? 'smk-tiara-nusa-services';
+  const accountMax = env.loginRateLimitAccountMax ?? 10;
+  const ipMax = env.loginRateLimitIpMax ?? 60;
+  const windowSeconds = env.loginRateLimitWindowSeconds ?? 300;
+  const trustProxy = env.trustProxy ?? false;
 
   const revocationStore = new InMemorySessionRevocationStore();
-  const sessionProvider =
-    options.sessionProvider ?? new CookieSessionProvider(sessionSecret, revocationStore);
-  const sessionIssuer = options.sessionIssuer ?? new HmacSessionIssuer(sessionSecret);
   const passwordHasher = options.passwordHasher ?? new ScryptPasswordHasher();
   const identityRepository =
-    options.identityRepository ?? new InMemoryIdentityRepository(passwordHasher);
-  const humanisRepository = new InMemoryHumanisRepository();
-  const loginRateLimiter = new LoginRateLimiter();
+    options.identityRepository ??
+    (prisma ? new PrismaIdentityRepository(prisma) : new InMemoryIdentityRepository(passwordHasher));
+  const humanisRepository =
+    options.humanisRepository ??
+    (prisma ? new PrismaHumanisRepository(prisma) : new InMemoryHumanisRepository());
+
+  const baseSessionProvider =
+    options.sessionProvider ?? new CookieSessionProvider(sessionSecret, revocationStore);
+  const sessionProvider = options.sessionProvider
+    ? options.sessionProvider
+    : new LiveIdentitySessionProvider(baseSessionProvider, identityRepository);
+  const sessionIssuer = options.sessionIssuer ?? new HmacSessionIssuer(sessionSecret);
+
+  const loginRateLimiter = new LoginRateLimiter(accountMax, windowSeconds * 1000);
+  const distributedRateLimiter = new DistributedLoginRateLimiter(prisma, {
+    accountMaxAttempts: accountMax,
+    ipMaxAttempts: ipMax,
+    windowSeconds,
+    trustProxy,
+  });
 
   const audit = options.audit ?? new LoggingAuditSink();
-  // Simulasi hanya untuk lokal dengan kunci yang disetel eksplisit; tidak tersedia pada produksi.
+
   const fieldKey = options.fieldIntegrationKey ?? process.env.FIELD_SIMULATION_KEY;
   const fieldReports =
     env.nodeEnv !== 'production' && fieldKey && fieldKey.length >= 32
@@ -98,6 +124,29 @@ export function createServices(options: CreateServicesOptions = {}): AppServices
           fieldKey,
         )
       : null;
+
+  const oidcProvider = new OidcProviderService(
+    oidcIssuer,
+    signingKeys,
+    sessionProvider,
+    identityRepository,
+    audit,
+    (sid) => revocationStore.isRevoked(sid),
+    prisma,
+  );
+
+  const fieldIntegrationInbox = new FieldIntegrationInboxService(
+    oidcIssuer,
+    serviceAudience,
+    signingKeys,
+    sessionProvider,
+    audit,
+    {
+      SENTRA: env.sentraDecisionCallbackUrl ?? undefined,
+    },
+    prisma,
+    options.fetcher,
+  );
 
   const checkHealth = new CheckHealth({
     service: 'humanis-insight',
@@ -121,8 +170,12 @@ export function createServices(options: CreateServicesOptions = {}): AppServices
     ),
     humanisRepository,
     fieldReports,
+    fieldIntegrationInbox,
+    oidcProvider,
+    signingKeys,
     identityRepository,
     loginRateLimiter,
+    distributedRateLimiter,
     sessionProvider,
     sessionIssuer,
     revokeSessionToken: (token: string | undefined) => {

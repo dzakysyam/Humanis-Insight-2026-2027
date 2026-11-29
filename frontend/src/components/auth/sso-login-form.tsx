@@ -43,9 +43,11 @@ function SchoolCrestMark() {
 export function SsoLoginForm({
   demoAccounts,
   demoPassword,
+  returnTo = null,
 }: {
   demoAccounts: readonly DemoAccountHint[];
   demoPassword: string | null;
+  returnTo?: string | null;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<AuthPanelMode>('login');
@@ -89,7 +91,16 @@ export function SsoLoginForm({
         return;
       }
 
-      const destination = body?.data?.destination ?? '/dashboard';
+      const safeReturn =
+        returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') && !returnTo.includes('\\')
+          ? returnTo
+          : null;
+      if (safeReturn && safeReturn.startsWith('/api/oidc/')) {
+        window.location.assign(safeReturn);
+        return;
+      }
+
+      const destination = safeReturn ?? body?.data?.destination ?? '/dashboard';
       startTransition(() => {
         router.push(destination);
         router.refresh();

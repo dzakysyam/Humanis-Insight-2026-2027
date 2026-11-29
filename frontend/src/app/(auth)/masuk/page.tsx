@@ -9,10 +9,24 @@ export const metadata: Metadata = {
   title: 'Masuk',
 };
 
-export default async function MasukPage() {
+function safeReturnPath(value: string | string[] | undefined): string | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) {
+    return null;
+  }
+  return raw;
+}
+
+export default async function MasukPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const returnTo = safeReturnPath(params.returnTo);
   const user = await getCurrentUser();
   if (user) {
-    redirect(user.roles.includes('SISWA') ? '/siswa' : '/dashboard');
+    redirect(returnTo ?? (user.roles.includes('SISWA') ? '/siswa' : '/dashboard'));
   }
 
   const services = getServices();
@@ -22,15 +36,15 @@ export default async function MasukPage() {
   let demoAccounts: DemoAccountHint[] = [];
   if (isDemoMode) {
     const accounts = await services.identityRepository.listAccounts();
-    const seenRole = new Set<string>();
+    const seenKeys = new Set<string>();
     demoAccounts = accounts
       .filter((account) => account.isActive && account.isDemo)
       .filter((account) => {
-        const primary = account.roles[0] ?? '';
-        if (seenRole.has(primary)) {
+        const key = `${account.roles[0] ?? ''}:${account.displayName}`;
+        if (seenKeys.has(key)) {
           return false;
         }
-        seenRole.add(primary);
+        seenKeys.add(key);
         return true;
       })
       .map((account) => ({
@@ -46,7 +60,11 @@ export default async function MasukPage() {
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center bg-cream px-4 py-8 sm:px-6 lg:px-10">
       <div className="w-full max-w-[1040px]">
-        <SsoLoginForm demoAccounts={demoAccounts} demoPassword={getDemoSsoPassword()} />
+        <SsoLoginForm
+          demoAccounts={demoAccounts}
+          demoPassword={getDemoSsoPassword()}
+          returnTo={returnTo}
+        />
 
         {harnessEnabled ? (
           <div className="mx-auto mt-6 max-w-3xl">
