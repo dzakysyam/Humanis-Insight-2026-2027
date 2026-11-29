@@ -30,9 +30,12 @@ model User {
   /// Login identifier pegawai (NIP).
   nip          String?  @unique
   /// Login identifier siswa (NISN).
-  nisn         String?  @unique
-  displayName  String
-  passwordHash String?
+  nisn          String?  @unique
+  displayName   String
+  email         String   @default("")
+  phone         String   @default("")
+  positionTitle String   @default("")
+  passwordHash  String?
   ssoProvider  String   @default("INTERNAL_NIP")
   ssoSubject   String?  @unique
   studentId    String?  @unique

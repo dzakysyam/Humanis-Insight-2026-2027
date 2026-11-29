@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -185,8 +186,14 @@ export function LandingSnapShell({ children }: { children: React.ReactNode }) {
             onClick={() => scrollToSection('tentang')}
             className="flex items-center gap-2.5 text-left"
           >
-            <span className="neu-btn-navy flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-surface">
-              TN
+            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-xs">
+              <Image
+                src="/logo-tiara-nusa.jpg"
+                alt="Logo SMK Tiara Nusa"
+                width={32}
+                height={32}
+                className="h-full w-full object-contain"
+              />
             </span>
             <div>
               <p className="text-sm leading-tight font-bold text-navy">

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
   MODULE_LABELS,
@@ -69,22 +70,28 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
-              <p className="text-xs font-semibold text-navy">{user.displayName}</p>
-              <p className="text-[11px] text-muted">{roleLabels.join(', ')}</p>
-            </div>
-            <div
-              className="hidden h-8 w-8 items-center justify-center rounded-full bg-navy text-xs font-semibold text-cream sm:flex"
-              aria-hidden="true"
+            <Link
+              href="/akun"
+              title="Pengaturan Akun"
+              className="flex items-center gap-3 rounded-xl px-2 py-1 transition-colors hover:bg-cream"
             >
-              {user.displayName
-                .trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((word) => word[0] ?? '')
-                .join('')
-                .toUpperCase()}
-            </div>
+              <div className="hidden text-right sm:block">
+                <p className="text-xs font-semibold text-navy">{user.displayName}</p>
+                <p className="text-[11px] text-muted">{roleLabels.join(', ')}</p>
+              </div>
+              <div
+                className="hidden h-8 w-8 items-center justify-center rounded-full bg-navy text-xs font-semibold text-cream sm:flex"
+                aria-hidden="true"
+              >
+                {user.displayName
+                  .trim()
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((word) => word[0] ?? '')
+                  .join('')
+                  .toUpperCase()}
+              </div>
+            </Link>
             <LogoutButton />
           </div>
         </header>

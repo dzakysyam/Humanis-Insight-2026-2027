@@ -3,6 +3,7 @@ import type {
   IdentityRepository,
   PublicAccount,
   SsoProviderKind,
+  UpdateAccountProfileInput,
 } from '../../application/identity/ports/identity-repository-port';
 import { ROLE_KEYS, type RoleKey } from '../../domain/identity/role';
 import type { PrismaClient } from '../persistence/generated/prisma/client';
@@ -23,6 +24,9 @@ function mapUserToAccount(user: {
   nip: string | null;
   nisn: string | null;
   displayName: string;
+  email: string;
+  phone: string;
+  positionTitle: string;
   passwordHash: string | null;
   ssoProvider: string;
   ssoSubject: string | null;
@@ -40,6 +44,9 @@ function mapUserToAccount(user: {
     identifier,
     identifierKind: isStudent ? 'NISN' : 'NIP',
     displayName: user.displayName,
+    email: user.email,
+    phone: user.phone,
+    positionTitle: user.positionTitle,
     roles,
     ssoProvider: toProviderKind(user.ssoProvider),
     ssoSubject: user.ssoSubject ?? `humanis:${isStudent ? 'nisn' : 'nip'}:${identifier}`,
@@ -96,6 +103,9 @@ export class PrismaIdentityRepository implements IdentityRepository {
         nip: input.identifierKind === 'NIP' ? input.identifier : null,
         nisn: input.identifierKind === 'NISN' ? input.identifier : null,
         displayName: input.displayName,
+        email: input.email,
+        phone: input.phone,
+        positionTitle: input.positionTitle,
         passwordHash: input.passwordHash,
         ssoProvider: input.ssoProvider,
         ssoSubject: input.ssoSubject,
@@ -110,6 +120,30 @@ export class PrismaIdentityRepository implements IdentityRepository {
       include: { userRoles: { include: { role: { select: { key: true } } } } },
     });
     return toPublic(mapUserToAccount(created));
+  }
+
+  async updateProfile(
+    userId: string,
+    input: UpdateAccountProfileInput,
+  ): Promise<PublicAccount | null> {
+    const existing = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!existing) return null;
+
+    const isStudent = Boolean(existing.nisn && !existing.nip);
+    const nextIdentifier = input.identifier.trim();
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        ...(isStudent ? { nisn: nextIdentifier } : { nip: nextIdentifier }),
+        ssoSubject: `${isStudent ? 'humanis:nisn:' : 'humanis:nip:'}${nextIdentifier}`,
+        displayName: input.displayName.trim(),
+        email: input.email.trim(),
+        phone: input.phone.trim(),
+        positionTitle: input.positionTitle.trim(),
+      },
+      include: { userRoles: { include: { role: { select: { key: true } } } } },
+    });
+    return toPublic(mapUserToAccount(updated));
   }
 
   async updateRoles(userId: string, roles: readonly RoleKey[]): Promise<PublicAccount | null> {

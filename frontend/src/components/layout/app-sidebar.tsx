@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -206,8 +207,14 @@ export function AppSidebar({
         }`}
       >
         <div className="mb-4 flex shrink-0 items-center gap-3 border-b border-sidebar-surface pb-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream text-xs font-bold text-navy">
-            TN
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1">
+            <Image
+              src="/logo-tiara-nusa.jpg"
+              alt="Logo SMK Tiara Nusa"
+              width={36}
+              height={36}
+              className="h-full w-full object-contain"
+            />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold tracking-tight text-cream">

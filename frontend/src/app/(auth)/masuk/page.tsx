@@ -22,14 +22,21 @@ const OIDC_CLIENT_LABELS: Readonly<Record<string, string>> = {
 
 function safeReturnPath(value: string | string[] | undefined): string | null {
   const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) {
+  const trimmed = raw?.trim();
+  if (!trimmed || !trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) {
     return null;
   }
-  return raw;
+  return trimmed;
 }
 
 function resolveOidcTargetLabel(returnTo: string | null): string | null {
-  if (!returnTo || !returnTo.startsWith('/api/oidc/authorize')) {
+  if (!returnTo) {
+    return null;
+  }
+  if (returnTo.startsWith('/api/v1/sso/tracer-study')) {
+    return 'Tracer Study';
+  }
+  if (!returnTo.startsWith('/api/oidc/authorize')) {
     return null;
   }
   try {
@@ -45,10 +52,10 @@ function resolveOidcTargetLabel(returnTo: string | null): string | null {
 export default async function MasukPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = await searchParams;
-  const returnTo = safeReturnPath(params.returnTo);
+  const params = searchParams ? await searchParams : {};
+  const returnTo = safeReturnPath(params.returnTo) ?? safeReturnPath(params.next);
   const user = await getCurrentUser();
   if (user) {
     redirect(returnTo ?? (user.roles.includes('SISWA') ? '/siswa' : '/dashboard'));

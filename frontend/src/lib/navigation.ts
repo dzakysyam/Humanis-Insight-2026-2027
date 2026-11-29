@@ -138,6 +138,14 @@ const KEPALA_SEKOLAH_GROUPS: readonly NavGroup[] = [
     key: 'SISTEM',
     items: [
       {
+        label: 'Pengaturan Akun',
+        href: '/akun',
+        description: 'Ubah nama tampilan, NIP/NISN, email, dan kontak pribadi Anda.',
+        icon: 'settings',
+        moduleKey: null,
+        visibleTo: ['KEPALA_SEKOLAH'],
+      },
+      {
         label: 'SSO SMK Tiara Nusa One',
         href: '/modul',
         description: 'Portal SSO lintas aplikasi dan modul sekolah.',
@@ -228,6 +236,14 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         icon: 'users',
         moduleKey: null,
         visibleTo: ['ADMIN'],
+      },
+      {
+        label: 'Pengaturan Akun',
+        href: '/akun',
+        description: 'Ubah nama tampilan, NIP/NISN, email, dan kontak pribadi Anda.',
+        icon: 'settings',
+        moduleKey: null,
+        visibleTo: ['ADMIN', 'BK', 'GURU', 'TATA_USAHA', 'SISWA'],
       },
     ],
   },
