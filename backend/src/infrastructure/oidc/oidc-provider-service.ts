@@ -108,6 +108,9 @@ function sha256Base64Url(value: string): string {
  */
 export function mapAccountToOidcRoles(account: AccountRecord): readonly string[] {
   const mapped = new Set<string>(account.roles);
+  if (account.roles.includes('KEPALA_SEKOLAH')) {
+    mapped.add('principal');
+  }
   if (account.roles.includes('TATA_USAHA')) {
     const isVerifier =
       account.identifier === '9000000000000006' ||

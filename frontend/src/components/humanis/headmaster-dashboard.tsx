@@ -7,6 +7,13 @@ import {
   SUBMISSION_STATUS_LABELS,
   type HumanisOverview,
 } from '@humanis/backend';
+import type { InboxSnapshot } from '@/components/integrations/field-reports-inbox';
+
+export type TracerDashboardSummary = {
+  readonly totalGraduates: number;
+  readonly verifiedCount: number;
+  readonly verificationRatePercent: number | null;
+};
 
 type DemoFieldMetric = {
   readonly code: string;
@@ -63,7 +70,36 @@ function exportExcelCsv(periodLabel: string) {
   URL.revokeObjectURL(url);
 }
 
-export function HeadmasterDashboard({ overview }: { overview: HumanisOverview }) {
+function formatSnapshotMetrics(summary: Record<string, unknown>): string {
+  const parts: string[] = [];
+  if (typeof summary.verifiedLetters === 'number') {
+    parts.push(`${summary.verifiedLetters} surat terverifikasi`);
+  }
+  if (typeof summary.submittedLetters === 'number') {
+    parts.push(`${summary.submittedLetters} surat diajukan`);
+  }
+  if (typeof summary.totalGraduates === 'number') {
+    parts.push(`${summary.totalGraduates} lulusan`);
+  }
+  if (typeof summary.verifiedRatePercent === 'number') {
+    parts.push(`${String(summary.verifiedRatePercent).replace('.', ',')}% terverifikasi`);
+  }
+  if (parts.length > 0) return parts.join(' · ');
+  if (typeof summary.title === 'string' && summary.title.trim()) return summary.title;
+  return 'Ringkasan agregat tersedia di Pusat Laporan';
+}
+
+export function HeadmasterDashboard({
+  overview,
+  fieldSnapshots = [],
+  tracerSummary = null,
+}: {
+  overview: HumanisOverview;
+  fieldSnapshots?: readonly InboxSnapshot[];
+  tracerSummary?: TracerDashboardSummary | null;
+}) {
+  const sentraCount = fieldSnapshots.filter((s) => s.sourceSystem === 'SENTRA').length;
+  const tracerSnapshotsCount = fieldSnapshots.filter((s) => s.sourceSystem === 'TRACER_STUDY').length;
   const [selectedPeriodId, setSelectedPeriodId] = useState(overview.activePeriod.id);
   const selectedPeriod =
     overview.periods.find((p) => p.id === selectedPeriodId) ?? overview.activePeriod;
@@ -456,30 +492,107 @@ export function HeadmasterDashboard({ overview }: { overview: HumanisOverview })
             </li>
             <li className="flex items-center justify-between gap-2 rounded-lg border border-line bg-cream px-3 py-2.5">
               <Link href="/modul/tata_usaha" className="font-semibold text-navy hover:underline">
-                Dashboard Tata Usaha
+                SENTRA Tata Usaha
               </Link>
-              <span className="rounded-full bg-lavender px-2.5 py-0.5 font-medium text-ink">
-                Tahap pengembangan
+              <span className="rounded-full bg-green px-2.5 py-0.5 font-medium text-ink">
+                {sentraCount > 0 ? `${sentraCount} laporan masuk` : 'Terhubung SSO'}
               </span>
             </li>
             <li className="flex items-center justify-between gap-2 rounded-lg border border-line bg-cream px-3 py-2.5">
               <Link href="/modul/alumni" className="font-semibold text-navy hover:underline">
-                Dashboard Tracer Study
+                Tracer Study
               </Link>
-              <span className="rounded-full bg-lavender px-2.5 py-0.5 font-medium text-ink">
-                Tahap pengembangan
-              </span>
+              {tracerSummary ? (
+                <span className="rounded-full bg-green px-2.5 py-0.5 font-medium text-ink">
+                  {tracerSummary.totalGraduates} lulusan
+                  {tracerSummary.verificationRatePercent !== null
+                    ? ` (${String(tracerSummary.verificationRatePercent).replace('.', ',')}% terverifikasi)`
+                    : ''}
+                </span>
+              ) : tracerSnapshotsCount > 0 ? (
+                <span className="rounded-full bg-blue px-2.5 py-0.5 font-medium text-ink">
+                  {tracerSnapshotsCount} laporan masuk
+                </span>
+              ) : (
+                <span className="rounded-full bg-yellow px-2.5 py-0.5 font-medium text-ink">
+                  Layanan offline
+                </span>
+              )}
             </li>
             <li className="flex items-center justify-between gap-2 rounded-lg border border-line bg-cream px-3 py-2.5">
               <Link href="/modul/presta" className="font-semibold text-navy hover:underline">
-                Dashboard Presta
+                Presta
               </Link>
               <span className="rounded-full bg-lavender px-2.5 py-0.5 font-medium text-ink">
-                Tahap pengembangan
+                Portal Eksternal (PHP)
               </span>
             </li>
           </ul>
         </div>
+      </section>
+
+      {/* Laporan Masuk Lintas Aplikasi Bidang (Live PostgreSQL Inbox) */}
+      <section className="rounded-xl border border-line bg-surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-navy">
+              Laporan Masuk dari Aplikasi Bidang
+            </h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Snapshot berversi yang diterima langsung dari SENTRA, Tracer Study, dan modul sekolah
+              lain melalui jalur layanan RS256.
+            </p>
+          </div>
+          <Link
+            href="/laporan"
+            className="rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-cream hover:bg-navy/90"
+          >
+            Tinjau di Pusat Laporan
+          </Link>
+        </div>
+
+        {fieldSnapshots.length === 0 ? (
+          <p className="mt-4 rounded-lg border border-line bg-cream p-4 text-sm text-muted">
+            Belum ada laporan masuk dari aplikasi bidang. Kirim laporan dari SENTRA atau Tracer
+            Study untuk memantau ringkasan dan melakukan konfirmasi keputusan di sini.
+          </p>
+        ) : (
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {fieldSnapshots.slice(0, 6).map((snap) => (
+              <li
+                key={snap.id}
+                className="flex flex-col justify-between gap-2 rounded-lg border border-line bg-cream p-3.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-navy">
+                    {snap.sourceSystem} · v{snap.version}
+                  </span>
+                  <span className="rounded-full bg-yellow/70 px-2.5 py-0.5 text-[11px] font-medium text-ink">
+                    {snap.status}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-ink">
+                    Periode {snap.period} ({snap.sourceReportId.slice(0, 12)})
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {formatSnapshotMetrics(snap.summary)}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-muted">
+                  <span>
+                    {snap.latestDecision
+                      ? `Sinkronisasi: ${snap.latestDecision.syncState}`
+                      : 'Menunggu peninjauan Kepala Sekolah'}
+                  </span>
+                  <Link href="/laporan" className="font-semibold text-navy hover:underline">
+                    Tinjau &rarr;
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );
