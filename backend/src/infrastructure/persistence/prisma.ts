@@ -9,7 +9,12 @@ import { PrismaClient } from './generated/prisma/client';
  * paket pg dan bukan oleh Prisma Client sendiri.
  */
 export function createPrismaClient(databaseUrl: string): PrismaClient {
-  const adapter = new PrismaPg({ connectionString: databaseUrl });
+  const parsed = new URL(databaseUrl);
+  const schema = parsed.searchParams.get('schema') ?? undefined;
+  const adapter = new PrismaPg(
+    { connectionString: databaseUrl, max: Number(process.env.PG_POOL_MAX ?? 10) },
+    schema ? { schema } : undefined,
+  );
   return new PrismaClient({ adapter });
 }
 

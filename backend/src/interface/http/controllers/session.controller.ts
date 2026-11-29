@@ -1,4 +1,5 @@
 import { SESSION_COOKIE_NAME } from '../../../application/authorization/ports/session-port';
+import { assertSameOrigin } from '../guards/assert-same-origin';
 import { readRequestId, readSessionCookie } from '../guards/require-session';
 import { ok } from '../responses/response';
 import { jsonResponse } from '../responses/error-handler';
@@ -50,6 +51,7 @@ export function createSessionController(services: AppServices) {
     },
 
     async logout(request: Request): Promise<Response> {
+      assertSameOrigin(request, services.env.appBaseUrl);
       const sessionToken = readSessionCookie(request);
       const user = await services.sessionProvider.resolve(sessionToken);
 

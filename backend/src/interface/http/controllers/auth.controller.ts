@@ -13,11 +13,6 @@ const LoginBodySchema = z.object({
   password: z.string().min(1, 'Kata sandi wajib diisi.').max(128),
 });
 
-function rateLimitKey(request: Request, identifier: string): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
-  return `${forwarded}:${identifier.toLowerCase()}`;
-}
-
 /**
  * POST /api/v1/auth/login -> autentikasi SSO internal berbasis NIP/NISN.
  */
@@ -43,9 +38,16 @@ export function createAuthController(services: AppServices) {
         );
       }
 
-      const limitKey = rateLimitKey(request, parsed.data.identifier);
-      const limit = services.loginRateLimiter.consume(limitKey);
+      const limit = await services.distributedRateLimiter.consume(request, parsed.data.identifier);
       if (!limit.allowed) {
+        await services.audit.record({
+          actorUserId: null,
+          actorLabel: 'anonim',
+          action: 'sso.login_rate_limited',
+          targetType: 'session',
+          targetId: limit.bucket,
+          requestId: readRequestId(request) ?? null,
+        });
         return jsonResponse(
           {
             error: {
@@ -65,7 +67,7 @@ export function createAuthController(services: AppServices) {
         requestId: readRequestId(request),
       });
 
-      services.loginRateLimiter.reset(limitKey);
+      await services.distributedRateLimiter.resetAccount(parsed.data.identifier);
 
       const defaultDestination = result.account.roles.includes('SISWA') ? '/siswa' : '/dashboard';
 

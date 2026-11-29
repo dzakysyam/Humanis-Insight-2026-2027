@@ -8,17 +8,49 @@ import {
   listAccessibleModules,
   listModuleRegistry,
 } from '@humanis/backend';
-import { HeadmasterDashboard } from '@/components/humanis/headmaster-dashboard';
+import { HeadmasterDashboard, type TracerDashboardSummary } from '@/components/humanis/headmaster-dashboard';
+import type { InboxSnapshot } from '@/components/integrations/field-reports-inbox';
 import { PageHeader, Panel } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { getServices } from '@/lib/server/services';
 import { getCurrentUser } from '@/lib/server/session';
 
+export const dynamic = 'force-dynamic';
+
+async function fetchLiveTracerSummary(): Promise<TracerDashboardSummary | null> {
+  const baseUrl = (process.env.TRACER_STUDY_API_URL?.trim() || 'http://localhost:3200').replace(
+    /\/+$/,
+    '',
+  );
+  try {
+    const res = await fetch(`${baseUrl}/api/v1/summary?year=ALL&major=ALL`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as {
+      data?: {
+        totalGraduates?: number;
+        verifiedCount?: number;
+        verificationRate?: { percent?: number | null };
+      };
+    };
+    if (!body?.data || typeof body.data.totalGraduates !== 'number') return null;
+    return {
+      totalGraduates: body.data.totalGraduates,
+      verifiedCount: body.data.verifiedCount ?? 0,
+      verificationRatePercent: body.data.verificationRate?.percent ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Dashboard Kepala Sekolah dan pengguna pegawai.
  *
- * Kepala Sekolah melihat Dashboard Humanis Insight eksekutif (Data Demo),
- * sedangkan peran pegawai lain melihat ringkasan sesuai modul yang diizinkan.
+ * Kepala Sekolah melihat Dashboard Humanis Insight eksekutif sekaligus laporan masuk
+ * dari aplikasi bidang yang terhubung.
  */
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -36,12 +68,24 @@ export default async function DashboardPage() {
 
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const humanisOverview = accessible.includes('HUMANIS')
-    ? await getServices().humanisService.getOverview(token)
-    : null;
+  const canViewInbox = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+
+  const [humanisOverview, fieldSnapshots, tracerSummary] = await Promise.all([
+    accessible.includes('HUMANIS') ? getServices().humanisService.getOverview(token) : Promise.resolve(null),
+    canViewInbox
+      ? getServices().fieldIntegrationInbox.listSnapshots(token).catch(() => [] as readonly InboxSnapshot[])
+      : Promise.resolve([] as readonly InboxSnapshot[]),
+    accessible.includes('ALUMNI') ? fetchLiveTracerSummary() : Promise.resolve(null),
+  ]);
 
   if (user.roles.includes('KEPALA_SEKOLAH') && humanisOverview) {
-    return <HeadmasterDashboard overview={humanisOverview} />;
+    return (
+      <HeadmasterDashboard
+        overview={humanisOverview}
+        fieldSnapshots={fieldSnapshots}
+        tracerSummary={tracerSummary}
+      />
+    );
   }
 
   return (
@@ -143,10 +187,22 @@ export default async function DashboardPage() {
           )}
         </Panel>
 
-        <Panel title="Laporan berkala" description="Bulanan, semester, dan tahunan.">
+        <Panel title="Laporan masuk & berkala" description="Snapshot terintegrasi dan periode aktif.">
+          {canViewInbox ? (
+            <div className="mb-3 rounded-lg border border-line bg-cream p-3 text-xs text-ink">
+              <p className="font-semibold text-navy">
+                {fieldSnapshots.length} snapshot laporan bidang tercatat
+              </p>
+              <p className="mt-1 text-muted">
+                {fieldSnapshots.length > 0
+                  ? `Sumber terbaru: ${fieldSnapshots[0]!.sourceSystem} (v${fieldSnapshots[0]!.version}, ${fieldSnapshots[0]!.status})`
+                  : 'Menunggu kiriman dari SENTRA, Tracer Study, atau aplikasi bidang lain.'}
+              </p>
+            </div>
+          ) : null}
           <p className="text-sm text-muted">
             Kerangka pelaporan tersedia dengan pemilih frekuensi dan periode. Rekapitulasi lintas
-            bidang Humanis Insight dapat dibuka langsung melalui modul Humanis Insight.
+            bidang Humanis Insight dapat dibuka langsung melalui Pusat Laporan.
           </p>
           <Link
             href="/laporan"

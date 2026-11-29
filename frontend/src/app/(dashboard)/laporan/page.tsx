@@ -1,17 +1,13 @@
 import { redirect } from 'next/navigation';
 import { listAccessibleModules, listModuleRegistry, MODULE_LABELS } from '@humanis/backend';
+import { FieldReportsInbox, type InboxSnapshot } from '@/components/integrations/field-reports-inbox';
 import { PageHeader, Panel } from '@/components/ui/page-header';
 import { PeriodSelector } from '@/components/reporting/period-selector';
-import { getCurrentUser } from '@/lib/server/session';
+import { getCurrentUser, getSessionToken } from '@/lib/server/session';
 import { getServices } from '@/lib/server/services';
 
-/**
- * Pusat Laporan.
- *
- * Kerangka antarmuka untuk pelaporan bulanan, per semester, dan tahunan.
- * Pemilih modul dibatasi oleh role pengguna. Belum ada angka laporan
- * karena data modul belum tersedia.
- */
+export const dynamic = 'force-dynamic';
+
 export default async function LaporanPage() {
   const user = await getCurrentUser();
   if (!user) {
@@ -25,6 +21,14 @@ export default async function LaporanPage() {
   const services = getServices();
   const accessible = listAccessibleModules(user.roles);
   const registry = listModuleRegistry().filter((entry) => accessible.includes(entry.key));
+  const canViewInbox = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const canDecide = user.roles.includes('KEPALA_SEKOLAH');
+
+  let snapshots: readonly InboxSnapshot[] = [];
+  if (canViewInbox) {
+    const token = await getSessionToken();
+    snapshots = await services.fieldIntegrationInbox.listSnapshots(token).catch(() => []);
+  }
 
   const now = new Date();
   const periods = services.listReportingPeriods.execute({
@@ -36,13 +40,13 @@ export default async function LaporanPage() {
     <>
       <PageHeader
         title="Pusat Laporan"
-        description="Pelaporan berkala untuk modul yang dapat diakses Anda. Periode semester dan tahunan mengikuti tahun ajaran, bukan tahun kalender."
+        description="Pelaporan berkala untuk modul yang dapat diakses Anda serta kotak masuk snapshot laporan lintas bidang"
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel
           title="Pemilih periode"
-          description="Frekuensi dan periode laporan."
+          description="Frekuensi dan periode laporan"
           className="lg:col-span-2"
         >
           <PeriodSelector
@@ -55,9 +59,9 @@ export default async function LaporanPage() {
           />
         </Panel>
 
-        <Panel title="Modul pelapor" description="Hanya modul sesuai akses Anda.">
+        <Panel title="Modul pelapor" description="Hanya modul sesuai akses Anda">
           {registry.length === 0 ? (
-            <p className="text-sm text-muted">Belum ada modul yang dapat diakses pada role ini.</p>
+            <p className="text-sm text-muted">Belum ada modul yang dapat diakses pada role ini</p>
           ) : (
             <ul className="space-y-2">
               {registry.map((entry) => (
@@ -67,11 +71,19 @@ export default async function LaporanPage() {
               ))}
             </ul>
           )}
-          <p className="mt-4 text-sm text-muted">
-            Belum ada laporan per modul. Modul belum mengirim ringkasan ke pusat monitoring.
-          </p>
         </Panel>
       </div>
+
+      {canViewInbox ? (
+        <div className="mt-4">
+          <Panel
+            title="Kotak masuk laporan bidang"
+            description="Keputusan hanya menjadi final setelah dikonfirmasi oleh aplikasi sumber"
+          >
+            <FieldReportsInbox initialSnapshots={snapshots} canDecide={canDecide} />
+          </Panel>
+        </div>
+      ) : null}
     </>
   );
 }

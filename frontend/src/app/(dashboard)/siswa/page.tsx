@@ -3,26 +3,13 @@ import { SSO_PROVIDER_LABELS, type SsoProviderKind } from '@humanis/backend';
 import { SsoModuleArtwork } from '@/components/modul/sso-module-artwork';
 import { PageHeader, Panel } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { resolveLauncherRegistry } from '@/lib/server/app-launcher';
 import { getServices } from '@/lib/server/services';
 import { getCurrentUser } from '@/lib/server/session';
 
-const TRACER_STUDY_SSO_PATH = '/api/v1/sso/tracer-study';
-const PRESTA_STUDENT_URL = process.env.PRESTA_PUBLIC_URL ?? 'https://presta.smktiaranusa.sch.id';
+export const dynamic = 'force-dynamic';
 
-const STUDENT_SSO_APPS = [
-  {
-    key: 'PRESTA' as const,
-    title: 'Presta',
-    subtitle: 'Presensi & Kehadiran Siswa',
-    href: PRESTA_STUDENT_URL,
-  },
-  {
-    key: 'ALUMNI' as const,
-    title: 'Tracer Study',
-    subtitle: 'Biodata & Pelacakan Lulusan',
-    href: TRACER_STUDY_SSO_PATH,
-  },
-] as const;
+const TRACER_STUDY_SSO_PATH = '/api/v1/sso/tracer-study';
 
 /**
  * Beranda khusus role Siswa.
@@ -42,6 +29,24 @@ export default async function SiswaPage() {
   }
 
   const account = await getServices().identityRepository.findById(user.id);
+  const launcher = resolveLauncherRegistry();
+  const studentApps = [
+    {
+      key: 'ALUMNI' as const,
+      title: 'Tracer Study',
+      subtitle: 'Biodata & Pelacakan Lulusan',
+      href: launcher.ALUMNI.targetUrl ? TRACER_STUDY_SSO_PATH : null,
+      statusLabel: launcher.ALUMNI.statusLabel,
+    },
+    {
+      key: 'PRESTA' as const,
+      title: 'Presta',
+      subtitle: 'Presensi & Kehadiran Siswa',
+      href: launcher.PRESTA.targetUrl,
+      statusLabel: launcher.PRESTA.statusLabel,
+    },
+  ] as const;
+  const activeCount = studentApps.filter((a) => Boolean(a.href)).length;
   const nisnMasked = account ? `${account.identifier.slice(0, 4)}******` : 'Belum tersedia';
   const ssoLabel =
     user.ssoProvider && user.ssoProvider in SSO_PROVIDER_LABELS
@@ -113,31 +118,38 @@ export default async function SiswaPage() {
             </p>
           </div>
           <span className="rounded-full border border-line bg-blue/40 px-3 py-1 text-xs font-semibold text-navy">
-            2 Aplikasi Tersedia
+            {activeCount} dari {studentApps.length} Aplikasi Aktif
           </span>
         </div>
 
         <ul className="grid max-w-md grid-cols-2 gap-4">
-          {STUDENT_SSO_APPS.map((app) => (
+          {studentApps.map((app) => (
             <li key={app.key} className="flex flex-col">
               <div className="flex flex-col items-center gap-3 rounded-2xl bg-navy p-3 shadow-xs transition-transform duration-200 hover:-translate-y-1">
                 <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-cream">
                   <SsoModuleArtwork moduleKey={app.key} />
                 </div>
 
-                <a
-                  href={app.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full rounded-xl bg-cream py-2 text-center text-xs font-bold text-navy transition-colors hover:bg-surface"
-                >
-                  Masuk
-                </a>
+                {app.href ? (
+                  <a
+                    href={app.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full rounded-xl bg-cream py-2 text-center text-xs font-bold text-navy transition-colors hover:bg-surface"
+                  >
+                    Masuk
+                  </a>
+                ) : (
+                  <span className="w-full rounded-xl border border-cream/30 bg-navy/40 py-2 text-center text-xs font-semibold text-cream/85">
+                    Tahap Migrasi
+                  </span>
+                )}
               </div>
 
               <div className="mt-2.5 px-1">
                 <p className="text-sm font-bold text-navy">{app.title}</p>
                 <p className="text-xs text-muted">{app.subtitle}</p>
+                <p className="mt-0.5 text-[11px] text-muted">{app.statusLabel}</p>
               </div>
             </li>
           ))}

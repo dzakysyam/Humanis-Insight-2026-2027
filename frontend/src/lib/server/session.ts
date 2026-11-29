@@ -9,9 +9,13 @@ import { getServices } from './services';
  * Fungsi ini hanya boleh dipanggil dari Server Component atau Route Handler.
  * Menyembunyikan tautan di menu tidak menggantikan pemeriksaan ini.
  */
-export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
+export async function getSessionToken(): Promise<string | undefined> {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  return cookieStore.get(SESSION_COOKIE_NAME)?.value;
+}
+
+export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
+  const token = await getSessionToken();
   return getServices().sessionProvider.resolve(token);
 }
 

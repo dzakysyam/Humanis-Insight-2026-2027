@@ -26,17 +26,28 @@ datasource db {
 // ---------------------------------------------------------------------------
 
 model User {
-  id          String   @id @default(uuid()) @db.Uuid
-  /// Login identifier sesuai Proposal Revisi v1.1 (login berbasis NIP).
-  /// Nullable karena akun non-login (misalnya alumni tanpa akun) belum diputuskan.
-  nip         String?  @unique
-  displayName String
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+  id           String   @id @default(uuid()) @db.Uuid
+  /// Login identifier pegawai (NIP).
+  nip          String?  @unique
+  /// Login identifier siswa (NISN).
+  nisn          String?  @unique
+  displayName   String
+  email         String   @default("")
+  phone         String   @default("")
+  positionTitle String   @default("")
+  passwordHash  String?
+  ssoProvider  String   @default("INTERNAL_NIP")
+  ssoSubject   String?  @unique
+  studentId    String?  @unique
+  className    String?
+  isDemo       Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
 
   userRoles   UserRole[]
   sessions    Session[]
+  oidcCodes   OidcAuthorizationCode[]
   auditEvents AuditEvent[] @relation("AuditActor")
   reports     Report[] @relation("ReportAuthor")
   revisions   ReportRevision[] @relation("RevisionAuthor")
@@ -293,4 +304,224 @@ model AuditEvent {
   @@index([targetType, targetId])
 
   @@map("audit_events")
+}
+
+// ---------------------------------------------------------------------------
+// OIDC Identity Provider & Distributed Rate Limiting (skema humanis)
+// ---------------------------------------------------------------------------
+
+model OidcClient {
+  id              String   @id @default(uuid()) @db.Uuid
+  clientId        String   @unique
+  clientName      String
+  redirectUris    Json
+  postLogoutUris  Json
+  allowedScopes   Json
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+
+  @@map("oidc_clients")
+}
+
+model OidcAuthorizationCode {
+  id                  String    @id @default(uuid()) @db.Uuid
+  codeHash            String    @unique
+  clientId            String
+  userId              String    @db.Uuid
+  redirectUri         String
+  scope               String
+  codeChallenge       String
+  codeChallengeMethod String    @default("S256")
+  nonce               String?
+  sid                 String
+  expiresAt           DateTime  @db.Timestamptz(6)
+  consumedAt          DateTime? @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId])
+
+  @@map("oidc_authorization_codes")
+}
+
+model LoginRateLimit {
+  bucketKey   String    @id
+  attempts    Int       @default(0)
+  windowStart DateTime  @db.Timestamptz(6)
+  lockedUntil DateTime? @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([windowStart])
+
+  @@map("login_rate_limits")
+}
+
+// ---------------------------------------------------------------------------
+// Humanis Insight Operational Tables
+// ---------------------------------------------------------------------------
+
+model HumanisPeriod {
+  id           String   @id
+  academicYear String
+  semester     String
+  label        String
+  isActive     Boolean  @default(false)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  kpis        HumanisKpi[]
+  submissions HumanisSubmission[]
+
+  @@unique([academicYear, semester])
+  @@map("humanis_periods")
+}
+
+model HumanisField {
+  id        String   @id
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  kpis        HumanisKpi[]
+  submissions HumanisSubmission[]
+
+  @@map("humanis_fields")
+}
+
+model HumanisKpi {
+  id             String   @id
+  fieldId        String
+  periodId       String
+  title          String
+  weightPercent  Int
+  targetOperator String
+  targetValue    Float
+  unit           String
+  priority       String
+  frequency      String
+  picUserId      String
+  picDisplayName String
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  field       HumanisField        @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  period      HumanisPeriod       @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  submissions HumanisSubmission[]
+
+  @@index([periodId, fieldId])
+  @@index([picUserId])
+  @@map("humanis_kpis")
+}
+
+model HumanisSubmission {
+  id              String    @id
+  kpiId           String
+  fieldId         String
+  periodId        String
+  authorUserId    String
+  authorName      String
+  progressPercent Int
+  humanisValue    String
+  evidenceUrl     String?
+  evidenceLabel   String?
+  reflection      String
+  followUpPlan    String
+  status          String
+  reviewNote      String?
+  reviewedByName  String?
+  reviewedAt      DateTime? @db.Timestamptz(6)
+  submittedAt     DateTime  @default(now()) @db.Timestamptz(6)
+  isDemo          Boolean   @default(false)
+
+  kpi    HumanisKpi    @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+  field  HumanisField  @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  period HumanisPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+
+  @@index([periodId, status])
+  @@index([kpiId, submittedAt])
+  @@map("humanis_submissions")
+}
+
+model HumanisExecutiveReflection {
+  periodId      String   @id
+  summary       String
+  updatedByName String
+  updatedAt     DateTime @db.Timestamptz(6)
+
+  @@map("humanis_executive_reflections")
+}
+
+model HumanisSchoolProfile {
+  id                  String   @id @default("default")
+  schoolName          String
+  schoolType          String
+  motto               String
+  npsn                String
+  globalQualityTarget Int
+  academicYearLabel   String
+  major1              String
+  major2              String
+  principalName       String
+  principalNrks       String
+  phone               String
+  email               String
+  website             String
+  address             String
+  reportHeaderNote    String
+  updatedAt           DateTime @db.Timestamptz(6)
+
+  @@map("humanis_school_profiles")
+}
+
+// ---------------------------------------------------------------------------
+// Cross-Field Reporting Integration Inbox (Durable Snapshot & Decision State)
+// ---------------------------------------------------------------------------
+
+model FieldReportSnapshot {
+  id              String   @id @default(uuid()) @db.Uuid
+  sourceSystem    String
+  sourceReportId  String
+  period          String
+  version         Int
+  previousVersion Int?
+  status          String
+  summary         Json
+  payloadHash     String
+  idempotencyKey  String?
+  sourceUpdatedAt DateTime @db.Timestamptz(6)
+  receivedAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+
+  decisions FieldReportDecision[]
+
+  @@unique([sourceSystem, sourceReportId, version])
+  @@index([sourceSystem, status])
+  @@index([receivedAt])
+  @@map("field_report_snapshots")
+}
+
+model FieldReportDecision {
+  id              String    @id @default(uuid()) @db.Uuid
+  decisionId      String    @unique
+  snapshotId      String    @db.Uuid
+  sourceSystem    String
+  sourceReportId  String
+  expectedVersion Int
+  action          String
+  feedback        String
+  actorUserId     String
+  syncState       String    @default("PENDING")
+  attempts        Int       @default(0)
+  lastError       String?
+  receiptVersion  Int?
+  confirmedAt     DateTime? @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(6)
+
+  snapshot FieldReportSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Restrict)
+
+  @@index([snapshotId, syncState])
+  @@index([sourceSystem, sourceReportId])
+  @@map("field_report_decisions")
 }

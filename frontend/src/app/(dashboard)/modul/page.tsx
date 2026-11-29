@@ -3,44 +3,16 @@ import { redirect } from 'next/navigation';
 import {
   canAccessModule,
   listModuleRegistry,
-  type ModuleKey,
 } from '@humanis/backend';
 import { SsoModuleArtwork } from '@/components/modul/sso-module-artwork';
+import {
+  resolveAppEnvironment,
+  resolveLauncherRegistry,
+  type LauncherModuleKey,
+} from '@/lib/server/app-launcher';
 import { getCurrentUser } from '@/lib/server/session';
 
-type ExternalPortalModuleKey = Exclude<ModuleKey, 'HUMANIS'>;
-
-const PORTAL_META: Record<
-  ExternalPortalModuleKey,
-  {
-    readonly title: string;
-    readonly subtitle: string;
-    readonly order: number;
-    readonly externalUrl?: string;
-  }
-> = {
-  TATA_USAHA: { title: 'Tata Usaha', subtitle: 'Keuangan & Arsip', order: 1 },
-  ERAPORT: { title: 'E-raport', subtitle: 'Raport Siswa', order: 2 },
-  RIASEC: {
-    title: 'Riasec',
-    subtitle: 'Minat & Bakat',
-    order: 3,
-    externalUrl: 'https://riasec.smktiaranusa.sch.id/pages/bk/dashboard.php',
-  },
-  EPOINT: {
-    title: 'E-point',
-    subtitle: 'Tata Tertib & Poin',
-    order: 4,
-    externalUrl: 'https://epoint.smktiaranusa.sch.id',
-  },
-  ALUMNI: { title: 'Alumni', subtitle: 'Tracer Study & Karier', order: 5 },
-  PRESTA: {
-    title: 'Presta',
-    subtitle: 'Presensi & Kehadiran',
-    order: 6,
-    externalUrl: 'https://presta.smktiaranusa.sch.id/index.php?route=admin/dashboard',
-  },
-};
+export const dynamic = 'force-dynamic';
 
 const DEMO_PENDING_ACTIONS = [
   {
@@ -128,16 +100,18 @@ export default async function ModulPage() {
 
   const now = new Date();
   const dateLabel = formatIndonesianDate(now);
+  const appEnv = resolveAppEnvironment();
+  const launcherRegistry = resolveLauncherRegistry();
 
   // Saring hanya modul website tujuan (tanpa HUMANIS) yang boleh diakses role pengguna
   const accessibleWebsites = listModuleRegistry()
-    .filter((entry): entry is typeof entry & { key: ExternalPortalModuleKey } => {
+    .filter((entry): entry is typeof entry & { key: LauncherModuleKey } => {
       if (entry.key === 'HUMANIS') {
         return false;
       }
       return user.roles.some((role) => canAccessModule(role, entry.key));
     })
-    .sort((a, b) => PORTAL_META[a.key].order - PORTAL_META[b.key].order);
+    .sort((a, b) => launcherRegistry[a.key].order - launcherRegistry[b.key].order);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -272,7 +246,9 @@ export default async function ModulPage() {
             Website yang Bisa Anda Akses
           </h2>
           <p className="mt-0.5 text-xs text-muted">
-            Hanya modul sesuai kewenangan Anda yang ditampilkan.
+            Hanya modul sesuai kewenangan Anda yang ditampilkan · Lingkungan:{' '}
+            <strong className="text-navy">{appEnv}</strong> (aplikasi belum dimigrasikan tidak
+            diarahkan ke server produksi sekolah).
           </p>
         </div>
 
@@ -283,7 +259,7 @@ export default async function ModulPage() {
         ) : (
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {accessibleWebsites.map((entry) => {
-              const meta = PORTAL_META[entry.key];
+              const meta = launcherRegistry[entry.key];
               return (
                 <li key={entry.key} className="flex flex-col">
                   <div className="flex flex-col items-center gap-3 rounded-2xl bg-navy p-3 shadow-xs transition-transform duration-200 hover:-translate-y-1">
@@ -291,9 +267,9 @@ export default async function ModulPage() {
                       <SsoModuleArtwork moduleKey={entry.key} />
                     </div>
 
-                    {meta.externalUrl ? (
+                    {meta.targetUrl ? (
                       <a
-                        href={meta.externalUrl}
+                        href={meta.targetUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-full rounded-xl bg-cream py-2 text-center text-xs font-bold text-navy transition-colors hover:bg-surface"
@@ -303,9 +279,9 @@ export default async function ModulPage() {
                     ) : (
                       <Link
                         href={`/modul/${entry.key.toLowerCase()}`}
-                        className="w-full rounded-xl bg-cream py-2 text-center text-xs font-bold text-navy transition-colors hover:bg-surface"
+                        className="w-full rounded-xl border border-cream/30 bg-navy/40 py-2 text-center text-xs font-semibold text-cream transition-colors hover:bg-navy/70"
                       >
-                        Masuk
+                        Detail Migrasi
                       </Link>
                     )}
                   </div>
@@ -313,6 +289,7 @@ export default async function ModulPage() {
                   <div className="mt-2.5 px-1">
                     <p className="text-sm font-bold text-navy">{meta.title}</p>
                     <p className="text-xs text-muted">{meta.subtitle}</p>
+                    <p className="mt-0.5 text-[11px] font-medium text-muted">{meta.statusLabel}</p>
                   </div>
                 </li>
               );

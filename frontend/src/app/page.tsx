@@ -114,28 +114,6 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-
-          <div className="mt-6 hidden justify-center lg:flex">
-            <a
-              href="#fitur"
-              className="neu-raised-sm inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-muted transition-colors hover:text-navy"
-            >
-              <span>Gulir ke halaman berikutnya</span>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-3.5 w-3.5"
-                aria-hidden="true"
-              >
-                <path d="M12 5v14" />
-                <path d="m19 12-7 7-7-7" />
-              </svg>
-            </a>
-          </div>
         </section>
 
         {/* Slide 2: Fitur Utama */}

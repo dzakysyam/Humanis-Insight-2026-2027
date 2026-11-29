@@ -23,18 +23,20 @@ export function getServices(): AppServices {
     globalCache.__humanisServices?.humanisService &&
     typeof globalCache.__humanisServices.humanisService.updateSchoolProfile === 'function' &&
     typeof globalCache.__humanisServices.manageRbac.createAccount === 'function' &&
-    typeof globalCache.__humanisServices.manageRbac.updateOwnProfile === 'function'
+    typeof globalCache.__humanisServices.manageRbac.updateOwnProfile === 'function' &&
+    typeof globalCache.__humanisServices.oidcProvider?.getDiscoveryDocument === 'function' &&
+    typeof globalCache.__humanisServices.fieldIntegrationInbox?.ingestReport === 'function'
   ) {
     return globalCache.__humanisServices;
   }
 
   const env = loadEnv();
-  const databaseProbe = env.databaseUrl
-    ? createDatabaseProbe(createPrismaClient(env.databaseUrl))
-    : undefined;
+  const prisma = env.databaseUrl ? createPrismaClient(env.databaseUrl) : undefined;
+  const databaseProbe = prisma ? createDatabaseProbe(prisma) : undefined;
 
   const services = createServices({
     env,
+    ...(prisma ? { prisma } : {}),
     ...(databaseProbe ? { databaseProbe } : {}),
   });
 
