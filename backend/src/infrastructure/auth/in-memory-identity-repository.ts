@@ -3,6 +3,7 @@ import type {
   AccountRecord,
   IdentityRepository,
   PublicAccount,
+  UpdateAccountProfileInput,
 } from '../../application/identity/ports/identity-repository-port';
 import type { PasswordHasher } from '../../application/identity/ports/password-hasher-port';
 import type { RoleKey } from '../../domain/identity/role';
@@ -31,6 +32,9 @@ export class InMemoryIdentityRepository implements IdentityRepository {
         identifier: '9000000000000001',
         identifierKind: 'NIP',
         displayName: 'Demo Kepala Sekolah',
+        email: 'kepala-sekolah.demo@example.sch.id',
+        phone: '(021) 0000-0001 (Data Demo)',
+        positionTitle: 'Kepala Sekolah',
         roles: ['KEPALA_SEKOLAH'],
         ssoProvider: 'INTERNAL_NIP',
         ssoSubject: 'sso:nip:9000000000000001',
@@ -45,6 +49,9 @@ export class InMemoryIdentityRepository implements IdentityRepository {
         identifier: '9000000000000002',
         identifierKind: 'NIP',
         displayName: 'Demo Admin',
+        email: 'admin.demo@example.sch.id',
+        phone: '(021) 0000-0002 (Data Demo)',
+        positionTitle: 'Administrator Sistem',
         roles: ['ADMIN'],
         ssoProvider: 'INTERNAL_NIP',
         ssoSubject: 'sso:nip:9000000000000002',
@@ -59,6 +66,9 @@ export class InMemoryIdentityRepository implements IdentityRepository {
         identifier: '9000000000000003',
         identifierKind: 'NIP',
         displayName: 'Demo Bimbingan Konseling',
+        email: 'bk.demo@example.sch.id',
+        phone: '(021) 0000-0003 (Data Demo)',
+        positionTitle: 'Koordinator BK',
         roles: ['BK'],
         ssoProvider: 'INTERNAL_NIP',
         ssoSubject: 'sso:nip:9000000000000003',
@@ -73,6 +83,9 @@ export class InMemoryIdentityRepository implements IdentityRepository {
         identifier: '9000000000000004',
         identifierKind: 'NIP',
         displayName: 'Demo Guru',
+        email: 'guru.demo@example.sch.id',
+        phone: '(021) 0000-0004 (Data Demo)',
+        positionTitle: 'Guru Mata Pelajaran',
         roles: ['GURU'],
         ssoProvider: 'INTERNAL_NIP',
         ssoSubject: 'sso:nip:9000000000000004',
@@ -87,6 +100,9 @@ export class InMemoryIdentityRepository implements IdentityRepository {
         identifier: '9000000000000005',
         identifierKind: 'NIP',
         displayName: 'Demo Tata Usaha',
+        email: 'tu.demo@example.sch.id',
+        phone: '(021) 0000-0005 (Data Demo)',
+        positionTitle: 'Staf Tata Usaha',
         roles: ['TATA_USAHA'],
         ssoProvider: 'INTERNAL_NIP',
         ssoSubject: 'sso:nip:9000000000000005',
@@ -101,6 +117,9 @@ export class InMemoryIdentityRepository implements IdentityRepository {
         identifier: '9000000001',
         identifierKind: 'NISN',
         displayName: 'Demo Siswa Satu',
+        email: 'siswa1.demo@example.sch.id',
+        phone: '0800-0000-0001 (Data Demo)',
+        positionTitle: 'Siswa Aktif',
         roles: ['SISWA'],
         ssoProvider: 'INTERNAL_NISN',
         ssoSubject: 'sso:nisn:9000000001',
@@ -115,6 +134,9 @@ export class InMemoryIdentityRepository implements IdentityRepository {
         identifier: '9000000002',
         identifierKind: 'NISN',
         displayName: 'Demo Siswa Dua',
+        email: 'siswa2.demo@example.sch.id',
+        phone: '0800-0000-0002 (Data Demo)',
+        positionTitle: 'Siswa Aktif',
         roles: ['SISWA'],
         ssoProvider: 'INTERNAL_NISN',
         ssoSubject: 'sso:nisn:9000000002',
@@ -159,6 +181,31 @@ export class InMemoryIdentityRepository implements IdentityRepository {
     };
     this.accounts.set(record.id, record);
     const { passwordHash: _omitted, ...publicAccount } = record;
+    void _omitted;
+    return publicAccount;
+  }
+
+  async updateProfile(
+    userId: string,
+    input: UpdateAccountProfileInput,
+  ): Promise<PublicAccount | null> {
+    const current = this.accounts.get(userId);
+    if (!current) {
+      return null;
+    }
+    const nextIdentifier = input.identifier.trim();
+    const subjectPrefix = current.identifierKind === 'NISN' ? 'sso:nisn:' : 'sso:nip:';
+    const next: AccountRecord = {
+      ...current,
+      displayName: input.displayName.trim(),
+      identifier: nextIdentifier,
+      ssoSubject: `${subjectPrefix}${nextIdentifier}`,
+      email: input.email.trim(),
+      phone: input.phone.trim(),
+      positionTitle: input.positionTitle.trim(),
+    };
+    this.accounts.set(userId, next);
+    const { passwordHash: _omitted, ...publicAccount } = next;
     void _omitted;
     return publicAccount;
   }

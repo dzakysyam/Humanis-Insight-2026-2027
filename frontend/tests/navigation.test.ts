@@ -37,11 +37,13 @@ describe('navigasi berbasis role', () => {
     expect(allHrefs(['TATA_USAHA'])).not.toContain('/pengaturan');
   });
 
-  it('membatasi role Siswa hanya ke Beranda Siswa', () => {
+  it('membatasi role Siswa hanya ke Beranda Siswa dan Pengaturan Akun sendiri', () => {
     const siswaHrefs = allHrefs(['SISWA']);
-    expect(siswaHrefs).toEqual(['/siswa']);
+    expect(siswaHrefs).toEqual(['/siswa', '/akun']);
     expect(siswaHrefs).not.toContain('/dashboard');
     expect(siswaHrefs).not.toContain('/modul');
     expect(siswaHrefs).not.toContain('/pengaturan');
+    expect(allHrefs(['KEPALA_SEKOLAH'])).toContain('/akun');
+    expect(allHrefs(['GURU'])).toContain('/akun');
   });
 });

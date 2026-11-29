@@ -44,6 +44,71 @@ export class ManageRbac {
     return user;
   }
 
+  async getOwnProfile(sessionToken: string | undefined): Promise<PublicAccount> {
+    const actor = await this.sessionProvider.resolve(sessionToken);
+    if (!actor) {
+      throw new NotAuthenticatedError('Sesi tidak dikenali.');
+    }
+    const record = await this.identities.findById(actor.id);
+    if (!record) {
+      throw new NotFoundError('Profil akun tidak ditemukan.');
+    }
+    const { passwordHash: _omitted, ...publicAccount } = record;
+    void _omitted;
+    return publicAccount;
+  }
+
+  async updateOwnProfile(input: {
+    readonly sessionToken: string | undefined;
+    readonly displayName: string;
+    readonly identifier: string;
+    readonly email: string;
+    readonly phone: string;
+    readonly positionTitle: string;
+    readonly requestId?: string;
+  }): Promise<PublicAccount> {
+    const actor = await this.sessionProvider.resolve(input.sessionToken);
+    if (!actor) {
+      throw new NotAuthenticatedError('Sesi tidak dikenali.');
+    }
+
+    const current = await this.identities.findById(actor.id);
+    if (!current) {
+      throw new NotFoundError('Profil akun tidak ditemukan.');
+    }
+
+    const normalizedIdentifier = input.identifier.trim();
+    if (normalizedIdentifier !== current.identifier) {
+      const collision = await this.identities.findByIdentifier(normalizedIdentifier);
+      if (collision && collision.id !== actor.id) {
+        throw new ValidationError('NIP atau NISN tersebut sudah digunakan oleh akun lain.');
+      }
+    }
+
+    const updated = await this.identities.updateProfile(actor.id, {
+      displayName: input.displayName.trim(),
+      identifier: normalizedIdentifier,
+      email: input.email.trim(),
+      phone: input.phone.trim(),
+      positionTitle: input.positionTitle.trim(),
+    });
+    if (!updated) {
+      throw new NotFoundError('Profil akun tidak ditemukan.');
+    }
+
+    await this.audit.record({
+      actorUserId: actor.id,
+      actorLabel: updated.displayName,
+      action: 'account.profile_updated',
+      targetType: 'user',
+      targetId: actor.id,
+      requestId: input.requestId ?? null,
+      metadata: { identifierKind: updated.identifierKind },
+    });
+
+    return updated;
+  }
+
   async listAccounts(sessionToken: string | undefined): Promise<readonly PublicAccount[]> {
     await this.requireUserManager(sessionToken);
     return this.identities.listAccounts();
@@ -86,6 +151,9 @@ export class ManageRbac {
       identifier,
       identifierKind: input.identifierKind,
       displayName: input.displayName.trim(),
+      email: '',
+      phone: '',
+      positionTitle: isStudent ? 'Siswa Aktif' : 'Pegawai Sekolah',
       roles: uniqueRoles,
       ssoProvider: isStudent ? 'INTERNAL_NISN' : 'INTERNAL_NIP',
       ssoSubject: `sso:${isStudent ? 'nisn' : 'nip'}:${identifier}`,

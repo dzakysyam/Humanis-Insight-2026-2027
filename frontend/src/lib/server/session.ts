@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE_NAME } from '@humanis/backend/server';
-import type { AuthenticatedUser } from '@humanis/backend';
+import type { AuthenticatedUser, PublicAccount } from '@humanis/backend';
 import { getServices } from './services';
 
 /**
@@ -13,4 +13,20 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   return getServices().sessionProvider.resolve(token);
+}
+
+/**
+ * Membaca profil lengkap akun milik pengguna yang sedang login.
+ */
+export async function getCurrentAccountProfile(): Promise<PublicAccount | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (!token) {
+    return null;
+  }
+  try {
+    return await getServices().manageRbac.getOwnProfile(token);
+  } catch {
+    return null;
+  }
 }

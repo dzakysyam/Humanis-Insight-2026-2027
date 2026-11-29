@@ -1,9 +1,28 @@
 import { redirect } from 'next/navigation';
 import { SSO_PROVIDER_LABELS, type SsoProviderKind } from '@humanis/backend';
+import { SsoModuleArtwork } from '@/components/modul/sso-module-artwork';
 import { PageHeader, Panel } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { getServices } from '@/lib/server/services';
 import { getCurrentUser } from '@/lib/server/session';
+
+const TRACER_STUDY_SSO_PATH = '/api/v1/sso/tracer-study';
+const PRESTA_STUDENT_URL = process.env.PRESTA_PUBLIC_URL ?? 'https://presta.smktiaranusa.sch.id';
+
+const STUDENT_SSO_APPS = [
+  {
+    key: 'PRESTA' as const,
+    title: 'Presta',
+    subtitle: 'Presensi & Kehadiran Siswa',
+    href: PRESTA_STUDENT_URL,
+  },
+  {
+    key: 'ALUMNI' as const,
+    title: 'Tracer Study',
+    subtitle: 'Biodata & Pelacakan Lulusan',
+    href: TRACER_STUDY_SSO_PATH,
+  },
+] as const;
 
 /**
  * Beranda khusus role Siswa.
@@ -76,6 +95,54 @@ export default async function SiswaPage() {
           </div>
         </Panel>
       </div>
+
+      {/* Portal SSO Siswa: hanya 2 website selain Humanis Insight (Presta & Tracer Study) */}
+      <section
+        id="portal-sso"
+        aria-labelledby="siswa-sso-heading"
+        className="mt-6 space-y-4 rounded-2xl border border-line bg-surface p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="siswa-sso-heading" className="text-lg font-bold tracking-tight text-navy">
+              SSO SMK Tiara Nusa One (Siswa)
+            </h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Website sekolah yang dapat Anda akses menggunakan akun SSO Siswa: Presta dan Tracer
+              Study.
+            </p>
+          </div>
+          <span className="rounded-full border border-line bg-blue/40 px-3 py-1 text-xs font-semibold text-navy">
+            2 Aplikasi Tersedia
+          </span>
+        </div>
+
+        <ul className="grid max-w-md grid-cols-2 gap-4">
+          {STUDENT_SSO_APPS.map((app) => (
+            <li key={app.key} className="flex flex-col">
+              <div className="flex flex-col items-center gap-3 rounded-2xl bg-navy p-3 shadow-xs transition-transform duration-200 hover:-translate-y-1">
+                <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-cream">
+                  <SsoModuleArtwork moduleKey={app.key} />
+                </div>
+
+                <a
+                  href={app.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full rounded-xl bg-cream py-2 text-center text-xs font-bold text-navy transition-colors hover:bg-surface"
+                >
+                  Masuk
+                </a>
+              </div>
+
+              <div className="mt-2.5 px-1">
+                <p className="text-sm font-bold text-navy">{app.title}</p>
+                <p className="text-xs text-muted">{app.subtitle}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

@@ -9,9 +9,28 @@ export const metadata: Metadata = {
   title: 'Masuk',
 };
 
-export default async function MasukPage() {
+function sanitizeNextPath(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) {
+    return null;
+  }
+  return trimmed;
+}
+
+export default async function MasukPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ next?: string }>;
+}) {
+  const params = searchParams ? await searchParams : {};
+  const nextPath = sanitizeNextPath(params.next);
+
   const user = await getCurrentUser();
   if (user) {
+    if (nextPath) {
+      redirect(nextPath);
+    }
     redirect(user.roles.includes('SISWA') ? '/siswa' : '/dashboard');
   }
 
@@ -46,7 +65,11 @@ export default async function MasukPage() {
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center bg-cream px-4 py-8 sm:px-6 lg:px-10">
       <div className="w-full max-w-[1040px]">
-        <SsoLoginForm demoAccounts={demoAccounts} demoPassword={getDemoSsoPassword()} />
+        <SsoLoginForm
+          demoAccounts={demoAccounts}
+          demoPassword={getDemoSsoPassword()}
+          nextPath={nextPath}
+        />
 
         {harnessEnabled ? (
           <div className="mx-auto mt-6 max-w-3xl">

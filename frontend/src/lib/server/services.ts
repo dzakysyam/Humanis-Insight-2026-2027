@@ -22,7 +22,8 @@ export function getServices(): AppServices {
   if (
     globalCache.__humanisServices?.humanisService &&
     typeof globalCache.__humanisServices.humanisService.updateSchoolProfile === 'function' &&
-    typeof globalCache.__humanisServices.manageRbac.createAccount === 'function'
+    typeof globalCache.__humanisServices.manageRbac.createAccount === 'function' &&
+    typeof globalCache.__humanisServices.manageRbac.updateOwnProfile === 'function'
   ) {
     return globalCache.__humanisServices;
   }

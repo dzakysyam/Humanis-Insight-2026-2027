@@ -24,28 +24,24 @@ type AuthPanelMode = 'login' | 'request';
 
 function SchoolCrestMark() {
   return (
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className="h-8 w-8 shrink-0">
-      <circle cx="24" cy="24" r="21" fill="#123568" />
-      <circle cx="24" cy="24" r="17.5" fill="#FFFDF8" />
-      <circle cx="24" cy="22" r="11" fill="#123568" />
-      <ellipse cx="24" cy="22" rx="5.5" ry="11" stroke="#E88A2E" strokeWidth="1.6" />
-      <path d="M13 22h22M15 17h18M15 27h18" stroke="#FFFDF8" strokeWidth="1.4" />
-      <path
-        d="M11 32.5c3.8 2.4 8.2 3.5 13 3.5s9.2-1.1 13-3.5"
-        stroke="#123568"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-      />
-    </svg>
+    <Image
+      src="/logo-tiara-nusa.jpg"
+      alt="Logo SMK Tiara Nusa"
+      width={36}
+      height={36}
+      className="h-8 w-8 shrink-0 rounded-lg object-contain"
+    />
   );
 }
 
 export function SsoLoginForm({
   demoAccounts,
   demoPassword,
+  nextPath = null,
 }: {
   demoAccounts: readonly DemoAccountHint[];
   demoPassword: string | null;
+  nextPath?: string | null;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<AuthPanelMode>('login');
@@ -89,7 +85,12 @@ export function SsoLoginForm({
         return;
       }
 
-      const destination = body?.data?.destination ?? '/dashboard';
+      if (nextPath && nextPath.startsWith('/api/v1/sso/')) {
+        window.location.assign(nextPath);
+        return;
+      }
+
+      const destination = nextPath ?? body?.data?.destination ?? '/dashboard';
       startTransition(() => {
         router.push(destination);
         router.refresh();

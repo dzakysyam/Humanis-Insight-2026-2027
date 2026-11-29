@@ -13,6 +13,7 @@ export { createReportingPeriodsController } from './interface/http/controllers/r
 export { createSessionController } from './interface/http/controllers/session.controller';
 export { createDevSessionController } from './interface/http/controllers/dev-session.controller';
 export { createAuthController } from './interface/http/controllers/auth.controller';
+export { createAccountController } from './interface/http/controllers/account.controller';
 export { createAdminRbacController } from './interface/http/controllers/admin-rbac.controller';
 export { createStudentMeController } from './interface/http/controllers/student-me.controller';
 export { createHumanisController } from './interface/http/controllers/humanis.controller';
