@@ -83,3 +83,4 @@ Hanya aktif di luar `NODE_ENV=production`. Kata sandi semua akun demo: **`DemoHu
 
 - Jangan pernah meng-commit file `.env`, dump SQL, atau kredensial produksi ke repository.
 - Pada mode lokal tanpa `DATABASE_URL`, seluruh perubahan data (bidang, KPI, laporan, role user) tersimpan in-memory dan akan kembali ke data demo saat server di-restart.
+- Kerja sama tanpa batas
