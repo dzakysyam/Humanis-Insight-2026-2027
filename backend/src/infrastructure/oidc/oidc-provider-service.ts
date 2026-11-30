@@ -55,8 +55,16 @@ const DEFAULT_DEV_CLIENTS: readonly OidcClientRecord[] = [
   {
     clientId: 'epoint-app',
     clientName: 'E-Point SMK Tiara Nusa One',
-    redirectUris: ['http://localhost:3301/api/auth/callback'],
-    postLogoutUris: ['http://localhost:3301', 'http://localhost:3301/'],
+    redirectUris: [
+      'http://localhost:3202/api/auth/callback',
+      'http://localhost:3301/api/auth/callback',
+    ],
+    postLogoutUris: [
+      'http://localhost:3202',
+      'http://localhost:3202/',
+      'http://localhost:3301',
+      'http://localhost:3301/',
+    ],
     allowedScopes: ['openid', 'profile'],
     isActive: true,
   },
