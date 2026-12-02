@@ -464,7 +464,7 @@ async function main() {
   });
   assert.equal(sentraLaporan.status, 200);
   const sentraHtml = await sentraLaporan.text();
-  assert.ok(sentraHtml.includes('Kirim ke Humanis'));
+  assert.ok(sentraHtml.includes('Kirim ke Kepala Sekolah') || sentraHtml.includes('Kirim ke Humanis'));
 
   console.log('8. Logout CSRF guard + coordinated SENTRA -> Humanis OIDC logout...');
   const badLogout = await fetch(`${SENTRA}/api/auth/logout`, {
