@@ -242,8 +242,16 @@ async function main() {
       {
         clientId: 'riasec-app',
         clientName: 'RIASEC SMK Tiara Nusa One',
-        redirectUris: ['http://localhost:3303/api/auth/callback'],
-        postLogoutUris: ['http://localhost:3303', 'http://localhost:3303/'],
+        redirectUris: [
+          'http://localhost:3203/api/auth/callback',
+          'http://localhost:3303/api/auth/callback',
+        ],
+        postLogoutUris: [
+          'http://localhost:3203',
+          'http://localhost:3203/',
+          'http://localhost:3303',
+          'http://localhost:3303/',
+        ],
         allowedScopes: ['openid', 'profile'],
       },
       {
