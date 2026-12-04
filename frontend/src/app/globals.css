@@ -268,3 +268,21 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Daftar menu sidebar: scrollbar disembunyikan secara visual tetapi area tetap
+ * bisa digulir dengan roda mouse, sentuhan, dan keyboard (fokus + panah/PageDown).
+ */
+@layer components {
+  .sidebar-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}

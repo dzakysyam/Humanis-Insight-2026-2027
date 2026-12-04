@@ -10,6 +10,7 @@ import {
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { CommandPalette, type PaletteItem } from '@/components/layout/command-palette';
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
+import { SidebarProvider, SidebarToggle } from '@/components/layout/sidebar-context';
 import { LogoutButton } from '@/components/auth/logout-button';
 import { visibleNavGroups } from '@/lib/navigation';
 import { getCurrentUser } from '@/lib/server/session';
@@ -57,49 +58,52 @@ export default async function DashboardLayout({ children }: { children: React.Re
       : 'SSO Internal';
 
   return (
-    <div className="min-h-screen lg:flex">
-      <AppSidebar groups={groups} displayName={user.displayName} roleLabels={roleLabels} />
+    <SidebarProvider>
+      <div className="min-h-screen lg:flex">
+        <AppSidebar groups={groups} displayName={user.displayName} roleLabels={roleLabels} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 pl-24 sm:px-6 lg:pl-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <CommandPalette items={paletteItems} />
-            <span className="hidden rounded-full border border-line bg-blue/40 px-2.5 py-0.5 text-xs font-medium text-navy xl:inline-block">
-              {ssoLabel}
-            </span>
-          </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <SidebarToggle />
+              <CommandPalette items={paletteItems} />
+              <span className="hidden rounded-full border border-line bg-blue/40 px-2.5 py-0.5 text-xs font-medium text-navy xl:inline-block">
+                {ssoLabel}
+              </span>
+            </div>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/akun"
-              title="Pengaturan Akun"
-              className="flex items-center gap-3 rounded-xl px-2 py-1 transition-colors hover:bg-cream"
-            >
-              <div className="hidden text-right sm:block">
-                <p className="text-xs font-semibold text-navy">{user.displayName}</p>
-                <p className="text-[11px] text-muted">{roleLabels.join(', ')}</p>
-              </div>
-              <div
-                className="hidden h-8 w-8 items-center justify-center rounded-full bg-navy text-xs font-semibold text-cream sm:flex"
-                aria-hidden="true"
+            <div className="flex items-center gap-3">
+              <Link
+                href="/akun"
+                title="Pengaturan Akun"
+                className="flex items-center gap-3 rounded-xl px-2 py-1 transition-colors hover:bg-cream"
               >
-                {user.displayName
-                  .trim()
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map((word) => word[0] ?? '')
-                  .join('')
-                  .toUpperCase()}
-              </div>
-            </Link>
-            <LogoutButton />
-          </div>
-        </header>
+                <div className="hidden text-right sm:block">
+                  <p className="text-xs font-semibold text-navy">{user.displayName}</p>
+                  <p className="text-[11px] text-muted">{roleLabels.join(', ')}</p>
+                </div>
+                <div
+                  className="hidden h-8 w-8 items-center justify-center rounded-full bg-navy text-xs font-semibold text-cream sm:flex"
+                  aria-hidden="true"
+                >
+                  {user.displayName
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((word) => word[0] ?? '')
+                    .join('')
+                    .toUpperCase()}
+                </div>
+              </Link>
+              <LogoutButton />
+            </div>
+          </header>
 
-        <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 sm:pt-8 lg:pb-8">{children}</main>
+          <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 sm:pt-8 lg:pb-8">{children}</main>
+        </div>
+
+        <MobileTabBar items={flatNavItems} />
       </div>
-
-      <MobileTabBar items={flatNavItems} />
-    </div>
+    </SidebarProvider>
   );
 }
