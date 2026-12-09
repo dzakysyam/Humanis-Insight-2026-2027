@@ -60,7 +60,11 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
   const eraportUrl = readLocalSafeUrl(process.env.ERAPORT_APP_URL, null, env);
   const riasecUrl = readLocalSafeUrl(process.env.RIASEC_APP_URL, null, env);
   const epointUrl = readLocalSafeUrl(process.env.EPOINT_APP_URL, null, env);
-  const prestaUrl = readLocalSafeUrl(process.env.PRESTA_APP_URL || process.env.PRESTA_PUBLIC_URL, null, env);
+  const prestaUrl = readLocalSafeUrl(
+    process.env.PRESTA_APP_URL || process.env.PRESTA_PUBLIC_URL,
+    isProd ? null : 'http://localhost:3302/dasbor',
+    env,
+  );
 
   return {
     TATA_USAHA: {
@@ -119,13 +123,13 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
       key: 'PRESTA',
       appId: 'presta-app',
       title: 'Presta',
-      subtitle: 'Presensi & Kehadiran',
+      subtitle: 'Presensi QR & Kehadiran',
       order: 5,
       oidcClientId: 'presta-app',
       envVar: 'PRESTA_APP_URL',
       targetUrl: prestaUrl,
       isExternal: Boolean(prestaUrl),
-      statusLabel: prestaUrl ? 'Aktif (SSO)' : 'Tahap migrasi lokal',
+      statusLabel: prestaUrl ? 'Aktif (SSO OIDC)' : 'Belum dikonfigurasi',
       isActive: Boolean(prestaUrl),
     },
     ERAPORT: {

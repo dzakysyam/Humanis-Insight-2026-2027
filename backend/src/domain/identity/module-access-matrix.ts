@@ -15,7 +15,8 @@ import type { RoleKey } from './role';
  * - Akses modul tidak otomatis memberi hak CRUD pada isi modul.
  *
  * Sumber: permintaan matriks akses modul sekolah, 20 November 2026.
- * Riwayat persetujuan: docs/requirements/change-requests/CR-001-module-access-matrix.md
+ * Riwayat persetujuan: docs/requirements/change-requests/CR-001-module-access-matrix.md,
+ * CR-002-siswa-presta.md (SISWA -> PRESTA, hanya halaman Kehadiran saya).
  */
 export const MODULE_ACCESS_MATRIX: Readonly<Record<RoleKey, readonly ModuleKey[]>> = {
   KEPALA_SEKOLAH: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA'],
@@ -23,7 +24,7 @@ export const MODULE_ACCESS_MATRIX: Readonly<Record<RoleKey, readonly ModuleKey[]
   BK: ['HUMANIS', 'EPOINT', 'ALUMNI', 'RIASEC', 'ERAPORT', 'PRESTA'],
   GURU: ['HUMANIS', 'ERAPORT', 'EPOINT', 'PRESTA'],
   TATA_USAHA: ['TATA_USAHA', 'HUMANIS'],
-  SISWA: [],
+  SISWA: ['PRESTA'],
 };
 
 /**

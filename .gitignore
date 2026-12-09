@@ -19,4 +19,8 @@ coverage/
 /backend/src/infrastructure/persistence/generated/prisma/
 
 # TypeScript build cache
-*.tsbuildinfogit add .gitignore
+*.tsbuildinfo
+
+# Data akun sekolah sungguhan (hash) dan dump aplikasi lama: jangan pernah masuk git
+*.local.json
+*.sql.gz

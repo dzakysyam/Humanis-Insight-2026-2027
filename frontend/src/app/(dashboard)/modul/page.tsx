@@ -10,68 +10,30 @@ import {
   resolveLauncherRegistry,
   type LauncherModuleKey,
 } from '@/lib/server/app-launcher';
+import { cookies } from 'next/headers';
+import { SESSION_COOKIE_NAME } from '@humanis/backend';
 import { getCurrentUser } from '@/lib/server/session';
+import { getServices } from '@/lib/server/services';
 
 export const dynamic = 'force-dynamic';
 
-const DEMO_PENDING_ACTIONS = [
-  {
-    count: 7,
-    title: 'Penilaian menunggu verifikasi',
-    subtitle: 'Berkas kinerja guru siap dinilai untuk penetapan',
-    cta: 'Kirim Penilaian',
-    href: '/humanis/persetujuan',
-  },
-  {
-    count: 3,
-    title: 'Keberatan guru belum ditinjau',
-    subtitle: 'Batas waktu peninjauan 7 hari kalender',
-    cta: 'Tinjau',
-    href: '/humanis/persetujuan',
-  },
-  {
-    count: 12,
-    title: 'Laporan terbaru dari PIC modul',
-    subtitle: 'Keuangan, Sarpras, dan Tata Usaha',
-    cta: 'Lihat',
-    href: '/humanis/monitoring',
-  },
-] as const;
+type PendingAction = { count: number; title: string; subtitle: string; cta: string; href: string };
+type RecentItem = { key: string; title: string; subtitle: string; time: string; code: string };
 
-const DEMO_RECENT_ITEMS = [
-  {
-    title: 'Humanis Insight',
-    subtitle: 'Penetapan Nilai Guru TKJ',
-    time: '5 mnt lalu',
-    accent: 'bg-blue/40 text-navy',
-    href: '/modul/humanis',
-    code: 'HI',
-  },
-  {
-    title: 'Keuangan',
-    subtitle: 'Rekapitulasi SPP Semester Ganjil',
-    time: '2 jam lalu',
-    accent: 'bg-green/45 text-ink',
-    href: '/modul/tata_usaha',
-    code: 'TU',
-  },
-  {
-    title: 'Sarana dan Prasarana',
-    subtitle: 'Pengadaan Lab Komputer',
-    time: 'Kemarin',
-    accent: 'bg-blue/25 text-navy',
-    href: '/humanis/monitoring',
-    code: 'SP',
-  },
-  {
-    title: 'Tata Usaha',
-    subtitle: 'SK Penugasan Asesor',
-    time: '2 hari lalu',
-    accent: 'bg-lavender/50 text-ink',
-    href: '/modul/tata_usaha',
-    code: 'AR',
-  },
-] as const;
+const SOURCE_LABEL: Record<string, string> = {
+  SENTRA: 'SENTRA Tata Usaha',
+  TRACER_STUDY: 'Tracer Study',
+  EPOINT: 'E-Point',
+};
+
+function relativeTime(iso: string, now: Date): string {
+  const minutes = Math.max(0, Math.round((now.getTime() - new Date(iso).getTime()) / 60_000));
+  if (minutes < 60) return `${minutes} mnt lalu`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} jam lalu`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? 'Kemarin' : `${days} hari lalu`;
+}
 
 function formatIndonesianDate(now: Date): string {
   return new Intl.DateTimeFormat('id-ID', {
@@ -113,6 +75,41 @@ export default async function ModulPage() {
     })
     .sort((a, b) => launcherRegistry[a.key].order - launcherRegistry[b.key].order);
 
+  // Data nyata: antrean Humanis dan laporan terbaru dari website bidang (tanpa data contoh)
+  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+  const canSeeHumanis = user.roles.some((role) => canAccessModule(role, 'HUMANIS'));
+  const isHead = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const [overview, snapshots] = await Promise.all([
+    canSeeHumanis ? getServices().humanisService.getOverview(token).catch(() => null) : Promise.resolve(null),
+    isHead ? getServices().fieldIntegrationInbox.listSnapshots(token).catch(() => []) : Promise.resolve([]),
+  ]);
+  const pendingActions: PendingAction[] = [];
+  if (overview) {
+    if (overview.canReview && overview.summary.pendingCount > 0) {
+      pendingActions.push({ count: overview.summary.pendingCount, title: 'Laporan KPI menunggu validasi', subtitle: `Periode ${overview.activePeriod.label}`, cta: 'Validasi', href: '/humanis/persetujuan' });
+    }
+    const reported = new Set(overview.submissions.map((sub) => sub.kpiId));
+    const missing = overview.kpis.filter((kpi) => !reported.has(kpi.id)).length;
+    if (missing > 0) {
+      pendingActions.push({ count: missing, title: overview.canReview ? 'KPI bidang belum dilaporkan' : 'KPI Anda belum dilaporkan', subtitle: `Periode ${overview.activePeriod.label}`, cta: overview.canReview ? 'Pantau' : 'Laporkan', href: overview.canReview ? '/dashboard' : '/modul/humanis' });
+    }
+    const revisions = overview.submissions.filter((sub) => sub.status === 'PERLU_REVISI').length;
+    if (revisions > 0) {
+      pendingActions.push({ count: revisions, title: 'Laporan perlu revisi', subtitle: 'Sudah dikembalikan dengan catatan Kepala Sekolah', cta: 'Lihat', href: '/humanis/persetujuan' });
+    }
+  }
+  const waitingSnapshots = snapshots.filter((snap) => snap.status === 'DIAJUKAN').length;
+  if (waitingSnapshots > 0) {
+    pendingActions.push({ count: waitingSnapshots, title: 'Laporan website bidang menunggu keputusan', subtitle: 'Dari SENTRA, Tracer Study, dan E-Point', cta: 'Tinjau', href: '/laporan' });
+  }
+  const recentItems: RecentItem[] = snapshots.slice(0, 4).map((snap) => ({
+    key: snap.id,
+    title: SOURCE_LABEL[snap.sourceSystem] ?? snap.sourceSystem,
+    subtitle: typeof snap.summary.title === 'string' && snap.summary.title ? snap.summary.title : `Laporan periode ${snap.period}, versi ${snap.version}`,
+    time: relativeTime(snap.receivedAt, now),
+    code: (SOURCE_LABEL[snap.sourceSystem] ?? snap.sourceSystem).slice(0, 2).toUpperCase(),
+  }));
+
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Baris atas: Perlu tindakan Anda & Terakhir dibuka */}
@@ -137,12 +134,17 @@ export default async function ModulPage() {
               </div>
 
               <span className="rounded-full border border-orange/30 bg-cream px-3 py-0.5 text-xs font-semibold text-orange">
-                {DEMO_PENDING_ACTIONS.length} Tindakan Tertunda (Data Demo)
+                {pendingActions.length} tindakan tertunda
               </span>
             </div>
 
+            {pendingActions.length === 0 ? (
+              <p className="mt-4 rounded-xl border border-line bg-cream/45 px-3.5 py-3 text-sm text-muted">
+                Tidak ada tindakan tertunda saat ini.
+              </p>
+            ) : null}
             <ul className="mt-4 divide-y divide-line">
-              {DEMO_PENDING_ACTIONS.map((item) => (
+              {pendingActions.map((item) => (
                 <li
                   key={item.title}
                   className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-1"
@@ -170,7 +172,7 @@ export default async function ModulPage() {
           </div>
 
           <p className="mt-4 border-t border-line pt-3 text-[11px] text-muted">
-            Sumber: Humanis Insight (Mode Demo) &bull; Diperbarui {dateLabel}
+            Sumber: Humanis Insight &bull; Diperbarui {dateLabel}
           </p>
         </section>
 
@@ -196,7 +198,7 @@ export default async function ModulPage() {
                 <path d="M12 7v5l3 2" />
               </svg>
               <h2 id="recent-opened-heading" className="text-base font-bold text-navy">
-                Terakhir dibuka
+                Laporan bidang terbaru
               </h2>
             </div>
 
@@ -208,31 +210,35 @@ export default async function ModulPage() {
             </Link>
           </div>
 
-          <ul className="mt-4 space-y-2.5">
-            {DEMO_RECENT_ITEMS.map((item) => (
-              <li key={`${item.title}-${item.subtitle}`}>
-                <Link
-                  href={item.href}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-line bg-cream/45 px-3.5 py-2.5 transition-colors hover:border-navy/35 hover:bg-cream"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${item.accent}`}
-                    >
-                      {item.code}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-navy">{item.title}</p>
-                      <p className="truncate text-xs text-muted">{item.subtitle}</p>
+          {recentItems.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-line bg-cream/45 px-3.5 py-3 text-sm text-muted">
+              {isHead ? 'Belum ada laporan masuk dari website bidang.' : 'Laporan website bidang hanya tampil untuk Kepala Sekolah dan Admin.'}
+            </p>
+          ) : (
+            <ul className="mt-4 space-y-2.5">
+              {recentItems.map((item) => (
+                <li key={item.key}>
+                  <Link
+                    href="/laporan"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-cream/45 px-3.5 py-2.5 transition-colors hover:border-navy/35 hover:bg-cream"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue/40 text-xs font-bold text-navy">
+                        {item.code}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-navy">{item.title}</p>
+                        <p className="truncate text-xs text-muted">{item.subtitle}</p>
+                      </div>
                     </div>
-                  </div>
-                  <span className="shrink-0 rounded-md border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-muted">
-                    {item.time}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+                    <span className="shrink-0 rounded-md border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-muted">
+                      {item.time}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 

@@ -282,6 +282,24 @@ describe('OIDC Authorization Code + PKCE, Rate Limiting & Service Integration', 
     expect(listBody.data.snapshots.some((s) => s.sourceReportId === reportId)).toBe(true);
   });
 
+  it('mengikat subjek layanan ke sistem sumbernya: presta-v2 hanya boleh mengirim PRESTA', async () => {
+    const services = createServices({ env: TEST_ENV });
+    const integrations = createIntegrationsController(services);
+    const token = services.fieldIntegrationInbox.mintServiceToken('presta-v2', 'smk-tiara-nusa-services', 'reports:submit');
+    const kirim = (sourceSystem: string) =>
+      integrations.ingest(
+        new Request('http://localhost:3000/api/v1/integrations/reports', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'idempotency-key': randomUUID() },
+          body: JSON.stringify({ sourceSystem, reportId: `presta-2026-12-${sourceSystem}`, period: '2026-12', version: 1, summary: { hariEfektif: 6 } }),
+        }),
+      );
+    expect((await kirim('SENTRA')).status).toBe(403);
+    const ok = await kirim('PRESTA');
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as { acceptedVersion: number }).acceptedVersion).toBe(1);
+  });
+
   it('menangani retry callback terbatas, pemulihan timeout setelah penerima menyimpan keputusan, dan audit bebas rahasia', async () => {
     const auditEvents: Array<{ action: string; targetId?: string | null; metadata?: unknown }> = [];
     const savedByReceiver = new Map<string, { status: string; version: number }>();

@@ -96,6 +96,12 @@ Dashboard Kepala Sekolah adalah pusat monitoring. Ringkasan modul menampilkan st
 - Kontak alumni disamarkan kecuali role berwenang.
 - Jangan buat kutipan alumni atau angka penyerapan kerja sebagai data nyata.
 
+### Halaman 404
+
+- `frontend/src/app/not-found.tsx` menangani alamat yang tidak ada dan `notFound()` dari rute mana pun.
+- Kanvas mendekati 100svh, angka 404 navy besar dengan opasitas rendah yang memudar ke bawah, logo sekolah di lingkaran neumorphic, judul Halaman tidak ditemukan, satu tombol utama Kembali ke beranda, dan tautan teks Buka dashboard.
+- Pada layar pendek logo disembunyikan agar tombol tetap terjangkau.
+
 ### Role Siswa
 
 - Akses hanya untuk identitas dan data milik sendiri.
@@ -122,6 +128,24 @@ Setiap layar utama mendukung loading, tersedia, kosong, gagal memuat, akses dito
 - Hormati prefers-reduced-motion. Animasi merespons aksi pengguna.
 - Review pada 1440, 1024, 768, 390, dan 360 CSS pixel.
 
+## Aset gambar
+
+- Gambar tampilan di `frontend/public` memakai WebP dengan ukuran intrinsik asli. `frontend/src/app/icon.jpg` tetap JPG karena konvensi ikon Next.js tidak menerima WebP.
+
 ## Batas teknologi
 
 Prototipe Stitch menggunakan Tailwind Play CDN dan Alpine.js. Itu cara prototipe dirender, bukan keputusan stack produksi. Stack produksi mengikuti architecture.md dan hosting yang disetujui. Bila sumber prototipe Python masih dipakai, edit src dan compile ulang; jangan edit index.html hasil build.
+
+
+## Dashboard Kepala Sekolah dan kepatuhan laporan bidang
+- Dashboard memakai data nyata: rata-rata capaian, KPI sudah dilaporkan per total, menunggu validasi, perlu revisi, grafik capaian per bidang dari `fieldRecaps`, dan donat status laporan KPI. Halaman dimuat ulang otomatis tiap 60 detik saat tab terlihat.
+- Panel `Kepatuhan laporan bidang` (`field-compliance-panel.tsx`) menarik `GET /api/v1/compliance/overview` tiap 30 detik: status per bidang (titik warna kecil + label netral), bagian yang belum dilaporkan, catatan revisi, feedback terakhir, dan sakelar `Pengingat ke website bidang` (`PUT /api/v1/compliance/reminders`, default aktif).
+- Aturan kepatuhan ada di `backend/src/domain/reporting/field-compliance.ts` (zona WIB, laporan bulanan, KPI periode aktif, revisi).
+
+## Profil akun
+- Sidebar menampilkan avatar `76 px` (foto atau inisial), nama, peran, dan status `Online` berkedip hijau; area akun bawah membuka menu ke atas dengan `Tambah foto profil` dan `Keluar`. Foto disimpan di tabel `user_profile_photos` milik Humanis.
+
+## Kolom masuk SSO
+- NIP/NISN dan kata sandi memakai kolom datar `52 px`, sudut `14px`, latar `#EFE9DF` (hover `#EBE4D8`, fokus `#FFFDF8` dengan garis navy tipis). Label tebal navy dengan tanda wajib `*` abu. Cincin fokus `3px` hanya untuk keyboard (atribut `data-mouse-focus` saat diklik tetikus).
+- Kata sandi (`animated-password-input.tsx`): input asli tetap `type="password"` dan `autocomplete="current-password"` dengan teks transparan; lapisan monospace di atasnya memutar tiap karakter menjadi titik dan sebaliknya (rotasi X `0.45s`, jeda `45ms` per karakter, blur `1px`). Karakter asli hanya ada di lapisan selama terlihat atau saat animasi menutup. Ikon mata berganti bentuk pupil dan garis coretnya ditarik (`stroke-dashoffset`, `0.5s`); tombol membesar `1.1` saat hover dan mengecil `0.95` saat ditekan. `prefers-reduced-motion` mematikan animasi.
+- Di ponsel (`<= 680 px`) teks paragraf rata kanan kiri lewat `body` di `@layer base`, jadi utilitas `text-center` tetap menang.

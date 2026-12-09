@@ -31,11 +31,16 @@ model User {
   nip          String?  @unique
   /// Login identifier siswa (NISN).
   nisn          String?  @unique
+  /// Nama pengguna (huruf kecil) untuk akun sekolah yang belum punya NIP/NISN, mis. akun dari aplikasi lama.
+  username      String?  @unique
   displayName   String
   email         String   @default("")
   phone         String   @default("")
   positionTitle String   @default("")
   passwordHash  String?
+  /// true untuk sandi sementara (akun baru atau reset admin): wajib diganti sebelum membuka modul.
+  mustChangePassword Boolean @default(false)
+  passwordChangedAt  DateTime? @db.Timestamptz(6)
   ssoProvider  String   @default("INTERNAL_NIP")
   ssoSubject   String?  @unique
   studentId    String?  @unique
@@ -47,6 +52,7 @@ model User {
 
   userRoles   UserRole[]
   sessions    Session[]
+  passwordResetTokens PasswordResetToken[]
   oidcCodes   OidcAuthorizationCode[]
   auditEvents AuditEvent[] @relation("AuditActor")
   reports     Report[] @relation("ReportAuthor")
@@ -524,4 +530,39 @@ model FieldReportDecision {
   @@index([snapshotId, syncState])
   @@index([sourceSystem, sourceReportId])
   @@map("field_report_decisions")
+}
+
+// Kepala Sekolah memilih bidang yang menerima pengingat laporan. Bidang tanpa baris dianggap aktif.
+model FieldReminderSetting {
+  fieldCode String   @id
+  enabled   Boolean  @default(true)
+  updatedBy String
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@map("field_reminder_settings")
+}
+
+// Foto profil akun Humanis (milik Humanis saja; website bidang menyimpan fotonya sendiri).
+model UserProfilePhoto {
+  userId    String   @id @db.Uuid
+  mime      String
+  bytes     Bytes
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@map("user_profile_photos")
+}
+
+/// Token lupa kata sandi. Hanya hash SHA-256 yang disimpan; sekali pakai, berlaku 30 menit.
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(6)
+  usedAt    DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
 }

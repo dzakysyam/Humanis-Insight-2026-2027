@@ -1,8 +1,13 @@
+import { EkosistemMarquee } from '@/components/ekosistem-marquee';
 import Link from 'next/link';
 import { HUMANIS_VALUES, listModuleRegistry } from '@humanis/backend';
 import { LandingSnapShell } from '@/components/landing/landing-snap-shell';
 import { SchoolCourt3D } from '@/components/landing/school-court-3d';
+import { StrukturSekolahRail } from '@/components/landing/struktur-sekolah-rail';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { getServices } from '@/lib/server/services';
+
+export const dynamic = 'force-dynamic';
 
 const VALUE_ACCENT_CLASSES = [
   'bg-blue/50 text-navy',
@@ -45,8 +50,9 @@ const CORE_FEATURES = [
  * Halaman beranda publik Humanis Insight bergaya neumorphism dengan scroll snapping
  * satu halaman penuh per guliran.
  */
-export default function LandingPage() {
+export default async function LandingPage() {
   const modules = listModuleRegistry();
+  const struktur = await getServices().strukturSekolah.listStructure();
 
   return (
     <LandingSnapShell>
@@ -101,11 +107,6 @@ export default function LandingPage() {
                 </a>
               </div>
 
-              <div className="neu-inset rounded-2xl px-4 py-3 text-xs leading-relaxed text-muted">
-                Lingkungan saat ini berjalan pada{' '}
-                <strong className="text-navy">Mode Demo</strong> dengan data sintetis untuk uji
-                alur SSO dan RBAC.
-              </div>
             </div>
 
             <div className="min-w-0 lg:col-span-7">
@@ -225,7 +226,29 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Slide 4: Ekosistem Modul Sekolah + Footer */}
+        {/* Slide 4: Struktur Sekolah (Lanyard Rail) */}
+        <section
+          id="struktur"
+          className="flex min-h-screen snap-start snap-always flex-col justify-center pt-24 pb-8"
+        >
+          <div className="space-y-4">
+            <div className="max-w-2xl space-y-1.5">
+              <span className="neu-raised-sm inline-flex items-center rounded-full px-3.5 py-1 text-[11px] font-semibold tracking-wide text-navy uppercase">
+                04 &bull; Tim Sekolah
+              </span>
+            </div>
+            <div className="neu-card overflow-hidden rounded-[28px] border border-surface/80">
+              <StrukturSekolahRail
+                initialMembers={[...struktur.members]}
+                eyebrow="Struktur SMK Tiara Nusa · Pimpinan, Pendidik & Staf"
+                heading="Pengelola layanan sekolah dalam satu gerbang"
+                caption="Geser kartu atau klik untuk membalik informasi peran. Foto staf diperbarui otomatis dari tiap bidang."
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Slide 5: Ekosistem Modul Sekolah + Footer */}
         <section
           id="modul"
           className="flex min-h-screen snap-start snap-always flex-col justify-between pt-24 pb-6 lg:h-screen lg:overflow-hidden"
@@ -233,7 +256,7 @@ export default function LandingPage() {
           <div className="my-auto space-y-5">
             <div className="max-w-2xl space-y-1.5">
               <span className="neu-raised-sm inline-flex items-center rounded-full px-3.5 py-1 text-[11px] font-semibold tracking-wide text-navy uppercase">
-                04 &bull; Integrasi SSO
+                05 &bull; Integrasi SSO
               </span>
               <h2 className="text-2xl font-bold tracking-tight text-navy sm:text-3xl">
                 Ekosistem Modul Sekolah
@@ -256,7 +279,7 @@ export default function LandingPage() {
                   </div>
                   <div className="mt-3">
                     {module.key === 'HUMANIS' ? (
-                      <StatusBadge tone="available" label="Tersedia (Mode Demo)" />
+                      <StatusBadge tone="available" label="Tersedia" />
                     ) : (
                       <StatusBadge tone="coming_soon" />
                     )}
@@ -264,6 +287,10 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
+          </div>
+
+          <div className="mt-6 overflow-hidden rounded-2xl">
+            <EkosistemMarquee aktif="humanis" />
           </div>
 
           <footer className="neu-inset mt-6 rounded-2xl px-5 py-3.5">

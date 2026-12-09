@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { AnimatedPasswordInput } from '@/components/auth/animated-password-input';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, useTransition } from 'react';
 import {
@@ -25,7 +26,7 @@ type AuthPanelMode = 'login' | 'request';
 function SchoolCrestMark() {
   return (
     <Image
-      src="/logo-tiara-nusa.jpg"
+      src="/logo-tiara-nusa.webp"
       alt="Logo SMK Tiara Nusa"
       width={36}
       height={36}
@@ -34,7 +35,8 @@ function SchoolCrestMark() {
   );
 }
 
-function detectIdentifierKind(raw: string): 'NIP Pegawai' | 'NISN Siswa' | null {
+function detectIdentifierKind(raw: string): 'NIP Pegawai' | 'NISN Siswa' | 'Nama pengguna' | null {
+  if (/[a-z]/i.test(raw.trim())) return 'Nama pengguna';
   const digits = raw.replace(/\D/g, '');
   if (digits.length >= 12) return 'NIP Pegawai';
   if (digits.length >= 8) return 'NISN Siswa';
@@ -101,9 +103,7 @@ export function SsoLoginForm({
   // State form masuk
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [rememberSession, setRememberSession] = useState(false);
-  const [forgotNotice, setForgotNotice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorBump, setErrorBump] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -142,7 +142,7 @@ export function SsoLoginForm({
       });
 
       const body = (await response.json().catch(() => null)) as {
-        data?: { destination?: string };
+        data?: { destination?: string; mustChangePassword?: boolean };
         error?: { message?: string };
       } | null;
 
@@ -160,6 +160,10 @@ export function SsoLoginForm({
         !effectiveReturnTo.includes('\\')
           ? effectiveReturnTo
           : null;
+      if (body?.data?.mustChangePassword) {
+        window.location.assign(`/ganti-sandi?wajib=1${safeReturn ? `&returnTo=${encodeURIComponent(safeReturn)}` : ''}`);
+        return;
+      }
       if (
         safeReturn &&
         (safeReturn.startsWith('/api/oidc/') || safeReturn.startsWith('/api/v1/sso/'))
@@ -207,7 +211,6 @@ export function SsoLoginForm({
   function switchMode(nextMode: AuthPanelMode) {
     setMode(nextMode);
     setError(null);
-    setForgotNotice(false);
     if (nextMode === 'login') {
       setReqSubmitted(false);
     }
@@ -223,7 +226,7 @@ export function SsoLoginForm({
         {/* Header visual ringkas khusus mobile (< lg) agar form langsung terlihat */}
         <div className="relative h-36 w-full overflow-hidden sm:h-44 lg:hidden">
           <Image
-            src="/images/smk-tiara-nusa-court.jpg"
+            src="/images/smk-tiara-nusa-court.webp"
             alt="Lapangan olahraga dan gedung SMK Tiara Nusa"
             fill
             priority
@@ -369,8 +372,9 @@ export function SsoLoginForm({
               <form onSubmit={handleLoginSubmit} className="mt-6 space-y-4">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="sso-identifier" className="block text-sm font-semibold text-navy">
-                      NIP Pegawai / NISN Siswa
+                    <label htmlFor="sso-identifier" className="sso-field-label">
+                      NIP / NISN / Nama pengguna
+                      <span aria-hidden="true" className="sso-req">*</span>
                     </label>
                     {detectedKind ? (
                       <span className="rounded-full bg-blue/45 px-2.5 py-0.5 text-[11px] font-semibold text-navy">
@@ -378,84 +382,49 @@ export function SsoLoginForm({
                       </span>
                     ) : null}
                   </div>
-                  <input
-                    id="sso-identifier"
-                    name="identifier"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="username"
-                    required
-                    tabIndex={isRequestMode ? -1 : 0}
-                    value={identifier}
-                    onChange={(event) => {
-                      setIdentifier(event.target.value);
-                      if (error) setError(null);
-                    }}
-                    placeholder="Contoh: 9000000000000001"
-                    className="neu-inset tabular mt-2 min-h-[48px] w-full rounded-2xl border border-transparent px-4 py-3 text-sm text-ink placeholder:text-muted/65 transition-all duration-200 focus:border-navy/30 focus:outline-none"
-                  />
+                  <div
+                    className="sso-text-field"
+                    onMouseDown={(event) => event.currentTarget.setAttribute('data-mouse-focus', 'true')}
+                    onBlur={(event) => event.currentTarget.removeAttribute('data-mouse-focus')}
+                  >
+                    <input
+                      id="sso-identifier"
+                      name="identifier"
+                      type="text"
+                      inputMode="text"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      autoComplete="username"
+                      required
+                      tabIndex={isRequestMode ? -1 : 0}
+                      value={identifier}
+                      onChange={(event) => {
+                        setIdentifier(event.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder="NIP, NISN, atau nama pengguna sekolah"
+                      className="sso-text-input"
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label htmlFor="sso-password" className="block text-sm font-semibold text-navy">
+                  <label htmlFor="sso-password" className="sso-field-label">
                     Kata Sandi
+                    <span aria-hidden="true" className="sso-req">*</span>
                   </label>
-                  <div className="relative mt-2">
-                    <input
-                      id="sso-password"
-                      name="password"
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
-                      required
-                      tabIndex={isRequestMode ? -1 : 0}
-                      value={password}
-                      onChange={(event) => {
-                        setPassword(event.target.value);
-                        if (error) setError(null);
-                      }}
-                      placeholder="Masukkan kata sandi akun sekolah"
-                      className="neu-inset min-h-[48px] w-full rounded-2xl border border-transparent py-3 pr-12 pl-4 text-sm text-ink placeholder:text-muted/65 transition-all duration-200 focus:border-navy/30 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      tabIndex={isRequestMode ? -1 : 0}
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                      aria-pressed={showPassword}
-                      className="neu-raised-sm spring-press absolute top-1/2 right-2.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-navy"
-                    >
-                      {showPassword ? (
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="h-4 w-4"
-                          aria-hidden="true"
-                        >
-                          <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-5 0-9.27-3.11-11-8a11.05 11.05 0 0 1 5.06-5.94" />
-                          <path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c5 0 9.27 3.11 11 8a11.06 11.06 0 0 1-2.16 3.19" />
-                          <path d="M1 1l22 22" />
-                        </svg>
-                      ) : (
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="h-4 w-4"
-                          aria-hidden="true"
-                        >
-                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
-                      )}
-                    </button>
-                  </div>
+                  <AnimatedPasswordInput
+                    id="sso-password"
+                    name="password"
+                    value={password}
+                    required
+                    tabIndex={isRequestMode ? -1 : 0}
+                    placeholder="Masukkan kata sandi akun sekolah"
+                    onChange={(next) => {
+                      setPassword(next);
+                      if (error) setError(null);
+                    }}
+                  />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5 text-sm">
@@ -475,26 +444,16 @@ export function SsoLoginForm({
                     <span className="text-[13px] text-ink">Ingat sesi di perangkat ini</span>
                   </label>
 
-                  <button
-                    type="button"
+                  <a
+                    href="/lupa-sandi"
                     tabIndex={isRequestMode ? -1 : 0}
-                    onClick={() => setForgotNotice((prev) => !prev)}
                     className="text-[13px] font-semibold text-orange transition-colors hover:underline"
                   >
                     Lupa kata sandi?
-                  </button>
+                  </a>
                 </div>
 
-                {forgotNotice ? (
-                  <p
-                    role="status"
-                    aria-live="polite"
-                    className="neu-raised-sm animate-auth-in rounded-2xl px-4 py-2.5 text-xs leading-relaxed text-ink"
-                  >
-                    Hubungi <strong>Admin Sekolah</strong> atau petugas Tata Usaha untuk
-                    memverifikasi NIP/NISN dan mengatur ulang kata sandi Anda.
-                  </p>
-                ) : null}
+
 
                 {error ? (
                   <div
@@ -716,7 +675,7 @@ export function SsoLoginForm({
             }`}
           >
             <Image
-              src="/images/smk-tiara-nusa-court.jpg"
+              src="/images/smk-tiara-nusa-court.webp"
               alt="Lapangan olahraga dan gedung SMK Tiara Nusa"
               fill
               priority

@@ -30,6 +30,19 @@ describe('validasi environment', () => {
     ).toThrow(ConfigurationError);
   });
 
+  it('wajibkan DATABASE_URL pada produksi supaya akun contoh memori tidak pernah aktif', () => {
+    expect(() =>
+      loadEnv({ NODE_ENV: 'production', SESSION_SECRET: 'secret-produksi-yang-cukup-panjang-sekitar-32-karakter' }),
+    ).toThrow(/DATABASE_URL/);
+    expect(
+      loadEnv({
+        NODE_ENV: 'production',
+        SESSION_SECRET: 'secret-produksi-yang-cukup-panjang-sekitar-32-karakter',
+        DATABASE_URL: 'postgresql://app:rahasia@db:5432/humanis',
+      }).databaseUrl,
+    ).toContain('postgresql://');
+  });
+
   it('menolak nilai enum yang tidak dikenal', () => {
     expect(() => loadEnv({ NODE_ENV: 'staging' })).toThrow(ConfigurationError);
     expect(() => loadEnv({ DEV_SESSION_HARNESS: 'yes' })).toThrow(ConfigurationError);

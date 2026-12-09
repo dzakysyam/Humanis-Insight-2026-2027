@@ -13,6 +13,7 @@ const LANDING_SECTIONS: readonly LandingSectionNavItem[] = [
   { id: 'tentang', label: 'Tentang' },
   { id: 'fitur', label: 'Fitur Utama' },
   { id: 'nilai-humanis', label: 'Nilai HUMANIS' },
+  { id: 'struktur', label: 'Struktur Sekolah' },
   { id: 'modul', label: 'Modul Sekolah' },
 ];
 
@@ -188,7 +189,7 @@ export function LandingSnapShell({ children }: { children: React.ReactNode }) {
           >
             <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-xs">
               <Image
-                src="/logo-tiara-nusa.jpg"
+                src="/logo-tiara-nusa.webp"
                 alt="Logo SMK Tiara Nusa"
                 width={32}
                 height={32}

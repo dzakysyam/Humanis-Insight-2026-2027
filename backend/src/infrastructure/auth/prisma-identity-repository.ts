@@ -23,6 +23,7 @@ function mapUserToAccount(user: {
   id: string;
   nip: string | null;
   nisn: string | null;
+  username?: string | null;
   displayName: string;
   email: string;
   phone: string;
@@ -37,19 +38,20 @@ function mapUserToAccount(user: {
   userRoles: { role: { key: string } }[];
 }): AccountRecord {
   const isStudent = Boolean(user.nisn && !user.nip);
-  const identifier = user.nip ?? user.nisn ?? user.id;
+  const identifier = user.nip ?? user.nisn ?? user.username ?? user.id;
   const roles = user.userRoles.map((ur) => ur.role.key).filter(isRoleKey);
   return {
     id: user.id,
     identifier,
     identifierKind: isStudent ? 'NISN' : 'NIP',
+    username: user.username ?? null,
     displayName: user.displayName,
     email: user.email,
     phone: user.phone,
     positionTitle: user.positionTitle,
     roles,
     ssoProvider: toProviderKind(user.ssoProvider),
-    ssoSubject: user.ssoSubject ?? `humanis:${isStudent ? 'nisn' : 'nip'}:${identifier}`,
+    ssoSubject: user.ssoSubject ?? (user.nip || user.nisn ? `humanis:${isStudent ? 'nisn' : 'nip'}:${identifier}` : `humanis:user:${identifier}`),
     studentId: user.studentId,
     className: user.className,
     isActive: user.isActive,
@@ -71,7 +73,7 @@ export class PrismaIdentityRepository implements IdentityRepository {
     const normalized = identifier.trim();
     if (!normalized) return null;
     const user = await this.prisma.user.findFirst({
-      where: { OR: [{ nip: normalized }, { nisn: normalized }] },
+      where: { OR: [{ nip: normalized }, { nisn: normalized }, { username: normalized.toLowerCase() }] },
       include: { userRoles: { include: { role: { select: { key: true } } } } },
     });
     return user ? mapUserToAccount(user) : null;

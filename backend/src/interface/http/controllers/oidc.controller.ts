@@ -52,6 +52,12 @@ export function createOidcController(services: AppServices) {
         const url = new URL(request.url);
         const sessionToken = readSessionCookie(request);
         const authorizePath = `${url.pathname}${url.search}`;
+        // Sandi sementara wajib diganti dulu sebelum masuk ke modul mana pun.
+        const sesi = await services.sessionProvider.resolve(sessionToken);
+        if (sesi && (await services.managePassword.mustChangeFor(sesi.id))) {
+          const tujuan = new URL(`/ganti-sandi?wajib=1&returnTo=${encodeURIComponent(authorizePath)}`, services.env.appBaseUrl).toString();
+          return new Response(null, { status: 302, headers: { location: tujuan, 'cache-control': 'no-store' } });
+        }
         const result = await services.oidcProvider.authorize(
           url.searchParams,
           sessionToken,

@@ -100,8 +100,8 @@ export function HumanisTracerDashboard({
           >
             {state.status === 'available' ? 'Terhubung ke Tracer Study' : 'Layanan Belum Aktif'}
           </span>
-          <span className="rounded-full border border-line bg-yellow px-2.5 py-0.5 text-xs font-medium text-ink">
-            Data Demo · Agregat
+          <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-ink">
+            Agregat
           </span>
         </div>
 

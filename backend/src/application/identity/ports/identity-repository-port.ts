@@ -14,6 +14,8 @@ export type AccountRecord = {
   readonly id: string;
   readonly identifier: string;
   readonly identifierKind: 'NIP' | 'NISN';
+  /** Nama pengguna sekolah (opsional). Bisa dipakai masuk selain NIP/NISN, dan dikirim sebagai klaim preferred_username. */
+  readonly username?: string | null;
   readonly displayName: string;
   readonly email: string;
   readonly phone: string;

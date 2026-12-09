@@ -33,6 +33,15 @@ const EnvSchema = z
           message: 'SESSION_SECRET wajib diisi pada NODE_ENV=production.',
         });
       }
+      // Tanpa basis data, Humanis memakai repositori memori berisi akun contoh dengan kata sandi
+      // yang tertulis di kode sumber. Itu tidak boleh terjadi di produksi.
+      if (!value.DATABASE_URL) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['DATABASE_URL'],
+          message: 'DATABASE_URL wajib diisi pada NODE_ENV=production (tanpa itu akun contoh aktif).',
+        });
+      }
       if (value.DEV_SESSION_HARNESS === 'true') {
         ctx.addIssue({
           code: 'custom',
@@ -58,6 +67,12 @@ export type AppEnv = {
   readonly loginRateLimitAccountMax?: number;
   readonly loginRateLimitIpMax?: number;
   readonly loginRateLimitWindowSeconds?: number;
+  /** JSON kode bidang -> sistem sumber, mis. {"TU":["SENTRA"]}. Kosong = pemetaan bawaan. */
+  readonly fieldSourceMapJson?: string | null;
+  /** Bulan pertama (YYYY-MM) laporan bulanan diwajibkan. Kosong = mulai bulan berjalan. */
+  readonly complianceStartMonth?: string | null;
+  /** Tanggal mulai pengingat laporan bulan berjalan (1 sampai 28). Bawaan 20. */
+  readonly reportReminderStartDay?: number;
 };
 
 export type EnvSource = Record<string, string | undefined>;
@@ -113,5 +128,15 @@ export function loadEnv(source: EnvSource = process.env): AppEnv {
     loginRateLimitAccountMax: value.LOGIN_RATE_LIMIT_ACCOUNT_MAX,
     loginRateLimitIpMax: value.LOGIN_RATE_LIMIT_IP_MAX,
     loginRateLimitWindowSeconds: value.LOGIN_RATE_LIMIT_WINDOW_SECONDS,
+    fieldSourceMapJson: source.FIELD_SOURCE_MAP?.trim() || null,
+    complianceStartMonth: /^\d{4}-(0[1-9]|1[0-2])$/.test(source.COMPLIANCE_START_MONTH?.trim() ?? '')
+      ? source.COMPLIANCE_START_MONTH!.trim()
+      : null,
+    reportReminderStartDay: clampDay(source.REPORT_REMINDER_START_DAY),
   };
+}
+
+function clampDay(raw: string | undefined): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 28 ? n : 20;
 }

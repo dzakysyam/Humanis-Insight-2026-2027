@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { AccountMenu, Avatar, SidebarProfile, useProfileShell } from '@/components/account/profile-menu';
 import {
   useEffect,
   useRef,
@@ -282,16 +283,6 @@ function LogoutIcon() {
   );
 }
 
-function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) {
-    return 'HI';
-  }
-  if (words.length === 1) {
-    return words[0]!.slice(0, 2).toUpperCase();
-  }
-  return `${words[0]![0] ?? ''}${words[1]![0] ?? ''}`.toUpperCase();
-}
 
 type ActiveTooltip = {
   id: string;
@@ -323,6 +314,8 @@ export function AppSidebar({
   const router = useRouter();
   const { isDesktop, desktopOpen, mobileOpen, toggle, closeMobile } = useSidebar();
   const [loggingOut, setLoggingOut] = useState(false);
+  const { profile, setProfile, presence } = useProfileShell(false);
+  const roleText = roleLabels.join(', ');
   const [tooltip, setTooltip] = useState<ActiveTooltip | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -471,7 +464,7 @@ export function AppSidebar({
             <div className="flex h-11 items-center justify-center">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1">
                 <Image
-                  src="/logo-tiara-nusa.jpg"
+                  src="/logo-tiara-nusa.webp"
                   alt="Logo SMK Tiara Nusa"
                   width={36}
                   height={36}
@@ -509,7 +502,7 @@ export function AppSidebar({
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1">
                 <Image
-                  src="/logo-tiara-nusa.jpg"
+                  src="/logo-tiara-nusa.webp"
                   alt="Logo SMK Tiara Nusa"
                   width={36}
                   height={36}
@@ -536,6 +529,10 @@ export function AppSidebar({
               <ChevronsLeftIcon />
             </button>
           </div>
+        )}
+
+        {collapsed ? null : (
+          <SidebarProfile name={displayName} role={roleText} profile={profile} presence={presence} />
         )}
 
         <div
@@ -622,9 +619,9 @@ export function AppSidebar({
                   ? 'sidebar-account-tooltip'
                   : undefined
               }
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-semibold text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
+              className="sidebar-collapsed-avatar shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
             >
-              {getInitials(displayName)}
+              <Avatar name={displayName} photoVersion={profile.photoVersion} size="sm" presence={presence} />
             </div>
             <button
               type="button"
@@ -650,24 +647,17 @@ export function AppSidebar({
             </button>
           </div>
         ) : (
-          <div className="mt-3 flex shrink-0 items-center justify-between gap-2 rounded-xl bg-sidebar-surface p-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-semibold text-cream">
-                {getInitials(displayName)}
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-cream">{displayName}</p>
-                <p className="truncate text-[11px] text-cream/70">{roleLabels.join(', ')}</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              disabled={loggingOut}
-              className="min-h-9 shrink-0 rounded-md px-2.5 py-1 text-xs font-medium text-cream/85 transition-colors hover:bg-sidebar hover:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream disabled:opacity-50"
-            >
-              {loggingOut ? '...' : 'Keluar'}
-            </button>
+          <div className="sidebar-account mt-3 shrink-0 rounded-xl bg-sidebar-surface p-1.5">
+            <AccountMenu
+              name={displayName}
+              role={roleText}
+              preview={false}
+              profile={profile}
+              setProfile={setProfile}
+              presence={presence}
+              placement="up"
+              onLogout={loggingOut ? undefined : () => void handleLogout()}
+            />
           </div>
         )}
       </nav>

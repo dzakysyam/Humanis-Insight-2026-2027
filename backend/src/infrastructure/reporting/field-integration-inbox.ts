@@ -7,6 +7,7 @@ import type { SessionProvider } from '../../application/authorization/ports/sess
 import { FieldIntegrationError } from '../../application/reporting/field-report-service';
 import type { PrismaClient } from '../persistence/generated/prisma/client';
 import { signRs256Jwt, verifyRs256Jwt, type RsaSigningMaterial } from '../oidc/rsa-keypair';
+import { SERVICE_SUBJECT_SOURCES } from '../../domain/reporting/field-compliance';
 
 export const ALLOWED_FIELD_SOURCES = [
   'SENTRA',
@@ -182,6 +183,13 @@ export class FieldIntegrationInboxService {
     }
 
     const input = parsed.data;
+    // Subjek layanan yang dikenal hanya boleh mengirim laporan atas nama sistemnya sendiri
+    // (mis. presta-v2 tidak boleh mengirim sebagai SENTRA).
+    const subjek = typeof claims.sub === 'string' ? claims.sub : '';
+    const sumberSah = SERVICE_SUBJECT_SOURCES[subjek];
+    if (sumberSah && sumberSah !== input.sourceSystem) {
+      throw new FieldIntegrationError(403, 'ACCESS_DENIED', 'Subjek layanan tidak boleh mengirim laporan untuk sistem lain.');
+    }
     const normalizedStatus = 'DIAJUKAN';
     const sourceUpdatedAt = input.sourceUpdatedAt ?? new Date().toISOString();
     const payloadHash = canonicalHash({
@@ -282,6 +290,19 @@ export class FieldIntegrationInboxService {
     };
     this.memSnapshots.set(key, snapshot);
     return { acceptedVersion: snapshot.version, snapshot };
+  }
+
+  /** Snapshot terbaru tanpa cek sesi; HANYA untuk perhitungan kepatuhan di dalam server. */
+  async listSnapshotsForCompliance(): Promise<readonly StoredSnapshot[]> {
+    if (this.prisma) {
+      const rows = await this.prisma.fieldReportSnapshot.findMany({
+        orderBy: [{ receivedAt: 'desc' }, { version: 'desc' }],
+        take: 1000,
+        include: { decisions: { orderBy: { createdAt: 'desc' }, take: 1 } },
+      });
+      return rows.map(mapPrismaSnapshot);
+    }
+    return [...this.memSnapshots.values()];
   }
 
   async listSnapshots(sessionToken: string | undefined): Promise<readonly StoredSnapshot[]> {

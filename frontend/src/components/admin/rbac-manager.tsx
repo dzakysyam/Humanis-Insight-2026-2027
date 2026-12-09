@@ -24,6 +24,8 @@ export function RbacManager({
   const [feedback, setFeedback] = useState<{ tone: 'ok' | 'error'; message: string } | null>(null);
   const [roleFilter, setRoleFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [konfirmasiReset, setKonfirmasiReset] = useState<string | null>(null);
+  const [sandiSementara, setSandiSementara] = useState<{ nama: string; sandi: string } | null>(null);
 
   // Form Tambah User
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -133,6 +135,26 @@ export function RbacManager({
     }
   }
 
+  /** Reset oleh Admin setelah memverifikasi identitas langsung. Sandi sementara tampil sekali dan wajib diganti saat masuk. */
+  async function resetSandi(account: PublicAccount) {
+    setBusyId(account.id);
+    setFeedback(null);
+    setKonfirmasiReset(null);
+    try {
+      const response = await fetch(`/api/v1/admin/accounts/${account.id}/password`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      const body = (await response.json().catch(() => null)) as { data?: { temporaryPassword: string }; error?: { message?: string } } | null;
+      if (!response.ok || !body?.data) {
+        setFeedback({ tone: 'error', message: body?.error?.message ?? 'Gagal mereset kata sandi.' });
+        return;
+      }
+      setSandiSementara({ nama: account.displayName, sandi: body.data.temporaryPassword });
+    } catch {
+      setFeedback({ tone: 'error', message: 'Tidak dapat menghubungi server.' });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function toggleActive(account: PublicAccount) {
     setBusyId(account.id);
     setFeedback(null);
@@ -170,6 +192,17 @@ export function RbacManager({
 
   return (
     <div className="space-y-6">
+      {sandiSementara ? (
+        <div role="alert" className="rounded-xl border border-orange bg-cream p-4 text-sm text-ink">
+          <p className="font-semibold">Kata sandi sementara untuk {sandiSementara.nama}</p>
+          <p className="mt-2 font-mono text-lg tracking-wider">{sandiSementara.sandi}</p>
+          <p className="mt-2 text-xs text-muted">Hanya tampil sekali. Serahkan langsung ke pemilik akun; ia wajib menggantinya saat masuk. Jangan kirim lewat grup atau tangkapan layar.</p>
+          <div className="mt-3 flex gap-2">
+            <button type="button" className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold" onClick={() => void navigator.clipboard?.writeText(sandiSementara.sandi)}>Salin</button>
+            <button type="button" className="rounded-lg border border-line px-3 py-1.5 text-xs" onClick={() => setSandiSementara(null)}>Sudah diserahkan, tutup</button>
+          </div>
+        </div>
+      ) : null}
       <div
         role="status"
         aria-live="polite"
@@ -190,9 +223,6 @@ export function RbacManager({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-line bg-yellow px-2.5 py-0.5 text-xs font-medium text-ink">
-              Data Demo
-            </span>
             <button
               type="button"
               onClick={() => setShowCreateForm((v) => !v)}
@@ -374,6 +404,17 @@ export function RbacManager({
                       >
                         {account.isActive ? 'Aktif' : 'Nonaktif'}
                       </button>
+                      {isSelf ? null : konfirmasiReset === account.id ? (
+                        <span className="ml-2 inline-flex items-center gap-1 text-xs">
+                          <span className="text-muted">Sudah cek identitas?</span>
+                          <button type="button" disabled={disabled} onClick={() => void resetSandi(account)} className="rounded-lg border border-line bg-orange px-2 py-1 font-semibold text-ink">Ya, reset</button>
+                          <button type="button" onClick={() => setKonfirmasiReset(null)} className="rounded-lg border border-line px-2 py-1 text-ink">Batal</button>
+                        </span>
+                      ) : (
+                        <button type="button" disabled={disabled} onClick={() => setKonfirmasiReset(account.id)} className="ml-2 rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:bg-cream disabled:opacity-50">
+                          Reset sandi
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );
@@ -387,7 +428,7 @@ export function RbacManager({
         <h2 className="text-base font-semibold text-navy">Matriks Akses Modul per Role</h2>
         <p className="mt-1 text-sm text-muted">
           Acuan otorisasi server untuk setiap kombinasi role dan modul sekolah. Role Siswa hanya
-          memiliki akses ke beranda siswa miliknya sendiri.
+          memiliki akses ke beranda siswa miliknya sendiri dan halaman Kehadiran saya di PRESTA.
         </p>
 
         <div className="mt-4 overflow-x-auto">

@@ -14,6 +14,7 @@ import { SidebarProvider, SidebarToggle } from '@/components/layout/sidebar-cont
 import { LogoutButton } from '@/components/auth/logout-button';
 import { visibleNavGroups } from '@/lib/navigation';
 import { getCurrentUser } from '@/lib/server/session';
+import { getServices } from '@/lib/server/services';
 
 /**
  * Kerangka aplikasi yang dilindungi.
@@ -26,6 +27,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   if (!user) {
     redirect('/masuk');
+  }
+  if (await getServices().managePassword.mustChangeFor(user.id)) {
+    redirect('/ganti-sandi?wajib=1');
   }
 
   const groups = visibleNavGroups(user.roles);

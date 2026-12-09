@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { listModuleRegistry } from '@humanis/backend';
 import { DevSessionPanel } from '@/components/auth/dev-session-panel';
 import { SsoLoginForm, type DemoAccountHint } from '@/components/auth/sso-login-form';
+import { StrukturSekolahRail } from '@/components/landing/struktur-sekolah-rail';
 import { getDemoSsoPassword, getServices } from '@/lib/server/services';
 import { getCurrentUser } from '@/lib/server/session';
 
@@ -67,6 +68,7 @@ export default async function MasukPage({
   const moduleCount = listModuleRegistry().length;
   const storageLabel = services.env.databaseUrl ? 'PostgreSQL Terhubung' : 'Mode Demo Lokal';
   const oidcTargetLabel = resolveOidcTargetLabel(returnTo);
+  const struktur = await services.strukturSekolah.listStructure();
   const serverDateLabel = new Intl.DateTimeFormat('id-ID', {
     weekday: 'short',
     day: 'numeric',
@@ -116,6 +118,10 @@ export default async function MasukPage({
             <DevSessionPanel />
           </div>
         ) : null}
+
+        <div className="neu-card mt-6 overflow-hidden rounded-[28px] border border-surface/90">
+          <StrukturSekolahRail initialMembers={[...struktur.members]} />
+        </div>
       </div>
     </main>
   );

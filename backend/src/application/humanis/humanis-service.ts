@@ -168,7 +168,8 @@ export class HumanisService {
         activeFieldCount: fields.length,
       },
       picCandidates,
-      isDemo: true,
+      // Hanya benar bila ada data contoh dari repositori memori (tanpa DATABASE_URL).
+      isDemo: submissions.some((sub) => sub.isDemo),
     };
   }
 
@@ -213,7 +214,7 @@ export class HumanisService {
       reviewedByName: null,
       reviewedAt: null,
       submittedAt: new Date().toISOString(),
-      isDemo: true,
+      isDemo: false,
     });
 
     await this.audit.record({

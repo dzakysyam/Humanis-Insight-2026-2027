@@ -64,7 +64,7 @@ export const MODULE_REGISTRY: readonly ModuleRegistryEntry[] = [
   {
     key: 'ALUMNI',
     label: MODULE_LABELS.ALUMNI,
-    description: 'Data alumni dan jealous alumninya. Sumber Tracer Study.',
+    description: 'Data alumni dan jejak alumninya. Sumber Tracer Study.',
     readiness: 'AWAITING_SPECIFICATION',
     sortOrder: 5,
   },

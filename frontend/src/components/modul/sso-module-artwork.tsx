@@ -5,12 +5,12 @@ const MODULE_ARTWORK_MAP: Record<
   Exclude<ModuleKey, 'HUMANIS'>,
   { readonly src: string; readonly alt: string }
 > = {
-  TATA_USAHA: { src: '/images/sso/tata-usaha.jpg', alt: 'Ikon Tata Usaha' },
-  ERAPORT: { src: '/images/sso/eraport.jpg', alt: 'Ikon E-raport' },
-  RIASEC: { src: '/images/sso/riasec.jpg', alt: 'Ikon Riasec' },
-  EPOINT: { src: '/images/sso/epoint.jpg', alt: 'Ikon E-point' },
-  ALUMNI: { src: '/images/sso/alumni.jpg', alt: 'Ikon Alumni' },
-  PRESTA: { src: '/images/sso/presta.jpg', alt: 'Ikon Presta' },
+  TATA_USAHA: { src: '/images/sso/tata-usaha.webp', alt: 'Ikon Tata Usaha' },
+  ERAPORT: { src: '/images/sso/eraport.webp', alt: 'Ikon E-raport' },
+  RIASEC: { src: '/images/sso/riasec.webp', alt: 'Ikon Riasec' },
+  EPOINT: { src: '/images/sso/epoint.webp', alt: 'Ikon E-point' },
+  ALUMNI: { src: '/images/sso/alumni.webp', alt: 'Ikon Alumni' },
+  PRESTA: { src: '/images/sso/presta.webp', alt: 'Ikon Presta' },
 };
 
 /**

@@ -1,4 +1,8 @@
 import { randomBytes } from 'node:crypto';
+import { ManagePassword } from '../../application/identity/manage-password';
+import type { Mailer, PasswordLifecycleStore } from '../../application/identity/ports/password-lifecycle-port';
+import { InMemoryPasswordLifecycleStore, PrismaPasswordLifecycleStore } from '../../infrastructure/auth/password-lifecycle-store';
+import { bacaKonfigSmtp, SmtpMailer } from '../../infrastructure/mail/smtp-mailer';
 import { CheckHealth, type DatabaseProbe } from '../../application/health/check-health';
 import { AuthorizeModuleAccess } from '../../application/authorization/authorize-module-access';
 import { ListAccessibleModules } from '../../application/authorization/list-accessible-modules';
@@ -30,6 +34,10 @@ import { OidcProviderService } from '../../infrastructure/oidc/oidc-provider-ser
 import { loadRsaSigningMaterial, type RsaSigningMaterial } from '../../infrastructure/oidc/rsa-keypair';
 import type { PrismaClient } from '../../infrastructure/persistence/generated/prisma/client';
 import { FieldIntegrationInboxService } from '../../infrastructure/reporting/field-integration-inbox';
+import { FieldComplianceService, parseFieldSourceMap } from '../../infrastructure/reporting/field-compliance-service';
+import { DEFAULT_FIELD_SOURCE_MAP } from '../../domain/reporting/field-compliance';
+import { ProfilePhotoService } from '../../infrastructure/account/profile-photo-service';
+import { StrukturSekolahService } from '../../infrastructure/account/struktur-sekolah-service';
 import { CookieSessionProvider } from '../../infrastructure/session/cookie-session-provider';
 import { HmacSessionIssuer } from '../../infrastructure/session/hmac-session-issuer';
 import { verifySessionToken } from '../../infrastructure/session/hmac-session-token';
@@ -50,6 +58,9 @@ export type AppServices = {
   readonly humanisRepository: HumanisRepository;
   readonly fieldReports: FieldReportService | null;
   readonly fieldIntegrationInbox: FieldIntegrationInboxService;
+  readonly fieldCompliance: FieldComplianceService;
+  readonly profilePhotos: ProfilePhotoService;
+  readonly strukturSekolah: StrukturSekolahService;
   readonly oidcProvider: OidcProviderService;
   readonly signingKeys: RsaSigningMaterial | null;
   readonly identityRepository: IdentityRepository;
@@ -59,6 +70,8 @@ export type AppServices = {
   readonly sessionIssuer: SessionIssuer;
   readonly revokeSessionToken: (token: string | undefined) => void;
   readonly audit: AuditSink;
+  readonly managePassword: ManagePassword;
+  readonly mailer: Mailer;
 };
 
 export type CreateServicesOptions = {
@@ -70,10 +83,14 @@ export type CreateServicesOptions = {
   readonly identityRepository?: IdentityRepository;
   readonly humanisRepository?: HumanisRepository;
   readonly passwordHasher?: PasswordHasher;
+  readonly mailer?: Mailer;
+  readonly passwordLifecycle?: PasswordLifecycleStore;
   readonly audit?: AuditSink;
   readonly fieldGateway?: FieldDecisionGateway;
   readonly fieldIntegrationKey?: string;
   readonly fetcher?: typeof fetch;
+  /** Jam untuk perhitungan kepatuhan (uji). */
+  readonly clock?: () => Date;
 };
 
 export function createServices(options: CreateServicesOptions = {}): AppServices {
@@ -114,6 +131,16 @@ export function createServices(options: CreateServicesOptions = {}): AppServices
   });
 
   const audit = options.audit ?? new LoggingAuditSink();
+  const mailer = options.mailer ?? new SmtpMailer(bacaKonfigSmtp());
+  const passwordLifecycle =
+    options.passwordLifecycle ??
+    (prisma
+      ? new PrismaPasswordLifecycleStore(prisma)
+      : new InMemoryPasswordLifecycleStore(
+          identityRepository instanceof InMemoryIdentityRepository
+            ? identityRepository
+            : ({ replacePasswordHash: () => false } as unknown as InMemoryIdentityRepository),
+        ));
 
   const fieldKey = options.fieldIntegrationKey ?? process.env.FIELD_SIMULATION_KEY;
   const fieldReports =
@@ -148,11 +175,32 @@ export function createServices(options: CreateServicesOptions = {}): AppServices
     options.fetcher,
   );
 
+  const fieldCompliance = new FieldComplianceService(
+    humanisRepository,
+    fieldIntegrationInbox,
+    sessionProvider,
+    audit,
+    {
+      sourceMap: parseFieldSourceMap(env.fieldSourceMapJson ?? undefined, DEFAULT_FIELD_SOURCE_MAP),
+      startMonth: env.complianceStartMonth ?? null,
+      reminderStartDay: env.reportReminderStartDay ?? 20,
+    },
+    prisma,
+    options.clock,
+  );
+
   const checkHealth = new CheckHealth({
     service: 'humanis-insight',
     version: APP_VERSION,
     ...(options.databaseProbe ? { databaseProbe: options.databaseProbe } : {}),
   });
+
+  const profilePhotos = new ProfilePhotoService(sessionProvider, audit, prisma);
+  const strukturSekolah = new StrukturSekolahService(
+    identityRepository,
+    profilePhotos,
+    fieldIntegrationInbox,
+  );
 
   return {
     env,
@@ -162,6 +210,8 @@ export function createServices(options: CreateServicesOptions = {}): AppServices
     listReportingPeriods: new ListReportingPeriods(),
     authenticateSso: new AuthenticateSso(identityRepository, passwordHasher, sessionIssuer, audit),
     manageRbac: new ManageRbac(sessionProvider, identityRepository, passwordHasher, audit),
+    managePassword: new ManagePassword(sessionProvider, identityRepository, passwordHasher, passwordLifecycle, mailer, audit, env.appBaseUrl),
+    mailer,
     humanisService: new HumanisService(
       sessionProvider,
       humanisRepository,
@@ -171,6 +221,9 @@ export function createServices(options: CreateServicesOptions = {}): AppServices
     humanisRepository,
     fieldReports,
     fieldIntegrationInbox,
+    fieldCompliance,
+    profilePhotos,
+    strukturSekolah,
     oidcProvider,
     signingKeys,
     identityRepository,

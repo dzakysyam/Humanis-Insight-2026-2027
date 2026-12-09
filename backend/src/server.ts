@@ -20,6 +20,11 @@ export { createHumanisController } from './interface/http/controllers/humanis.co
 export { createFieldReportsController } from './interface/http/controllers/field-reports.controller';
 export { createOidcController } from './interface/http/controllers/oidc.controller';
 export { createIntegrationsController } from './interface/http/controllers/integrations.controller';
+export { createComplianceController } from './interface/http/controllers/compliance.controller';
+export { createProfilePhotoController } from './interface/http/controllers/profile-photo.controller';
+export { createStrukturSekolahController } from './interface/http/controllers/struktur-sekolah.controller';
+export { type StrukturSekolahMember } from './infrastructure/account/struktur-sekolah-service';
+export { createPasswordController } from './interface/http/controllers/password.controller';
 export { signRs256Jwt, verifyRs256Jwt } from './infrastructure/oidc/rsa-keypair';
 export {
   DEMO_SSO_PASSWORD,

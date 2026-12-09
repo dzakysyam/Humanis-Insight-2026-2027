@@ -9,7 +9,7 @@ import { createSessionCookieBuilder } from '../responses/session-cookie';
 import type { AppServices } from '../composition-root';
 
 const LoginBodySchema = z.object({
-  identifier: z.string().trim().min(1, 'NIP atau NISN wajib diisi.').max(64),
+  identifier: z.string().trim().min(1, 'NIP, NISN, atau nama pengguna wajib diisi.').max(64),
   password: z.string().min(1, 'Kata sandi wajib diisi.').max(128),
 });
 
@@ -69,12 +69,18 @@ export function createAuthController(services: AppServices) {
 
       await services.distributedRateLimiter.resetAccount(parsed.data.identifier);
 
-      const defaultDestination = result.account.roles.includes('SISWA') ? '/siswa' : '/dashboard';
+      const mustChangePassword = await services.managePassword.mustChangeFor(result.account.id);
+      const defaultDestination = mustChangePassword
+        ? '/ganti-sandi?wajib=1'
+        : result.account.roles.includes('SISWA')
+          ? '/siswa'
+          : '/dashboard';
 
       return jsonResponse(
         ok({
           authenticated: true,
           destination: defaultDestination,
+          mustChangePassword,
           user: {
             id: result.account.id,
             identifier: result.account.identifier,

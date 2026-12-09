@@ -59,9 +59,6 @@ export default async function SiswaPage() {
         title={`Halo, ${user.displayName}`}
         description="Beranda pribadi siswa. Anda hanya dapat melihat informasi yang terhubung dengan akun Anda sendiri."
       >
-        <span className="rounded-full border border-line bg-yellow px-3 py-1 text-xs font-medium text-ink">
-          Data Demo
-        </span>
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-2">

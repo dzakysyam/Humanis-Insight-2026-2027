@@ -84,6 +84,7 @@ export default async function DashboardPage() {
         overview={humanisOverview}
         fieldSnapshots={fieldSnapshots}
         tracerSummary={tracerSummary}
+        generatedAt={new Date().toISOString()}
       />
     );
   }
@@ -92,7 +93,7 @@ export default async function DashboardPage() {
     <>
       <PageHeader
         title={`Halo, ${user.displayName}`}
-        description="Pusat monitoring lintas modul SMK Tiara Nusa. Ringkasan Humanis Insight tersedia dalam Mode Demo, sedangkan modul lain menunggu integrasi."
+        description="Pusat monitoring lintas modul SMK Tiara Nusa One"
       >
         <span className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
           {user.roles.map((role) => ROLE_LABELS[role]).join(', ')}
@@ -112,9 +113,11 @@ export default async function DashboardPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full border border-line bg-yellow px-2.5 py-0.5 text-xs font-medium text-ink">
-                Data Demo
-              </span>
+              {humanisOverview.isDemo ? (
+                <span className="rounded-full border border-line bg-yellow px-2.5 py-0.5 text-xs font-medium text-ink">
+                  Data Demo
+                </span>
+              ) : null}
               <Link
                 href="/modul/humanis"
                 className="rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-cream hover:bg-navy/90"
@@ -176,7 +179,7 @@ export default async function DashboardPage() {
                   <p className="mt-1 text-sm text-muted">{entry.description}</p>
                   <div className="mt-3">
                     {entry.key === 'HUMANIS' ? (
-                      <StatusBadge tone="available" label="Tersedia (Mode Demo)" />
+                      <StatusBadge tone="available" label="Tersedia" />
                     ) : (
                       <StatusBadge tone="coming_soon" />
                     )}

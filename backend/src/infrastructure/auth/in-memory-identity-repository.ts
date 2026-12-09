@@ -233,4 +233,12 @@ export class InMemoryIdentityRepository implements IdentityRepository {
     void _omitted;
     return publicAccount;
   }
+
+  /** Dipakai InMemoryPasswordLifecycleStore. */
+  replacePasswordHash(userId: string, passwordHash: string): boolean {
+    const current = this.accounts.get(userId);
+    if (!current) return false;
+    this.accounts.set(userId, { ...current, passwordHash });
+    return true;
+  }
 }
