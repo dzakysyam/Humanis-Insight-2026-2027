@@ -10,6 +10,7 @@ import {
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { CommandPalette, type PaletteItem } from '@/components/layout/command-palette';
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
+import { NotificationBell } from '@/components/layout/notification-bell';
 import { SidebarProvider, SidebarToggle } from '@/components/layout/sidebar-context';
 import { LogoutButton } from '@/components/auth/logout-button';
 import { visibleNavGroups } from '@/lib/navigation';
@@ -71,12 +72,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <div className="flex min-w-0 items-center gap-3">
               <SidebarToggle />
               <CommandPalette items={paletteItems} />
+              <Link
+                href="/modul"
+                className="hidden items-center gap-1.5 rounded-full border border-navy/20 bg-navy px-3 py-1 text-xs font-semibold text-cream transition hover:bg-navy/90 sm:inline-flex"
+              >
+                Portal SSO Sekolah
+              </Link>
               <span className="hidden rounded-full border border-line bg-blue/40 px-2.5 py-0.5 text-xs font-medium text-navy xl:inline-block">
                 {ssoLabel}
               </span>
             </div>
 
             <div className="flex items-center gap-3">
+              <NotificationBell />
               <Link
                 href="/akun"
                 title="Pengaturan Akun"

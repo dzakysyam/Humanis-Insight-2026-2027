@@ -30,6 +30,78 @@ const SYNC_LABELS: Record<string, string> = {
   NEEDS_RECONCILIATION: 'Perlu rekonsiliasi',
 };
 
+const SUMMARY_FIELD_LABELS: Record<string, string> = {
+  verifiedLetters: 'Surat terverifikasi',
+  submittedLetters: 'Surat diajukan',
+  draftLetters: 'Surat draf',
+  totalLetters: 'Total surat',
+  totalStudents: 'Total siswa',
+  activeStudents: 'Siswa aktif',
+  hadir: 'Hadir',
+  terlambat: 'Terlambat',
+  izin: 'Izin',
+  sakit: 'Sakit',
+  tanpaKeterangan: 'Tanpa keterangan',
+  belum: 'Belum presensi',
+  attendanceRate: 'Tingkat kehadiran',
+  tingkatKehadiran: 'Tingkat kehadiran',
+  totalPayments: 'Total pembayaran',
+  verifiedPayments: 'Pembayaran terverifikasi',
+  paidAmount: 'Nominal diterima',
+  unpaidAmount: 'Nominal tunggakan',
+  totalCharges: 'Total tagihan',
+  totalViolations: 'Total pelanggaran',
+  totalAchievements: 'Total prestasi',
+  alumniCount: 'Jumlah alumni',
+  respondedCount: 'Sudah mengisi',
+  responseRate: 'Tingkat respons',
+  period: 'Periode',
+  month: 'Bulan',
+};
+
+function formatSummaryLabel(key: string): string {
+  if (SUMMARY_FIELD_LABELS[key]) return SUMMARY_FIELD_LABELS[key];
+  const spaced = key
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .trim();
+  return spaced ? spaced[0]!.toUpperCase() + spaced.slice(1).toLowerCase() : key;
+}
+
+function formatSummaryValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '-';
+  if (typeof value === 'number') return value.toLocaleString('id-ID');
+  if (typeof value === 'boolean') return value ? 'Ya' : 'Tidak';
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) return `${value.length.toLocaleString('id-ID')} item`;
+  if (typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (entries.length === 0) return '-';
+    return entries.map(([k, v]) => `${formatSummaryLabel(k)}: ${formatSummaryValue(v)}`).join(' · ');
+  }
+  return String(value);
+}
+
+function flattenSummaryEntries(summary: Record<string, unknown>): Array<{ label: string; value: string }> {
+  const rows: Array<{ label: string; value: string }> = [];
+  for (const [key, val] of Object.entries(summary)) {
+    if (val && typeof val === 'object' && !Array.isArray(val)) {
+      for (const [subKey, subVal] of Object.entries(val as Record<string, unknown>)) {
+        rows.push({
+          label: `${formatSummaryLabel(key)} - ${formatSummaryLabel(subKey)}`,
+          value: formatSummaryValue(subVal),
+        });
+      }
+    } else {
+      rows.push({
+        label: formatSummaryLabel(key),
+        value: formatSummaryValue(val),
+      });
+    }
+  }
+  return rows;
+}
+
 export function FieldReportsInbox({
   initialSnapshots,
   canDecide,
@@ -145,9 +217,26 @@ export function FieldReportsInbox({
               </div>
             </div>
 
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-cream/60 p-3 text-xs text-ink">
-              {JSON.stringify(snap.summary, null, 2)}
-            </pre>
+            {(() => {
+              const items = flattenSummaryEntries(snap.summary ?? {});
+              if (items.length === 0) {
+                return (
+                  <p className="mt-3 rounded-lg bg-cream/60 px-3 py-2 text-xs text-muted">
+                    Tidak ada rincian ringkasan tambahan pada laporan ini.
+                  </p>
+                );
+              }
+              return (
+                <dl className="mt-3 grid gap-2 rounded-lg bg-cream/60 p-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((item) => (
+                    <div key={item.label} className="rounded-md bg-surface/80 px-3 py-2">
+                      <dt className="text-[11px] font-medium text-muted">{item.label}</dt>
+                      <dd className="tabular mt-0.5 text-sm font-semibold text-navy">{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              );
+            })()}
 
             {snap.latestDecision?.lastError ? (
               <p className="mt-2 text-xs text-orange">{snap.latestDecision.lastError}</p>

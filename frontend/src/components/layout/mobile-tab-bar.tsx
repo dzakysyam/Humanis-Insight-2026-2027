@@ -4,6 +4,16 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { NavItem } from '@/lib/navigation';
 
+function compactMobileLabel(label: string): string {
+  const lower = label.toLowerCase();
+  if (lower.includes('humanis insight')) return 'Beranda';
+  if (lower.includes('sso')) return 'Portal SSO';
+  if (lower.includes('tata usaha')) return 'Tata Usaha';
+  if (lower.includes('tracer')) return 'Tracer';
+  if (lower.includes('presta')) return 'Presta';
+  return label.replace(/^Dashboard\s+/i, '');
+}
+
 /**
  * Bottom tab bar ponsel (3 sampai 5 tujuan sesuai role) mengikuti design.md.
  */
@@ -28,11 +38,12 @@ export function MobileTabBar({ items }: { items: readonly NavItem[] }) {
               <Link
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
+                title={item.label}
                 className={`block truncate rounded-lg px-2 py-2 text-center text-xs font-medium transition-colors ${
                   active ? 'bg-navy text-cream' : 'text-muted hover:bg-cream hover:text-ink'
                 }`}
               >
-                {item.label}
+                {compactMobileLabel(item.label)}
               </Link>
             </li>
           );

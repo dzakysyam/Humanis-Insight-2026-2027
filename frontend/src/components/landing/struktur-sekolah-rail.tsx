@@ -101,6 +101,7 @@ export function StrukturSekolahRail({
       eyebrow={eyebrow}
       heading={heading}
       caption={caption}
+      labels={{ flip: '', back: '', show: 'Tampilkan' }}
       autoplay
       className={className}
     />

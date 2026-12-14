@@ -113,11 +113,6 @@ export default async function DashboardPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              {humanisOverview.isDemo ? (
-                <span className="rounded-full border border-line bg-yellow px-2.5 py-0.5 text-xs font-medium text-ink">
-                  Data Demo
-                </span>
-              ) : null}
               <Link
                 href="/modul/humanis"
                 className="rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-cream hover:bg-navy/90"

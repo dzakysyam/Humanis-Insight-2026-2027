@@ -37,11 +37,11 @@ describe('navigasi berbasis role', () => {
     expect(allHrefs(['TATA_USAHA'])).not.toContain('/pengaturan');
   });
 
-  it('membatasi role Siswa hanya ke Beranda Siswa dan Pengaturan Akun sendiri', () => {
+  it('membatasi role Siswa ke Beranda Siswa, Pengaturan Akun, dan portal SSO yang tersaring hak akses', () => {
     const siswaHrefs = allHrefs(['SISWA']);
-    expect(siswaHrefs).toEqual(['/siswa', '/akun']);
+    // Portal /modul hanya menampilkan modul yang lolos canAccessModule (SISWA: PRESTA, CR-002).
+    expect(siswaHrefs).toEqual(['/siswa', '/akun', '/modul']);
     expect(siswaHrefs).not.toContain('/dashboard');
-    expect(siswaHrefs).not.toContain('/modul');
     expect(siswaHrefs).not.toContain('/pengaturan');
     expect(allHrefs(['KEPALA_SEKOLAH'])).toContain('/akun');
     expect(allHrefs(['GURU'])).toContain('/akun');

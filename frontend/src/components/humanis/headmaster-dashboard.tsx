@@ -142,6 +142,12 @@ export function HeadmasterDashboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`/api/v1/humanis/export-pptx?periodId=${encodeURIComponent(selectedPeriod.id)}`}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-navy px-3.5 py-2 text-xs font-semibold text-cream shadow-sm transition hover:bg-navy/90"
+          >
+            Unduh Presentasi (.pptx)
+          </a>
           <button
             type="button"
             onClick={() => exportRecapCsv(selectedPeriod.label, overview)}

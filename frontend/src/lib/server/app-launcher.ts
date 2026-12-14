@@ -43,27 +43,50 @@ function readLocalSafeUrl(envValue: string | undefined, fallback: string | null,
  * Pada mode development, aplikasi yang belum memiliki versi localhost aktif tidak pernah
  * diarahkan ke server produksi PHP sekolah (*.smktiaranusa.sch.id).
  */
+function toSsoEntryUrl(rawUrl: string | null, ssoPath: string): string | null {
+  if (!rawUrl) return null;
+  if (rawUrl.startsWith('/')) return rawUrl;
+  try {
+    const parsed = new URL(rawUrl);
+    return `${parsed.origin}${ssoPath}`;
+  } catch {
+    return rawUrl;
+  }
+}
+
 export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherAppEntry> {
   const env = resolveAppEnvironment();
   const isProd = env === 'production';
 
-  const sentraUrl = readLocalSafeUrl(
-    process.env.SENTRA_APP_URL,
-    isProd ? null : 'http://localhost:3100/dashboard',
-    env,
+  const sentraUrl = toSsoEntryUrl(
+    readLocalSafeUrl(
+      process.env.SENTRA_APP_URL,
+      isProd ? null : 'http://localhost:3100/dashboard',
+      env,
+    ),
+    '/api/auth/login?returnTo=%2Fdashboard',
   );
-  const tracerUrl = readLocalSafeUrl(
-    process.env.TRACER_APP_URL || process.env.TRACER_STUDY_PUBLIC_URL,
-    isProd ? null : 'http://localhost:3200',
-    env,
+  const tracerUrl = toSsoEntryUrl(
+    readLocalSafeUrl(
+      process.env.TRACER_APP_URL || process.env.TRACER_STUDY_PUBLIC_URL,
+      isProd ? null : 'http://localhost:3200',
+      env,
+    ),
+    '/api/v1/auth/login?returnTo=%2F',
   );
   const eraportUrl = readLocalSafeUrl(process.env.ERAPORT_APP_URL, null, env);
-  const riasecUrl = readLocalSafeUrl(process.env.RIASEC_APP_URL, null, env);
-  const epointUrl = readLocalSafeUrl(process.env.EPOINT_APP_URL, null, env);
-  const prestaUrl = readLocalSafeUrl(
-    process.env.PRESTA_APP_URL || process.env.PRESTA_PUBLIC_URL,
-    isProd ? null : 'http://localhost:3302/dasbor',
-    env,
+  const riasecUrl = readLocalSafeUrl(process.env.RIASEC_APP_URL, '/modul/riasec', env);
+  const epointUrl = toSsoEntryUrl(
+    readLocalSafeUrl(process.env.EPOINT_APP_URL, isProd ? null : 'http://localhost:3202', env),
+    '/api/auth/login?returnTo=%2F',
+  );
+  const prestaUrl = toSsoEntryUrl(
+    readLocalSafeUrl(
+      process.env.PRESTA_APP_URL || process.env.PRESTA_PUBLIC_URL,
+      isProd ? null : 'http://localhost:3302/dasbor',
+      env,
+    ),
+    '/api/auth/login?returnTo=%2Fdasbor',
   );
 
   return {
@@ -96,7 +119,7 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
     EPOINT: {
       key: 'EPOINT',
       appId: 'epoint-app',
-      title: 'E-point',
+      title: 'E-Point',
       subtitle: 'Tata Tertib & Poin',
       order: 3,
       oidcClientId: 'epoint-app',
@@ -115,7 +138,7 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
       oidcClientId: 'riasec-app',
       envVar: 'RIASEC_APP_URL',
       targetUrl: riasecUrl,
-      isExternal: Boolean(riasecUrl),
+      isExternal: Boolean(riasecUrl && !riasecUrl.startsWith('/')),
       statusLabel: riasecUrl ? 'Aktif (SSO)' : 'Tahap migrasi lokal',
       isActive: Boolean(riasecUrl),
     },

@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, useTransition } from 'react';
 import {
   ROLE_LABELS,
-  SSO_PROVIDER_LABELS,
   type RoleKey,
   type SsoProviderKind,
 } from '@humanis/backend';
@@ -78,17 +77,15 @@ function getClockSnapshot() {
 const getServerClock = () => '';
 
 export function SsoLoginForm({
-  demoAccounts,
-  demoPassword,
   returnTo = null,
   nextPath = null,
   moduleCount = 7,
-  storageLabel = 'Mode Demo Lokal',
+  storageLabel = 'Mode Lokal',
   oidcTargetLabel = null,
   serverDateLabel = '',
 }: {
-  demoAccounts: readonly DemoAccountHint[];
-  demoPassword: string | null;
+  demoAccounts?: readonly DemoAccountHint[];
+  demoPassword?: string | null;
   returnTo?: string | null;
   nextPath?: string | null;
   moduleCount?: number;
@@ -196,16 +193,6 @@ export function SsoLoginForm({
       return;
     }
     setReqSubmitted(true);
-  }
-
-  function loginWithDemoAccount(account: DemoAccountHint) {
-    if (!demoPassword) {
-      return;
-    }
-    setMode('login');
-    setIdentifier(account.identifier);
-    setPassword(demoPassword);
-    void submitCredentials(account.identifier, demoPassword);
   }
 
   function switchMode(nextMode: AuthPanelMode) {
@@ -800,44 +787,7 @@ export function SsoLoginForm({
         </div>
       </div>
 
-      {/* Panel Akun Demo Lokal (hanya non-produksi) */}
-      {demoAccounts.length > 0 && demoPassword ? (
-        <details className="neu-raised mx-auto max-w-3xl rounded-2xl px-5 py-3.5">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-navy">
-            <span>Akun Demo Lokal (Mode Demo)</span>
-            <span className="rounded-full border border-line bg-yellow px-2.5 py-0.5 text-[11px] font-medium text-ink">
-              Data Demo
-            </span>
-          </summary>
-          <p className="mt-2.5 text-xs text-muted">
-            Pilih akun sintetis di bawah untuk masuk cepat. Kata sandi:{' '}
-            <code className="neu-inset rounded-md px-1.5 py-0.5 text-ink">{demoPassword}</code>
-          </p>
-          <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {demoAccounts.map((account) => (
-              <li key={account.id}>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => loginWithDemoAccount(account)}
-                  className="neu-btn-soft spring-press flex w-full flex-col items-start rounded-xl px-3.5 py-2.5 text-left hover:text-navy disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <span className="text-xs font-semibold text-navy">
-                    {account.roles.map((role) => ROLE_LABELS[role]).join(', ')}
-                  </span>
-                  <span className="mt-0.5 text-[11px] text-ink">{account.displayName}</span>
-                  <span className="tabular mt-1 text-[11px] text-muted">
-                    {account.identifierKind}: {account.identifier}
-                  </span>
-                  <span className="text-[10px] text-muted">
-                    {SSO_PROVIDER_LABELS[account.ssoProvider]}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
+      {/* Panel akun cepat lokal dinonaktifkan untuk kesiapan produksi */}
     </div>
   );
 }

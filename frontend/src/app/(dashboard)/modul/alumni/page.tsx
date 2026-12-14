@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { canAccessModule } from '@humanis/backend';
+import { FieldFeedbackPanel } from '@/components/integrations/field-feedback-panel';
 import {
   HumanisTracerDashboard,
   type LiveTracerFetchState,
@@ -78,14 +79,25 @@ export default async function AlumniTracerDashboardPage() {
 
   const initialState = await fetchInitialTracerSummary();
   const isBk = user.roles.includes('BK');
+  const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
 
   return (
-    <>
+    <div className="space-y-6">
       <PageHeader
         title="Dashboard Tracer Study"
         description="Statistik agregat pelacakan lulusan yang ditarik langsung dari aplikasi Tracer Study SMK Tiara Nusa One (tanpa data pribadi individu)."
       />
       <HumanisTracerDashboard initialState={initialState} isBk={isBk} />
-    </>
+      <Panel
+        title="Feedback & Arahan Bidang Tracer Study (BK)"
+        description="Arahan Kepala Sekolah dan tanggapan BK terintegrasi langsung ke notifikasi."
+      >
+        <FieldFeedbackPanel
+          moduleKey="ALUMNI"
+          moduleLabel="Tracer Study"
+          isExecutive={isExecutive}
+        />
+      </Panel>
+    </div>
   );
 }

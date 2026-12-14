@@ -1,16 +1,40 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { MODULE_LABELS, canAccessModule, isModuleKey, listModuleRegistry } from '@humanis/backend';
+import { MODULE_LABELS, canAccessModule, isModuleKey, listModuleRegistry, type ModuleKey } from '@humanis/backend';
+import { FieldFeedbackPanel } from '@/components/integrations/field-feedback-panel';
+import { FieldReportsInbox, type InboxSnapshot } from '@/components/integrations/field-reports-inbox';
 import { PageHeader, Panel } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { getCurrentUser } from '@/lib/server/session';
+import { resolveLauncherRegistry, type LauncherModuleKey } from '@/lib/server/app-launcher';
+import { getServices } from '@/lib/server/services';
+import { getCurrentUser, getSessionToken } from '@/lib/server/session';
 
-/**
- * Halaman detail modul.
- *
- * Akses diperiksa di server pada setiap permintaan. Menempelkan URL modul
- * secara langsung tidak memberi akses kepada role yang tidak berhak.
- */
+export const dynamic = 'force-dynamic';
+
+const MODULE_TO_SOURCE: Partial<Record<ModuleKey, string>> = {
+  TATA_USAHA: 'SENTRA',
+  ALUMNI: 'TRACER_STUDY',
+  EPOINT: 'EPOINT',
+  PRESTA: 'PRESTA',
+  RIASEC: 'RIASEC',
+};
+
+async function checkAppHealth(targetUrl: string | null): Promise<boolean> {
+  if (!targetUrl || !targetUrl.startsWith('http')) return Boolean(targetUrl);
+  try {
+    const origin = new URL(targetUrl).origin;
+    const res = await fetch(`${origin}/api/v1/health`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(1500),
+    });
+    if (res.ok) return true;
+    const home = await fetch(origin, { cache: 'no-store', signal: AbortSignal.timeout(1500) });
+    return home.ok;
+  } catch {
+    return false;
+  }
+}
+
 export default async function ModuleDetailPage({
   params,
 }: {
@@ -65,46 +89,113 @@ export default async function ModuleDetailPage({
     );
   }
 
+  const launcher =
+    normalized !== 'HUMANIS' ? resolveLauncherRegistry()[normalized as LauncherModuleKey] : null;
+  const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const canDecide = user.roles.includes('KEPALA_SEKOLAH');
+  const sourceSystem = MODULE_TO_SOURCE[normalized];
+
+  const [online, allSnapshots] = await Promise.all([
+    launcher?.isActive ? checkAppHealth(launcher.targetUrl) : Promise.resolve(false),
+    isExecutive && sourceSystem
+      ? getServices()
+          .fieldIntegrationInbox.listSnapshots(await getSessionToken())
+          .catch(() => [] as readonly InboxSnapshot[])
+      : Promise.resolve([] as readonly InboxSnapshot[]),
+  ]);
+
+  const moduleSnapshots = sourceSystem
+    ? allSnapshots.filter((s) => s.sourceSystem === sourceSystem)
+    : [];
+
   return (
-    <>
-      <PageHeader
-        title={MODULE_LABELS[normalized]}
-        description={entry.description}
-      >
-        <StatusBadge tone="coming_soon" />
+    <div className="space-y-5">
+      <PageHeader title={`Dashboard ${MODULE_LABELS[normalized]}`} description={entry.description}>
+        <div className="flex flex-wrap items-center gap-2">
+          {launcher?.isActive ? (
+            <StatusBadge
+              tone="available"
+              label={online ? `Terhubung (${launcher.statusLabel})` : launcher.statusLabel}
+            />
+          ) : (
+            <StatusBadge tone="coming_soon" />
+          )}
+          {launcher?.isActive && launcher.targetUrl ? (
+            <a
+              href={launcher.targetUrl}
+              target={launcher.isExternal ? '_blank' : undefined}
+              rel={launcher.isExternal ? 'noopener noreferrer' : undefined}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-cream transition hover:bg-navy/90"
+            >
+              Buka Website {launcher.title} (SSO)
+            </a>
+          ) : null}
+        </div>
       </PageHeader>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Status modul">
-          <p className="text-sm text-muted">
-            Modul ini masih dalam tahap pengembangan. Spesifikasi fungsinya belum disahkan sekolah, jadi
-            belum ada data operasional yang ditampilkan.
-          </p>
-          <p className="mt-3 text-sm text-muted">
-            Tidak ada angka contoh, nilai siswa, guru, pembayaran, atau aktivitas yang ditampilkan pada
-            halaman ini.
-          </p>
-        </Panel>
+      {launcher?.isActive ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-line bg-surface p-4">
+              <p className="text-xs font-medium text-muted">Status Integrasi SSO</p>
+              <p className="mt-1 text-lg font-bold text-navy">
+                {online ? 'Aktif & Terhubung' : 'Tersedia (SSO)'}
+              </p>
+              <p className="mt-0.5 text-xs text-muted">{launcher.subtitle}</p>
+            </div>
+            <div className="rounded-2xl border border-line bg-surface p-4">
+              <p className="text-xs font-medium text-muted">Laporan Masuk Bidang</p>
+              <p className="tabular mt-1 text-lg font-bold text-navy">{moduleSnapshots.length}</p>
+              <p className="mt-0.5 text-xs text-muted">Tersinkronisasi ke Humanis Insight</p>
+            </div>
+            <div className="rounded-2xl border border-line bg-surface p-4">
+              <p className="text-xs font-medium text-muted">Akses Peran Anda</p>
+              <p className="mt-1 text-lg font-bold text-navy">
+                {canDecide ? 'Pantau & Validasi Penuh' : 'Operasional Bidang'}
+              </p>
+              <p className="mt-0.5 text-xs text-muted">Kirim feedback langsung di bawah</p>
+            </div>
+          </div>
 
-        <Panel title="Peta keterlacakan">
-          <dl className="space-y-3 text-sm">
-            <div>
-              <dt className="font-medium text-ink">Kunci modul</dt>
-              <dd className="tabular text-muted">{entry.key}</dd>
-            </div>
-            <div>
-              <dt className="font-medium text-ink">Status spesifikasi</dt>
-              <dd className="text-muted">{entry.readiness}</dd>
-            </div>
-            {entry.legacyReference ? (
-              <div>
-                <dt className="font-medium text-ink">Aplikasi lama yang dipetakan</dt>
-                <dd className="text-muted">{entry.legacyReference}</dd>
-              </div>
-            ) : null}
-          </dl>
-        </Panel>
-      </div>
-    </>
+          {isExecutive ? (
+            <Panel
+              title={`Laporan Masuk dari ${launcher.title}`}
+              description="Tinjau laporan terbaru dan kirim keputusan atau catatan revisi langsung ke website bidang."
+            >
+              <FieldReportsInbox initialSnapshots={moduleSnapshots} canDecide={canDecide} />
+            </Panel>
+          ) : null}
+
+          <Panel
+            title={`Feedback & Tindak Lanjut Bidang ${launcher.title}`}
+            description="Komunikasi arahan Kepala Sekolah dan tanggapan bidang terintegrasi langsung ke notifikasi."
+          >
+            <FieldFeedbackPanel
+              moduleKey={normalized}
+              moduleLabel={launcher.title}
+              isExecutive={isExecutive}
+            />
+          </Panel>
+        </>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Status modul">
+            <p className="text-sm text-muted">
+              Modul ini sedang dalam tahap persiapan migrasi ke portal SSO SMK Tiara Nusa One.
+            </p>
+          </Panel>
+          <Panel
+            title={`Feedback & Persiapan ${MODULE_LABELS[normalized]}`}
+            description="Catat arahan atau kebutuhan migrasi untuk bidang ini."
+          >
+            <FieldFeedbackPanel
+              moduleKey={normalized}
+              moduleLabel={MODULE_LABELS[normalized]}
+              isExecutive={isExecutive}
+            />
+          </Panel>
+        </div>
+      )}
+    </div>
   );
 }

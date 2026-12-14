@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AccountMenu, Avatar, SidebarProfile, useProfileShell } from '@/components/account/profile-menu';
+import { NavbarLogoSticker } from '@/components/ui/sticker-peel';
 import {
   useEffect,
   useRef,
@@ -462,15 +462,7 @@ export function AppSidebar({
         {collapsed ? (
           <div className="mb-2 flex shrink-0 flex-col items-center gap-1.5 pb-2">
             <div className="flex h-11 items-center justify-center">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1">
-                <Image
-                  src="/logo-tiara-nusa.webp"
-                  alt="Logo SMK Tiara Nusa"
-                  width={36}
-                  height={36}
-                  className="h-full w-full object-contain"
-                />
-              </div>
+              <NavbarLogoSticker size={40} />
             </div>
             <button
               ref={expandButtonRef}
@@ -500,15 +492,7 @@ export function AppSidebar({
         ) : (
           <div className="mb-3 flex shrink-0 items-center justify-between gap-2 border-b border-sidebar-surface pb-4">
             <div className="flex min-w-0 flex-1 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1">
-                <Image
-                  src="/logo-tiara-nusa.webp"
-                  alt="Logo SMK Tiara Nusa"
-                  width={36}
-                  height={36}
-                  className="h-full w-full object-contain"
-                />
-              </div>
+              <NavbarLogoSticker size={42} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold tracking-tight text-cream">
                   Humanis Insight

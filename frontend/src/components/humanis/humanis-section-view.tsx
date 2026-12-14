@@ -906,7 +906,7 @@ export function HumanisSectionView({
                 type="button"
                 onClick={() =>
                   downloadCsv(
-                    'monitoring-seluruh-bidang-demo.csv',
+                    'monitoring-seluruh-bidang.csv',
                     ['No', 'Bidang', 'PIC', 'Indikator', 'Target', 'Capaian', 'Status'],
                     filteredKpis.map((kpi, idx) => {
                       const latest = latestSubmissionByKpi.get(kpi.id);
@@ -1207,7 +1207,7 @@ export function HumanisSectionView({
                 type="button"
                 onClick={() =>
                   downloadCsv(
-                    'master-bidang-demo.csv',
+                    'master-bidang.csv',
                     ['No', 'Kode', 'Nama Bidang', 'Total KPI'],
                     filteredFields.map((f, idx) => [
                       String(idx + 1).padStart(2, '0'),
@@ -1484,7 +1484,7 @@ export function HumanisSectionView({
                 type="button"
                 onClick={() =>
                   downloadCsv(
-                    'master-kpi-demo.csv',
+                    'master-kpi.csv',
                     ['Bidang', 'Indikator', 'Bobot', 'Target', 'Prioritas', 'Frekuensi', 'PIC'],
                     filteredKpis.map((k) => [
                       fieldMap.get(k.fieldId)?.name ?? k.fieldId,

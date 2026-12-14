@@ -26,6 +26,23 @@
   --color-card: #fffdf8;
   --color-card-foreground: #2b3446;
   --color-border: #e5dfd4;
+  --color-input: #d9d1c3;
+  --color-popover: #fffdf8;
+  --color-popover-foreground: #2b3446;
+  --color-primary: #123568;
+  --color-primary-foreground: #fffdf8;
+  --color-secondary: #efe8da;
+  --color-secondary-foreground: #2b3446;
+  --color-accent: #f3ecdf;
+  --color-accent-foreground: #123568;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-info: oklch(0.623 0.214 259.815);
+  --color-info-foreground: oklch(0.488 0.243 264.376);
+  --color-success: oklch(0.696 0.17 162.48);
+  --color-success-foreground: oklch(0.508 0.118 165.612);
+  --color-warning: oklch(0.769 0.188 70.08);
+  --color-warning-foreground: oklch(0.555 0.163 48.998);
   --color-muted-foreground: #5e5a56;
   --color-ring: #123568;
   --color-chart-1: #123568;
@@ -689,8 +706,24 @@
   font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   font-size: 17px;
-  color: transparent;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
   caret-color: var(--color-ink);
+}
+.pw-input::-ms-reveal,
+.pw-input::-ms-clear {
+  display: none !important;
+  width: 0;
+  height: 0;
+}
+.pw-input:-webkit-autofill,
+.pw-input:-webkit-autofill:hover,
+.pw-input:-webkit-autofill:focus,
+.pw-input:-webkit-autofill:active {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  box-shadow: 0 0 0 1000px #f1ece2 inset !important;
+  transition: background-color 9999s ease-in-out 0s;
 }
 .pw-input:placeholder-shown { font-family: inherit; font-size: 16px; }
 .pw-overlay {
@@ -762,4 +795,22 @@
 .pw-eye.is-open .pw-eye-strike { stroke-dashoffset: -1; opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .pw-char-real, .pw-char-dot, .pw-eye path, .pw-eye-strike, .pw-toggle { transition: none !important; }
+}
+
+
+/* Kursor jari (pointer) pada elemen klik/navigasi dan cegah I-beam pada teks non-input */
+body, h1, h2, h3, h4, h5, h6, p, span, li, dt, dd, th, td, div {
+  cursor: default;
+}
+a, a *, button, button *, summary, summary *, select, label[for],
+[role="button"], [role="button"] *, [role="tab"], [role="tab"] *,
+[role="menuitem"], [role="menuitem"] *, nav a, nav a *, aside a, aside a * {
+  cursor: pointer !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+input, textarea, [contenteditable="true"] {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
 }

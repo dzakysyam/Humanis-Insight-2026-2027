@@ -367,11 +367,6 @@ export function HumanisWorkspace({ initialData }: { initialData: HumanisOverview
               </option>
             ))}
           </select>
-          {data.isDemo ? (
-            <span className="rounded-full border border-line bg-yellow px-2.5 py-0.5 text-xs font-medium text-ink">
-              Data Demo
-            </span>
-          ) : null}
         </div>
 
         <div role="tablist" aria-label="Bagian Humanis Insight" className="flex flex-wrap gap-1.5">

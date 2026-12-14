@@ -66,7 +66,7 @@ export default async function MasukPage({
   const isDemoMode = services.env.nodeEnv !== 'production';
   const harnessEnabled = services.env.devSessionHarnessEnabled;
   const moduleCount = listModuleRegistry().length;
-  const storageLabel = services.env.databaseUrl ? 'PostgreSQL Terhubung' : 'Mode Demo Lokal';
+  const storageLabel = services.env.databaseUrl ? 'PostgreSQL Terhubung' : 'Mode Lokal';
   const oidcTargetLabel = resolveOidcTargetLabel(returnTo);
   const struktur = await services.strukturSekolah.listStructure();
   const serverDateLabel = new Intl.DateTimeFormat('id-ID', {

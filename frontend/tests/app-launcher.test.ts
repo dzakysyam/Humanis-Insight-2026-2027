@@ -45,11 +45,12 @@ describe('resolveLauncherRegistry', () => {
     expect(resolveAppEnvironment()).toBe('development');
     const registry = resolveLauncherRegistry();
 
-    expect(registry.TATA_USAHA.targetUrl).toBe('http://localhost:3100/dashboard');
+    expect(registry.TATA_USAHA.targetUrl).toBe('http://localhost:3100/api/auth/login?returnTo=%2Fdashboard');
     expect(registry.TATA_USAHA.isActive).toBe(true);
-    expect(registry.ALUMNI.targetUrl).toBe('http://localhost:3200');
+    expect(registry.ALUMNI.targetUrl).toBe('http://localhost:3200/api/v1/auth/login?returnTo=%2F');
     expect(registry.ALUMNI.isActive).toBe(true);
 
+    // Domain produksi yang diisi eksplisit tetap diblokir di development.
     expect(registry.EPOINT.targetUrl).toBeNull();
     expect(registry.EPOINT.isActive).toBe(false);
     expect(registry.RIASEC.targetUrl).toBeNull();
@@ -62,7 +63,7 @@ describe('resolveLauncherRegistry', () => {
     process.env.EPOINT_APP_URL = 'http://localhost:3202';
 
     const registry = resolveLauncherRegistry();
-    expect(registry.EPOINT.targetUrl).toBe('http://localhost:3202');
+    expect(registry.EPOINT.targetUrl).toBe('http://localhost:3202/api/auth/login?returnTo=%2F');
     expect(registry.EPOINT.isActive).toBe(true);
   });
 
@@ -73,7 +74,7 @@ describe('resolveLauncherRegistry', () => {
 
     const registry = resolveLauncherRegistry();
     expect(registry.TATA_USAHA.targetUrl).toBeNull();
-    expect(registry.EPOINT.targetUrl).toBe('https://epoint.smktiaranusa.sch.id');
+    expect(registry.EPOINT.targetUrl).toBe('https://epoint.smktiaranusa.sch.id/api/auth/login?returnTo=%2F');
     expect(registry.EPOINT.isActive).toBe(true);
   });
 });

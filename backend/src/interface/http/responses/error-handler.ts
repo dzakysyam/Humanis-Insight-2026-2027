@@ -49,6 +49,29 @@ export function toErrorResponse(error: unknown, requestId?: string): Response {
     return jsonResponse(fail(ErrorCode.NOT_FOUND, error.message, { requestId }), 404);
   }
 
+  // Fallback struktural untuk error lintas bundel/chunk Next.js (di mana instanceof bisa gagal).
+  if (error instanceof Error && 'code' in error && typeof (error as { code?: unknown }).code === 'string') {
+    const code = (error as { code: string }).code;
+    const statusProp = (error as { status?: unknown }).status;
+    const detailsProp = (error as { details?: unknown }).details;
+    const details = Array.isArray(detailsProp) ? detailsProp.map(String) : undefined;
+    if (typeof statusProp === 'number' && statusProp >= 400 && statusProp < 600) {
+      return jsonResponse(fail(code as ApiErrorBody['error']['code'], error.message, { details, requestId }), statusProp);
+    }
+    if (code === ErrorCode.NOT_AUTHENTICATED) {
+      return jsonResponse(fail(ErrorCode.NOT_AUTHENTICATED, error.message, { requestId }), 401);
+    }
+    if (code === ErrorCode.ACCESS_DENIED) {
+      return jsonResponse(fail(ErrorCode.ACCESS_DENIED, error.message, { requestId }), 403);
+    }
+    if (code === ErrorCode.NOT_FOUND) {
+      return jsonResponse(fail(ErrorCode.NOT_FOUND, error.message, { requestId }), 404);
+    }
+    if (code === ErrorCode.VALIDATION_ERROR) {
+      return jsonResponse(fail(ErrorCode.VALIDATION_ERROR, error.message, { details, requestId }), 400);
+    }
+  }
+
   if (error instanceof Error && 'details' in error && Array.isArray(error.details)) {
     const details = (error as Error & { details: string[] }).details;
     const body: ApiErrorBody = fail(ErrorCode.VALIDATION_ERROR, 'Permintaan tidak valid.', {

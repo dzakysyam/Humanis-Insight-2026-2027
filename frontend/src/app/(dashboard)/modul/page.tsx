@@ -4,9 +4,8 @@ import {
   canAccessModule,
   listModuleRegistry,
 } from '@humanis/backend';
-import { SsoModuleArtwork } from '@/components/modul/sso-module-artwork';
+import { SsoWebsiteCarousel, type SsoWebsiteCard } from '@/components/modul/sso-website-carousel';
 import {
-  resolveAppEnvironment,
   resolveLauncherRegistry,
   type LauncherModuleKey,
 } from '@/lib/server/app-launcher';
@@ -19,6 +18,15 @@ export const dynamic = 'force-dynamic';
 
 type PendingAction = { count: number; title: string; subtitle: string; cta: string; href: string };
 type RecentItem = { key: string; title: string; subtitle: string; time: string; code: string };
+
+const MODULE_ARTWORK: Record<LauncherModuleKey, { src: string; alt: string }> = {
+  TATA_USAHA: { src: '/images/sso/tata-usaha.webp', alt: 'Ikon Tata Usaha' },
+  ERAPORT: { src: '/images/sso/eraport.webp', alt: 'Ikon E-raport' },
+  RIASEC: { src: '/images/sso/riasec.webp', alt: 'Ikon Riasec' },
+  EPOINT: { src: '/images/sso/epoint.webp', alt: 'Ikon E-Point' },
+  ALUMNI: { src: '/images/sso/alumni.webp', alt: 'Ikon Tracer Study' },
+  PRESTA: { src: '/images/sso/presta.webp', alt: 'Ikon Presta' },
+};
 
 const SOURCE_LABEL: Record<string, string> = {
   SENTRA: 'SENTRA Tata Usaha',
@@ -62,7 +70,6 @@ export default async function ModulPage() {
 
   const now = new Date();
   const dateLabel = formatIndonesianDate(now);
-  const appEnv = resolveAppEnvironment();
   const launcherRegistry = resolveLauncherRegistry();
 
   // Saring hanya modul website tujuan (tanpa HUMANIS) yang boleh diakses role pengguna
@@ -111,7 +118,7 @@ export default async function ModulPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       {/* Baris atas: Perlu tindakan Anda & Terakhir dibuka */}
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Perlu tindakan Anda */}
@@ -252,56 +259,26 @@ export default async function ModulPage() {
             Website yang Bisa Anda Akses
           </h2>
           <p className="mt-0.5 text-xs text-muted">
-            Hanya modul sesuai kewenangan Anda yang ditampilkan · Lingkungan:{' '}
-            <strong className="text-navy">{appEnv}</strong> (aplikasi belum dimigrasikan tidak
-            diarahkan ke server produksi sekolah).
+            Hanya modul sesuai kewenangan Anda yang ditampilkan. Klik Masuk untuk langsung terhubung lewat SSO.
           </p>
         </div>
 
-        {accessibleWebsites.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
-            Belum ada portal website eksternal yang ditugaskan kepada role Anda.
-          </div>
-        ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {accessibleWebsites.map((entry) => {
-              const meta = launcherRegistry[entry.key];
-              return (
-                <li key={entry.key} className="flex flex-col">
-                  <div className="flex flex-col items-center gap-3 rounded-2xl bg-navy p-3 shadow-xs transition-transform duration-200 hover:-translate-y-1">
-                    <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-cream">
-                      <SsoModuleArtwork moduleKey={entry.key} />
-                    </div>
-
-                    {meta.targetUrl ? (
-                      <a
-                        href={meta.targetUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full rounded-xl bg-cream py-2 text-center text-xs font-bold text-navy transition-colors hover:bg-surface"
-                      >
-                        Masuk
-                      </a>
-                    ) : (
-                      <Link
-                        href={`/modul/${entry.key.toLowerCase()}`}
-                        className="w-full rounded-xl border border-cream/30 bg-navy/40 py-2 text-center text-xs font-semibold text-cream transition-colors hover:bg-navy/70"
-                      >
-                        Detail Migrasi
-                      </Link>
-                    )}
-                  </div>
-
-                  <div className="mt-2.5 px-1">
-                    <p className="text-sm font-bold text-navy">{meta.title}</p>
-                    <p className="text-xs text-muted">{meta.subtitle}</p>
-                    <p className="mt-0.5 text-[11px] font-medium text-muted">{meta.statusLabel}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <SsoWebsiteCarousel
+          items={accessibleWebsites.map((entry): SsoWebsiteCard => {
+            const meta = launcherRegistry[entry.key];
+            const art = MODULE_ARTWORK[entry.key];
+            return {
+              key: entry.key,
+              title: meta.title,
+              subtitle: meta.subtitle,
+              statusLabel: meta.statusLabel,
+              targetUrl: meta.targetUrl,
+              isExternal: meta.isExternal,
+              imageSrc: art.src,
+              imageAlt: art.alt,
+            };
+          })}
+        />
       </section>
     </div>
   );

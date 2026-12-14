@@ -2,7 +2,8 @@ import { EkosistemMarquee } from '@/components/ekosistem-marquee';
 import Link from 'next/link';
 import { HUMANIS_VALUES, listModuleRegistry } from '@humanis/backend';
 import { LandingSnapShell } from '@/components/landing/landing-snap-shell';
-import { SchoolCourt3D } from '@/components/landing/school-court-3d';
+import { ScrollExpand } from '@/components/landing/scroll-expand';
+import { SchoolFooter } from '@/components/landing/school-footer';
 import { StrukturSekolahRail } from '@/components/landing/struktur-sekolah-rail';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { getServices } from '@/lib/server/services';
@@ -56,71 +57,75 @@ export default async function LandingPage() {
 
   return (
     <LandingSnapShell>
-      <main className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Slide 1: Hero & Model 3D Sekolah */}
-        <section
-          id="tentang"
-          className="flex min-h-screen snap-start snap-always flex-col justify-center pt-24 pb-8 lg:h-screen lg:overflow-hidden"
+      {/* Slide 1: Hero Full-Bleed ScrollExpand dengan Foto Sekolah */}
+      <section id="tentang" className="relative w-full">
+        <ScrollExpand
+          src="/hero-tiara-nusa.webp"
+          alt="Lapangan dan Kampus SMK Tiara Nusa One"
+          title="SMK Tiara Nusa One"
+          startWidth={52}
+          startHeight={60}
+          startRadius={24}
+          endRadius={0}
+          mediaZoom={1.15}
+          scrollDistance={1.05}
+          holdDistance={0.3}
+          smoothing={0.1}
+          overlayScrim={0.68}
+          useWindowScroll
         >
-          <div className="grid items-center gap-8 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-5">
-              <span className="neu-raised-sm inline-flex items-center gap-2 rounded-full border border-surface/75 px-3.5 py-1.5 text-xs font-semibold text-navy">
-                <span className="h-2 w-2 rounded-full bg-orange" aria-hidden="true" />
-                Sistem Manajemen Kinerja Sekolah
-              </span>
+          <div className="mx-auto max-w-2xl space-y-4">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-navy/70 px-4 py-1.5 text-xs font-semibold text-cream backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-orange" aria-hidden="true" />
+              Sistem Manajemen Kinerja &amp; Portal SSO
+            </span>
 
-              <h1 className="text-3xl leading-tight font-bold tracking-tight text-navy sm:text-4xl">
-                SMK Tiara Nusa Berbasis Nilai{' '}
-                <span className="text-orange">HUMANIS</span>
-              </h1>
+            <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-5xl">
+              SMK Tiara Nusa Berbasis Nilai{' '}
+              <span className="text-orange">HUMANIS</span>
+            </h1>
 
-              <p className="text-sm leading-relaxed text-muted sm:text-base">
-                Platform internal untuk menyatukan pelaporan kinerja guru dan PIC bidang, validasi
-                Kepala Sekolah, serta akses SSO lintas modul sekolah secara terukur dan transparan.
-              </p>
+            <p className="mx-auto max-w-xl text-sm leading-relaxed text-cream/90 sm:text-base">
+              Menyatukan pelaporan kinerja guru dan PIC bidang, validasi Kepala Sekolah, serta akses
+              SSO lintas layanan sekolah dalam satu gerbang terpadu.
+            </p>
 
-              <div className="flex flex-wrap gap-3 pt-1">
-                <Link
-                  href="/masuk"
-                  className="neu-btn-navy inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-surface transition-all duration-200"
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link
+                href="/masuk"
+                className="inline-flex items-center gap-2 rounded-full bg-orange px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-orange/90"
+              >
+                <span>Mulai Sekarang</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                  aria-hidden="true"
                 >
-                  <span>Mulai Sekarang</span>
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-4 w-4"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
-                </Link>
-                <a
-                  href="#nilai-humanis"
-                  className="neu-btn-soft rounded-full px-5 py-3 text-sm font-semibold text-navy transition-all duration-200"
-                >
-                  Pelajari Nilai HUMANIS
-                </a>
-              </div>
-
-            </div>
-
-            <div className="min-w-0 lg:col-span-7">
-              <div className="neu-card rounded-[28px] border border-surface/80 p-3 sm:p-4">
-                <SchoolCourt3D />
-              </div>
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </Link>
+              <a
+                href="#nilai-humanis"
+                className="rounded-full border border-white/35 bg-white/15 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/25"
+              >
+                Pelajari Nilai HUMANIS
+              </a>
             </div>
           </div>
-        </section>
+        </ScrollExpand>
+      </section>
 
+      <main className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Slide 2: Fitur Utama */}
         <section
           id="fitur"
-          className="flex min-h-screen snap-start snap-always flex-col justify-center pt-24 pb-10 lg:h-screen lg:overflow-hidden"
+          className="flex min-h-screen flex-col justify-center py-20"
         >
           <div className="space-y-8">
             <div className="max-w-2xl space-y-2">
@@ -215,12 +220,6 @@ export default async function LandingPage() {
                     lanjut.
                   </p>
                 </div>
-                <Link
-                  href="/masuk"
-                  className="neu-btn-navy mt-3 inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-surface"
-                >
-                  Masuk ke Portal
-                </Link>
               </li>
             </ul>
           </div>
@@ -248,12 +247,12 @@ export default async function LandingPage() {
           </div>
         </section>
 
-        {/* Slide 5: Ekosistem Modul Sekolah + Footer */}
+        {/* Slide 5: Ekosistem Modul Sekolah */}
         <section
           id="modul"
-          className="flex min-h-screen snap-start snap-always flex-col justify-between pt-24 pb-6 lg:h-screen lg:overflow-hidden"
+          className="flex min-h-screen snap-start snap-always flex-col justify-center pt-24 pb-12"
         >
-          <div className="my-auto space-y-5">
+          <div className="space-y-5">
             <div className="max-w-2xl space-y-1.5">
               <span className="neu-raised-sm inline-flex items-center rounded-full px-3.5 py-1 text-[11px] font-semibold tracking-wide text-navy uppercase">
                 05 &bull; Integrasi SSO
@@ -262,8 +261,8 @@ export default async function LandingPage() {
                 Ekosistem Modul Sekolah
               </h2>
               <p className="text-sm leading-relaxed text-muted sm:text-base">
-                Tujuh modul pada matriks akses sekolah yang dihubungkan secara bertahap melalui SSO
-                internal.
+                Tujuh modul pada matriks akses sekolah yang dihubungkan melalui gerbang SSO
+                internal SMK Tiara Nusa One.
               </p>
             </div>
 
@@ -278,7 +277,7 @@ export default async function LandingPage() {
                     <p className="mt-1 text-xs leading-relaxed text-muted">{module.description}</p>
                   </div>
                   <div className="mt-3">
-                    {module.key === 'HUMANIS' ? (
+                    {['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA'].includes(module.key) ? (
                       <StatusBadge tone="available" label="Tersedia" />
                     ) : (
                       <StatusBadge tone="coming_soon" />
@@ -289,25 +288,14 @@ export default async function LandingPage() {
             </ul>
           </div>
 
-          <div className="mt-6 overflow-hidden rounded-2xl">
+          <div className="mt-8 overflow-hidden rounded-2xl">
             <EkosistemMarquee aktif="humanis" />
           </div>
-
-          <footer className="neu-inset mt-6 rounded-2xl px-5 py-3.5">
-            <div className="flex flex-col items-start justify-between gap-3 text-xs text-muted sm:flex-row sm:items-center">
-              <p>
-                Humanis Insight &bull; SMK Tiara Nusa One &bull; Platform Manajemen Kinerja Internal
-              </p>
-              <Link
-                href="/masuk"
-                className="neu-raised-sm rounded-full px-4 py-1.5 font-semibold text-navy transition-colors hover:text-orange"
-              >
-                Masuk dengan SSO
-              </Link>
-            </div>
-          </footer>
         </section>
       </main>
+      <div className="snap-start">
+        <SchoolFooter />
+      </div>
     </LandingSnapShell>
   );
 }

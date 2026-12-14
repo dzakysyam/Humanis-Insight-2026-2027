@@ -40,8 +40,17 @@ export default async function LaporanPage() {
     <>
       <PageHeader
         title="Pusat Laporan"
-        description="Pelaporan berkala untuk modul yang dapat diakses Anda serta kotak masuk snapshot laporan lintas bidang"
-      />
+        description="Pelaporan berkala untuk modul yang dapat diakses Anda serta kotak masuk laporan lintas bidang"
+      >
+        {canViewInbox ? (
+          <a
+            href="/api/v1/humanis/export-pptx"
+            className="inline-flex items-center gap-2 rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-cream shadow-sm transition hover:bg-navy/90"
+          >
+            Unduh Presentasi (.pptx)
+          </a>
+        ) : null}
+      </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel
