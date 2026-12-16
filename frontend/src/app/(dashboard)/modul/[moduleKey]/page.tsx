@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { MODULE_LABELS, canAccessModule, isModuleKey, listModuleRegistry, type ModuleKey } from '@humanis/backend';
 import { FieldFeedbackPanel } from '@/components/integrations/field-feedback-panel';
 import { FieldReportsInbox, type InboxSnapshot } from '@/components/integrations/field-reports-inbox';
+import { LiveFieldDashboard } from '@/components/integrations/live-field-dashboard';
 import { PageHeader, Panel } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { resolveLauncherRegistry, type LauncherModuleKey } from '@/lib/server/app-launcher';
@@ -135,6 +136,10 @@ export default async function ModuleDetailPage({
 
       {launcher?.isActive ? (
         <>
+          {normalized === 'TATA_USAHA' || normalized === 'EPOINT' || normalized === 'PRESTA' ? (
+            <LiveFieldDashboard moduleKey={normalized} title={launcher.title} />
+          ) : null}
+
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-line bg-surface p-4">
               <p className="text-xs font-medium text-muted">Status Integrasi SSO</p>

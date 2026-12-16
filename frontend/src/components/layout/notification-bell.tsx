@@ -100,11 +100,18 @@ export function NotificationBell() {
       if (document.visibilityState === 'visible') void fetchNotifications();
       schedule();
     };
+    const onRefresh = () => {
+      void fetchNotifications();
+    };
     schedule();
     document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('focus', onRefresh);
+    window.addEventListener('humanis:notifications-refresh', onRefresh);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('focus', onRefresh);
+      window.removeEventListener('humanis:notifications-refresh', onRefresh);
     };
   }, [fetchNotifications]);
 

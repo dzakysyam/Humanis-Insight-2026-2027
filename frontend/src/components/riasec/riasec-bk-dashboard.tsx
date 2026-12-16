@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { RiasecAssessmentRecord } from '@/app/api/v1/riasec/assessments/route';
+import ActivityRibbon from '@/components/ui/activity-ribbon';
 import { RIASEC_META, type RiasecCode } from '@/lib/riasec-data';
 
 export function RiasecBkDashboard() {
@@ -13,17 +14,29 @@ export function RiasecBkDashboard() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/v1/riasec/assessments', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body: { data?: { records?: RiasecAssessmentRecord[] } } | null) => {
-        if (active && body?.data?.records) setRecords(body.data.records);
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    const load = () => {
+      fetch('/api/v1/riasec/assessments', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((body: { data?: { records?: RiasecAssessmentRecord[] } } | null) => {
+          if (active && body?.data?.records) setRecords(body.data.records);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    };
+    load();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') load();
+    }, 30_000);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') load();
+    };
+    document.addEventListener('visibilitychange', onVis);
     return () => {
       active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVis);
     };
   }, []);
 
@@ -109,6 +122,23 @@ export function RiasecBkDashboard() {
           </button>
         </div>
       </div>
+
+      {/* Grafik Interaktif Sebaran 6 Tipe Holland RIASEC */}
+      <ActivityRibbon
+        label="Sebaran Tipe Minat Bakat Holland (R-I-A-S-E-C)"
+        unit="siswa"
+        color="#0099ff"
+        height={132}
+        strokeWidth={2.25}
+        rounded
+        showGrid
+        showDelta
+        showRange
+        data={(['R', 'I', 'A', 'S', 'E', 'C'] as RiasecCode[]).map((code) => ({
+          label: `${code} · ${RIASEC_META[code].name}`,
+          value: counts[code] ?? 0,
+        }))}
+      />
 
       {/* Distribusi 6 Tipe RIASEC */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

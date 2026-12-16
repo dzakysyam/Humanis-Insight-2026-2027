@@ -44,6 +44,17 @@ export function FieldFeedbackPanel({
 
   useEffect(() => {
     void load();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load();
+    }, 20_000);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') void load();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, [load]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -69,7 +80,8 @@ export function FieldFeedbackPanel({
         return;
       }
       setMessage('');
-      setNotice('Feedback terkirim dan muncul di notifikasi bidang terkait.');
+      setNotice('Feedback terkirim dan langsung memicu notifikasi pada website bidang terkait.');
+      window.dispatchEvent(new CustomEvent('humanis:notifications-refresh'));
       await load();
     } finally {
       setBusy(false);

@@ -61,7 +61,7 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
   const sentraUrl = toSsoEntryUrl(
     readLocalSafeUrl(
       process.env.SENTRA_APP_URL,
-      isProd ? null : 'http://localhost:3100/dashboard',
+      isProd ? 'https://sentra-tu-smktn.vercel.app' : 'http://localhost:3100/dashboard',
       env,
     ),
     '/api/auth/login?returnTo=%2Fdashboard',
@@ -69,7 +69,7 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
   const tracerUrl = toSsoEntryUrl(
     readLocalSafeUrl(
       process.env.TRACER_APP_URL || process.env.TRACER_STUDY_PUBLIC_URL,
-      isProd ? null : 'http://localhost:3200',
+      isProd ? 'https://tracer-study-smktn.vercel.app' : 'http://localhost:3200',
       env,
     ),
     '/api/v1/auth/login?returnTo=%2F',
@@ -77,13 +77,17 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
   const eraportUrl = readLocalSafeUrl(process.env.ERAPORT_APP_URL, null, env);
   const riasecUrl = readLocalSafeUrl(process.env.RIASEC_APP_URL, '/modul/riasec', env);
   const epointUrl = toSsoEntryUrl(
-    readLocalSafeUrl(process.env.EPOINT_APP_URL, isProd ? null : 'http://localhost:3202', env),
+    readLocalSafeUrl(
+      process.env.EPOINT_APP_URL,
+      isProd ? 'https://epoint-smktn.vercel.app' : 'http://localhost:3202',
+      env,
+    ),
     '/api/auth/login?returnTo=%2F',
   );
   const prestaUrl = toSsoEntryUrl(
     readLocalSafeUrl(
       process.env.PRESTA_APP_URL || process.env.PRESTA_PUBLIC_URL,
-      isProd ? null : 'http://localhost:3302/dasbor',
+      isProd ? 'https://presta-smktn.vercel.app' : 'http://localhost:3302/dasbor',
       env,
     ),
     '/api/auth/login?returnTo=%2Fdasbor',
@@ -93,8 +97,8 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
     TATA_USAHA: {
       key: 'TATA_USAHA',
       appId: 'sentra-tu',
-      title: 'Tata Usaha',
-      subtitle: 'SENTRA Keuangan & Surat',
+      title: 'SENTRA (Tata Usaha)',
+      subtitle: 'Keuangan, SPP & Persuratan',
       order: 1,
       oidcClientId: 'sentra-tu',
       envVar: 'SENTRA_APP_URL',
@@ -126,20 +130,20 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
       envVar: 'EPOINT_APP_URL',
       targetUrl: epointUrl,
       isExternal: Boolean(epointUrl),
-      statusLabel: epointUrl ? 'Aktif (SSO)' : 'Tahap migrasi lokal',
+      statusLabel: epointUrl ? 'Aktif (SSO OIDC)' : 'Tahap migrasi lokal',
       isActive: Boolean(epointUrl),
     },
     RIASEC: {
       key: 'RIASEC',
       appId: 'riasec-app',
-      title: 'Riasec',
-      subtitle: 'Minat & Bakat',
+      title: 'RIASEC',
+      subtitle: 'Minat & Bakat Holland',
       order: 4,
       oidcClientId: 'riasec-app',
       envVar: 'RIASEC_APP_URL',
       targetUrl: riasecUrl,
       isExternal: Boolean(riasecUrl && !riasecUrl.startsWith('/')),
-      statusLabel: riasecUrl ? 'Aktif (SSO)' : 'Tahap migrasi lokal',
+      statusLabel: riasecUrl ? 'Aktif (SSO OIDC)' : 'Tahap migrasi lokal',
       isActive: Boolean(riasecUrl),
     },
     PRESTA: {
