@@ -9,14 +9,15 @@ import {
 import { PageHeader, Panel } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { getCurrentUser } from '@/lib/server/session';
+import { getTracerStudyBaseUrl } from '@/lib/server/tracer-url';
 
 export const dynamic = 'force-dynamic';
 
 async function fetchInitialTracerSummary(): Promise<LiveTracerFetchState> {
-  const baseUrl = process.env.TRACER_STUDY_API_URL?.trim() || 'http://localhost:3200';
+  const baseUrl = getTracerStudyBaseUrl();
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3000);
+    const timer = setTimeout(() => controller.abort(), 5000);
     const res = await fetch(`${baseUrl}/api/v1/summary`, {
       cache: 'no-store',
       signal: controller.signal,
@@ -43,8 +44,7 @@ async function fetchInitialTracerSummary(): Promise<LiveTracerFetchState> {
     return {
       status: 'unavailable',
       sourceUrl: baseUrl,
-      message:
-        'Layanan Tracer Study belum aktif atau tidak terjangkau. Pastikan server Tracer Study berjalan pada port 3200.',
+      message: 'Layanan Tracer Study sedang tidak merespons. Coba tekan Muat Ulang beberapa saat lagi.',
       summary: null,
     };
   }

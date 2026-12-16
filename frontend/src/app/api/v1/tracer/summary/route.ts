@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { canAccessModule } from '@humanis/backend';
 import { getCurrentUser } from '@/lib/server/session';
+import { getTracerStudyBaseUrl } from '@/lib/server/tracer-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,11 +30,11 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const year = url.searchParams.get('year') ?? 'ALL';
   const major = url.searchParams.get('major') ?? 'ALL';
-  const baseUrl = process.env.TRACER_STUDY_API_URL?.trim() || 'http://localhost:3200';
+  const baseUrl = getTracerStudyBaseUrl();
 
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3000);
+    const timer = setTimeout(() => controller.abort(), 5000);
     const res = await fetch(
       `${baseUrl}/api/v1/summary?year=${encodeURIComponent(year)}&major=${encodeURIComponent(major)}`,
       { cache: 'no-store', signal: controller.signal },

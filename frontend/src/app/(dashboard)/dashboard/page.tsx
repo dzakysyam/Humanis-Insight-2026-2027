@@ -14,18 +14,16 @@ import { PageHeader, Panel } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { getServices } from '@/lib/server/services';
 import { getCurrentUser } from '@/lib/server/session';
+import { getTracerStudyBaseUrl } from '@/lib/server/tracer-url';
 
 export const dynamic = 'force-dynamic';
 
 async function fetchLiveTracerSummary(): Promise<TracerDashboardSummary | null> {
-  const baseUrl = (process.env.TRACER_STUDY_API_URL?.trim() || 'http://localhost:3200').replace(
-    /\/+$/,
-    '',
-  );
+  const baseUrl = getTracerStudyBaseUrl();
   try {
     const res = await fetch(`${baseUrl}/api/v1/summary?year=ALL&major=ALL`, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(2000),
+      signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return null;
     const body = (await res.json()) as {

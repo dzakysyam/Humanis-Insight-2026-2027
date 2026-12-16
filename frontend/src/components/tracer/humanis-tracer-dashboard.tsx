@@ -156,12 +156,12 @@ export function HumanisTracerDashboard({
           </button>
 
           <a
-            href={`${state.sourceUrl}/verifikasi`}
+            href={`${state.sourceUrl}/api/v1/auth/login?returnTo=${isBk ? '%2Fverifikasi' : '%2F'}`}
             target="_blank"
             rel="noreferrer"
-            className="rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-cream hover:bg-navy/90"
+            className="rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-cream hover:bg-[#0c264d]"
           >
-            {isBk ? 'Buka Sistem Verifikasi BK' : 'Buka Tracer Study (Baca Saja)'}
+            {isBk ? 'Buka Sistem Verifikasi BK (SSO)' : 'Buka Tracer Study via SSO'}
           </a>
         </div>
       </div>
