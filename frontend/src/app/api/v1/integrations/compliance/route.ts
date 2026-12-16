@@ -1,5 +1,5 @@
-import { Pool } from 'pg';
 import { createComplianceController } from '@humanis/backend/server';
+import { getSharedPgPool } from '@/lib/server/pg-pool';
 import { getServices } from '@/lib/server/services';
 
 export const dynamic = 'force-dynamic';
@@ -11,20 +11,13 @@ const SOURCE_TO_MODULE: Record<string, string> = {
   PRESTA: 'PRESTA',
 };
 
-let fbPool: Pool | null = null;
-function getPool(): Pool | null {
-  const url = process.env.DIRECT_URL || process.env.DATABASE_URL;
-  if (!url) return null;
-  if (!fbPool) fbPool = new Pool({ connectionString: url, max: 3 });
-  return fbPool;
-}
-
 export async function GET(request: Request): Promise<Response> {
   const res = await createComplianceController(getServices()).forService(request);
   if (!res.ok) return res;
 
+  const rawText = await res.text();
   try {
-    const body = (await res.json()) as {
+    const body = JSON.parse(rawText) as {
       data?: {
         generatedAt: string;
         source: string;
@@ -39,7 +32,7 @@ export async function GET(request: Request): Promise<Response> {
 
     const source = body?.data?.source ?? '';
     const moduleKey = SOURCE_TO_MODULE[source];
-    const pool = getPool();
+    const pool = getSharedPgPool();
     if (body?.data && moduleKey && pool) {
       await pool.query(`
         CREATE TABLE IF NOT EXISTS humanis.field_feedback (
@@ -109,6 +102,9 @@ export async function GET(request: Request): Promise<Response> {
       headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
     });
   } catch {
-    return res;
+    return new Response(rawText, {
+      status: 200,
+      headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    });
   }
 }

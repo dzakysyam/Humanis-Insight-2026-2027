@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { Pool } from 'pg';
 import { z } from 'zod';
+import { getSharedPgPool } from '@/lib/server/pg-pool';
 import { getServices } from '@/lib/server/services';
 
 export const dynamic = 'force-dynamic';
@@ -19,14 +19,6 @@ const BodySchema = z.object({
   category: z.enum(['ARAHAN', 'REVISI', 'APRESIASI', 'BALASAN']).default('BALASAN'),
   message: z.string().trim().min(3, 'Isi feedback minimal 3 karakter.').max(1000),
 });
-
-let pool: Pool | null = null;
-function getPool(): Pool | null {
-  const url = process.env.DIRECT_URL || process.env.DATABASE_URL;
-  if (!url) return null;
-  if (!pool) pool = new Pool({ connectionString: url, max: 3 });
-  return pool;
-}
 
 /**
  * Menerima feedback / tanggapan real-time dari website bidang (SENTRA, Tracer Study, E-Point, PRESTA)
@@ -58,7 +50,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const p = getPool();
+  const p = getSharedPgPool();
   if (!p) {
     return NextResponse.json({ error: { message: 'Database Humanis belum dikonfigurasi.' } }, { status: 503 });
   }

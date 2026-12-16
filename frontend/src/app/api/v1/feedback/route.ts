@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { Pool } from 'pg';
 import { z } from 'zod';
 import { canAccessModule, isModuleKey, ROLE_LABELS, type ModuleKey } from '@humanis/backend';
+import { getSharedPgPool } from '@/lib/server/pg-pool';
 import { getCurrentUser } from '@/lib/server/session';
 
 export const dynamic = 'force-dynamic';
@@ -24,17 +24,13 @@ const PostSchema = z.object({
 });
 
 const memoryFallback: FieldFeedbackRecord[] = [];
-let pool: Pool | null = null;
 let ready = false;
 
-function getPool(): Pool | null {
-  const url = process.env.DIRECT_URL || process.env.DATABASE_URL;
-  if (!url) return null;
-  if (!pool) pool = new Pool({ connectionString: url, max: 4 });
-  return pool;
+function getPool() {
+  return getSharedPgPool();
 }
 
-async function ensureTable(p: Pool) {
+async function ensureTable(p: NonNullable<ReturnType<typeof getSharedPgPool>>) {
   if (ready) return;
   await p.query(`
     CREATE TABLE IF NOT EXISTS humanis.field_feedback (

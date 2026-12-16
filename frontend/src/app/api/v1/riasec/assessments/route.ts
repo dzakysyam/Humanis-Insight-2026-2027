@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { Pool } from 'pg';
 import { z } from 'zod';
 import { LoginRateLimiter } from '@humanis/backend/server';
 import { hitungHasilRiasec, type RiasecCode, type RiasecScores } from '@/lib/riasec-data';
+import { getSharedPgPool } from '@/lib/server/pg-pool';
 import { getCurrentUser } from '@/lib/server/session';
 import { getServices } from '@/lib/server/services';
 
@@ -37,19 +37,13 @@ const SubmitSchema = z.object({
 const submitLimiter = new LoginRateLimiter(10, 10 * 60 * 1000);
 
 const memoryFallback: RiasecAssessmentRecord[] = [];
-let pool: Pool | null = null;
 let tableReady = false;
 
-function getPool(): Pool | null {
-  const url = process.env.DIRECT_URL || process.env.DATABASE_URL;
-  if (!url) return null;
-  if (!pool) {
-    pool = new Pool({ connectionString: url, max: 4 });
-  }
-  return pool;
+function getPool() {
+  return getSharedPgPool();
 }
 
-async function ensureTable(p: Pool) {
+async function ensureTable(p: NonNullable<ReturnType<typeof getSharedPgPool>>) {
   if (tableReady) return;
   await p.query(`
     CREATE TABLE IF NOT EXISTS humanis.riasec_assessments (

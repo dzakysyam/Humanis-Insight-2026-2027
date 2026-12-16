@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { Pool } from 'pg';
 import { canAccessModule, MODULE_LABELS, type ModuleKey } from '@humanis/backend';
+import { getSharedPgPool } from '@/lib/server/pg-pool';
 import { getServices } from '@/lib/server/services';
 import { getCurrentUser, getSessionToken } from '@/lib/server/session';
 
@@ -113,9 +113,8 @@ export async function GET() {
   items.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
   // 3. Tambahkan feedback lintas bidang terbaru yang relevan dengan role pengguna
-  const dbUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
-  if (dbUrl && !user.roles.includes('SISWA')) {
-    const p = new Pool({ connectionString: dbUrl, max: 2 });
+  const p = getSharedPgPool();
+  if (p && !user.roles.includes('SISWA')) {
     try {
       const fb = await p.query<{
         id: string;
@@ -148,8 +147,6 @@ export async function GET() {
       }
     } catch {
       // Tabel feedback mungkin belum dibuat bila belum ada feedback pertama.
-    } finally {
-      await p.end().catch(() => undefined);
     }
   }
 
