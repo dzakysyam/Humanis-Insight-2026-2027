@@ -12,6 +12,7 @@ import { HeadmasterDashboard, type TracerDashboardSummary } from '@/components/h
 import type { InboxSnapshot } from '@/components/integrations/field-reports-inbox';
 import { PageHeader, Panel } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
+import ActivityRibbon from '@/components/ui/activity-ribbon';
 import { getServices } from '@/lib/server/services';
 import { getCurrentUser } from '@/lib/server/session';
 import { getTracerStudyBaseUrl } from '@/lib/server/tracer-url';
@@ -147,6 +148,32 @@ export default async function DashboardPage() {
                   : 'Belum tersedia'}
               </p>
             </div>
+          </div>
+
+          <div className="mt-4">
+            <ActivityRibbon
+              label="Analisis Capaian KPI & Bidang"
+              unit="%"
+              color="#123568"
+              height={128}
+              strokeWidth={2.25}
+              rounded
+              showGrid
+              showDelta
+              showRange
+              data={
+                humanisOverview.fieldRecaps.length > 0
+                  ? humanisOverview.fieldRecaps.map((r) => ({
+                      label: r.fieldCode,
+                      value: Math.round(r.averageProgressPercent ?? 0),
+                    }))
+                  : [
+                      { label: 'Total KPI', value: humanisOverview.summary.totalKpis },
+                      { label: 'Menunggu', value: humanisOverview.summary.pendingCount },
+                      { label: 'Disetujui', value: humanisOverview.summary.approvedCount },
+                    ]
+              }
+            />
           </div>
         </section>
       ) : null}

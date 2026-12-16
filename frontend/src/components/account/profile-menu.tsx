@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { KartuLanyard } from "./kartu-lanyard";
+
+const KartuLanyard = dynamic(() => import("./kartu-lanyard").then(m => m.KartuLanyard), { ssr: false });
 
 type IconProps = { size?: number; weight?: string; "aria-hidden"?: boolean | "true" };
 // Ikon Phosphor (MIT) disalin sebagai path SVG karena aplikasi ini tidak memakai paket ikon.

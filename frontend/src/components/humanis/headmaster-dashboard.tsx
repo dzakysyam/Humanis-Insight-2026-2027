@@ -10,6 +10,7 @@ import {
 } from '@humanis/backend';
 import type { InboxSnapshot } from '@/components/integrations/field-reports-inbox';
 import { FieldCompliancePanel } from '@/components/humanis/field-compliance-panel';
+import ActivityRibbon from '@/components/ui/activity-ribbon';
 
 export type TracerDashboardSummary = {
   readonly totalGraduates: number;
@@ -203,27 +204,22 @@ export function HeadmasterDashboard({
           {recaps.length === 0 ? (
             <p className="mt-4 rounded-lg border border-line bg-cream p-4 text-sm text-muted">Belum ada bidang dan KPI pada periode aktif.</p>
           ) : (
-            <div className="mt-6 overflow-x-auto pb-2">
-              <div className="flex h-56 min-w-[560px] items-end justify-between gap-2 px-1">
-                {recaps.map((item) => {
-                  const pct = item.averageProgressPercent;
-                  const barHeightPx = pct === null ? 4 : Math.max(8, Math.round((pct / 100) * 180));
-                  return (
-                    <div
-                      key={item.fieldId}
-                      className="flex flex-1 flex-col items-center justify-end gap-2"
-                      title={`${item.fieldName}: ${pct === null ? 'belum ada laporan' : `${pct}%`}`}
-                    >
-                      <span className="tabular text-[11px] font-semibold text-ink">{pct === null ? '-' : `${Math.round(pct)}%`}</span>
-                      <div
-                        className={`w-7 rounded-t-md transition-all sm:w-8 ${pct === null ? 'bg-line' : pct >= 85 ? 'bg-navy' : pct >= 50 ? 'bg-navy/75' : 'bg-orange'}`}
-                        style={{ height: `${barHeightPx}px` }}
-                      />
-                      <span className="w-full truncate text-center text-[11px] text-muted">{item.fieldCode}</span>
-                    </div>
-                  );
-                })}
-              </div>
+            <div className="mt-4">
+              <ActivityRibbon
+                label="Rata-rata capaian per bidang"
+                unit="%"
+                color="#123568"
+                height={148}
+                strokeWidth={2.5}
+                rounded
+                showGrid
+                showDelta
+                showRange
+                data={recaps.map((item) => ({
+                  label: item.fieldCode,
+                  value: Math.round(item.averageProgressPercent ?? 0),
+                }))}
+              />
             </div>
           )}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-cream px-3.5 py-2.5 text-xs">
