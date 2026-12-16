@@ -85,6 +85,36 @@ const ROLE_META: Readonly<Record<Exclude<RoleKey, 'SISWA'>, RoleMeta>> = {
   },
 };
 
+const SEED_TEMPLATE_NAMES = new Set([
+  'demo kepala sekolah',
+  'demo admin',
+  'demo guru bk',
+  'demo guru',
+  'demo petugas tata usaha',
+  'demo pemeriksa tata usaha',
+  'kepala sekolah',
+  'kepala sekolah e-point',
+  'admin e-point',
+  'admin erapor',
+  'admin presta',
+  'admin spmb',
+  'guru & wali kelas',
+  'guru bk & wali kelas',
+  'guru bk riasec',
+  'guru erapor',
+  'guru mapel',
+  'guru piket',
+  'wali kelas e-point',
+  'wali kelas erapor',
+]);
+
+function isSeedTemplateAccount(account: PublicAccount): boolean {
+  if (account.id.startsWith('10000000-') || account.id.startsWith('demo-user-')) {
+    return true;
+  }
+  return SEED_TEMPLATE_NAMES.has(account.displayName.trim().toLowerCase());
+}
+
 function isPublicStaffAccount(account: PublicAccount): boolean {
   return account.isActive && account.roles.length > 0 && !account.roles.includes('SISWA');
 }
@@ -158,6 +188,7 @@ export class StrukturSekolahService {
 
     let maxPhotoMs = 0;
     const members: StrukturSekolahMember[] = [];
+    const emittedIds = new Set<string>();
     for (let idx = 0; idx < orderedRoles.length; idx++) {
       const roleKey = orderedRoles[idx]!;
       const meta = ROLE_META[roleKey as Exclude<RoleKey, 'SISWA'>];
@@ -193,13 +224,14 @@ export class StrukturSekolahService {
       });
 
       const primary = sorted[0]!;
+      emittedIds.add(primary.id);
       const photoMs = photoMap.get(primary.id) ?? 0;
       if (photoMs > maxPhotoMs) maxPhotoMs = photoMs;
 
       const mergedRoles = Array.from(new Set(group.flatMap((a) => a.roles)));
       const accessibleModules = listAccessibleModules(mergedRoles)
-        .map((moduleKey) => MODULE_LABELS[moduleKey])
-        .slice(0, 2);
+        .map((moduleKey) => MODULE_LABELS[moduleKey]);
+      const uniqueTags = Array.from(new Set([roleLabel, ...accessibleModules])).slice(0, 3);
 
       members.push({
         id: primary.id,
@@ -208,13 +240,57 @@ export class StrukturSekolahService {
         team: meta?.team ?? `SMK Tiara Nusa · ${roleLabel}`,
         image: photoMs > 0 ? `/api/v1/publik/struktur-foto/${encodeURIComponent(primary.id)}?v=${photoMs}` : '',
         bio: meta?.bio ?? `Pengelola layanan bidang ${roleLabel} SMK Tiara Nusa One.`,
-        tags: [roleLabel, ...accessibleModules].slice(0, 3),
+        tags: uniqueTags,
         tone,
       });
     }
 
+    // Setiap akun staf baru non-siswa yang ditambahkan oleh Admin/Kepala Sekolah
+    // (di luar template bawaan & bukan duplikat Kepala Sekolah) otomatis masuk ke lanyard struktur.
+    const addedStaff = staff
+      .filter(
+        (account) =>
+          !emittedIds.has(account.id) &&
+          !account.roles.includes('KEPALA_SEKOLAH') &&
+          !isSeedTemplateAccount(account),
+      )
+      .sort((a, b) => a.displayName.localeCompare(b.displayName, 'id'));
+
+    for (let i = 0; i < addedStaff.length; i++) {
+      const account = addedStaff[i]!;
+      const nonStudentRoles = account.roles.filter((r) => r !== 'SISWA');
+      const primaryRoleKey =
+        STAFF_ROLE_ORDER.find((r) => r !== 'SISWA' && nonStudentRoles.includes(r)) ??
+        nonStudentRoles[0] ??
+        'GURU';
+      const meta = ROLE_META[primaryRoleKey as Exclude<RoleKey, 'SISWA'>];
+      const fallbackLabel = primaryRoleKey
+        .replace(/[_-]+/g, ' ')
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+      const roleLabel = ROLE_LABELS[primaryRoleKey as RoleKey] ?? fallbackLabel;
+      const customRoleTitle = account.positionTitle?.trim() || roleLabel;
+      const photoMs = photoMap.get(account.id) ?? 0;
+      if (photoMs > maxPhotoMs) maxPhotoMs = photoMs;
+      const accessibleModules = listAccessibleModules(nonStudentRoles).map(
+        (moduleKey) => MODULE_LABELS[moduleKey],
+      );
+      const uniqueTags = Array.from(new Set([roleLabel, ...accessibleModules])).slice(0, 3);
+
+      members.push({
+        id: account.id,
+        name: account.displayName,
+        role: customRoleTitle,
+        team: meta?.team ?? `SMK Tiara Nusa · ${roleLabel}`,
+        image: photoMs > 0 ? `/api/v1/publik/struktur-foto/${encodeURIComponent(account.id)}?v=${photoMs}` : '',
+        bio: meta?.bio ?? `Pengelola layanan bidang ${customRoleTitle} SMK Tiara Nusa One.`,
+        tags: uniqueTags,
+        tone: meta?.tone ?? ((((members.length + i) % 5) + 1) as 1 | 2 | 3 | 4 | 5),
+      });
+    }
+
     return {
-      version: maxPhotoMs,
+      version: maxPhotoMs + members.length,
       updatedAt: new Date(maxPhotoMs || Date.now()).toISOString(),
       members,
     };

@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatedPasswordInput } from '@/components/auth/animated-password-input';
+import { NavbarLogoSticker } from '@/components/ui/sticker-peel';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, useTransition } from 'react';
 import {
@@ -23,15 +24,7 @@ export type DemoAccountHint = {
 type AuthPanelMode = 'login' | 'request';
 
 function SchoolCrestMark() {
-  return (
-    <Image
-      src="/logo-tiara-nusa.webp"
-      alt="Logo SMK Tiara Nusa"
-      width={36}
-      height={36}
-      className="h-8 w-8 shrink-0 rounded-lg object-contain"
-    />
-  );
+  return <NavbarLogoSticker size={36} />;
 }
 
 function detectIdentifierKind(raw: string): 'NIP Pegawai' | 'NISN Siswa' | 'Nama pengguna' | null {
@@ -244,8 +237,8 @@ export function SsoLoginForm({
               <span>Beranda</span>
             </Link>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-surface/25 bg-navy/80 px-2.5 py-1 text-[11px] font-medium text-surface backdrop-blur-xs">
-              <span className="animate-live-beacon h-2 w-2 rounded-full bg-green" />
+            <span className="sso-live-badge">
+              <span className="sso-live-dot" aria-hidden="true" />
               <span>SSO Aktif</span>
             </span>
           </div>

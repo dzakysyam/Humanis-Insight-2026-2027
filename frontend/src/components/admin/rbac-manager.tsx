@@ -12,6 +12,18 @@ import {
   type RoleKey,
 } from '@humanis/backend';
 
+function notifyStrukturChanged() {
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel('humanis-profile-photo');
+      ch.postMessage({ type: 'struktur-updated', at: Date.now() });
+      ch.close();
+    }
+  } catch {
+    // Abaikan jika BroadcastChannel tidak didukung browser.
+  }
+}
+
 export function RbacManager({
   initialAccounts,
   currentUserId,
@@ -63,6 +75,7 @@ export function RbacManager({
       }
 
       setAccounts((prev) => [...prev, body.data!]);
+      notifyStrukturChanged();
       setNewName('');
       setNewIdentifier('');
       setNewPassword('');
@@ -124,6 +137,7 @@ export function RbacManager({
       }
 
       setAccounts((prev) => prev.map((item) => (item.id === account.id ? body.data! : item)));
+      notifyStrukturChanged();
       setFeedback({
         tone: 'ok',
         message: `Role untuk ${account.displayName} diperbarui dan dicatat di audit log.`,
@@ -179,6 +193,7 @@ export function RbacManager({
       }
 
       setAccounts((prev) => prev.map((item) => (item.id === account.id ? body.data! : item)));
+      notifyStrukturChanged();
       setFeedback({
         tone: 'ok',
         message: `Status akun ${account.displayName} diubah menjadi ${body.data.isActive ? 'Aktif' : 'Nonaktif'}.`,

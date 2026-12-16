@@ -217,4 +217,47 @@ describe('Struktur sekolah publik dan sinkronisasi foto lintas bidang', () => {
     expect(studentBytes.status).toBe(200);
     expect(studentBytes.headers.get('content-type')).toBe('image/webp');
   });
+
+  it('otomatis memasukkan akun staf baru non-siswa ke lanyard struktur dan mengecualikan siswa baru', async () => {
+    const services = createServices({ env: ENV });
+    const struktur = createStrukturSekolahController(services);
+
+    const adminLogin = await createAuthController(services).login(
+      new Request('http://localhost:3000/api/v1/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
+        body: JSON.stringify({ identifier: '9000000000000002', password: DEMO_SSO_PASSWORD }),
+      }),
+    );
+    const adminToken = (adminLogin.headers.get('set-cookie') ?? '').split(';')[0]?.split('=')[1];
+
+    const newStaff = await services.manageRbac.createAccount({
+      sessionToken: adminToken,
+      identifier: '199912312026011009',
+      identifierKind: 'NIP',
+      displayName: 'Budi Santoso, S.Pd.',
+      roles: ['GURU'],
+      password: DEMO_SSO_PASSWORD,
+    });
+
+    const newStudent = await services.manageRbac.createAccount({
+      sessionToken: adminToken,
+      identifier: '9000099999',
+      identifierKind: 'NISN',
+      displayName: 'Siswa Baru Test',
+      roles: ['SISWA'],
+      password: DEMO_SSO_PASSWORD,
+    });
+
+    const listRes = await struktur.list();
+    expect(listRes.status).toBe(200);
+    const body = (await listRes.json()) as {
+      data: { members: Array<{ id: string; name: string; role: string }> };
+    };
+
+    const staffMember = body.data.members.find((m) => m.id === newStaff.id);
+    expect(staffMember).toBeDefined();
+    expect(staffMember?.name).toBe('Budi Santoso, S.Pd.');
+    expect(body.data.members.find((m) => m.id === newStudent.id)).toBeUndefined();
+  });
 });

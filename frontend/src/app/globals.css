@@ -502,7 +502,41 @@
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(31, 157, 85, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .presence-dot.is-online { animation: none; }
+  .presence-dot.is-online,
+  .sso-live-badge,
+  .sso-live-dot { animation: none; }
+}
+
+.sso-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  border-radius: 9999px;
+  border: 1px solid #86efac;
+  background: #ecfdf3;
+  color: #15803d;
+  padding: 0.2rem 0.68rem;
+  font-size: 11px;
+  font-weight: 700;
+  animation: ssoBadgeHeartbeat 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.sso-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #16a34a;
+  flex-shrink: 0;
+  animation: presence-heartbeat 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+@keyframes ssoBadgeHeartbeat {
+  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.42); }
+  14% { box-shadow: 0 0 12px 2px rgba(22, 163, 74, 0.38); }
+  26% { box-shadow: 0 0 3px 0 rgba(22, 163, 74, 0.22); }
+  38% { box-shadow: 0 0 14px 3px rgba(22, 163, 74, 0.32); }
+  62% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
 }
 
 .sidebar-profile {

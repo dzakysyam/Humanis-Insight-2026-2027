@@ -145,7 +145,16 @@ export function StackSettingsNav({
                       {item.subtitle && <span className="sn-row-sub">{item.subtitle}</span>}
                     </span>
                     <span className="sn-row-right">
-                      {item.badge && <span className="sn-row-badge">{item.badge}</span>}
+                      {item.badge && (
+                        <span
+                          className={`sn-row-badge${/sso.*aktif|aktif.*sso/i.test(item.badge) ? ' is-sso-live' : ''}`}
+                        >
+                          {/sso.*aktif|aktif.*sso/i.test(item.badge) && (
+                            <span className="sn-sso-dot" aria-hidden="true" />
+                          )}
+                          <span>{item.badge}</span>
+                        </span>
+                      )}
                       <span className="sn-chevron" aria-hidden="true">
                         &rsaquo;
                       </span>

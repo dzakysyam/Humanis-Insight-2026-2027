@@ -83,8 +83,17 @@ export function SsoWebsiteCarousel({ items }: { readonly items: readonly SsoWebs
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-bold text-navy">{current.title}</h3>
-            <span className="rounded-full border border-navy/15 bg-blue/35 px-2.5 py-0.5 text-[11px] font-semibold text-navy">
-              {current.statusLabel}
+            <span
+              className={
+                /aktif.*sso|sso.*aktif/i.test(current.statusLabel)
+                  ? 'sso-live-badge'
+                  : 'rounded-full border border-navy/15 bg-blue/35 px-2.5 py-0.5 text-[11px] font-semibold text-navy'
+              }
+            >
+              {/aktif.*sso|sso.*aktif/i.test(current.statusLabel) ? (
+                <span className="sso-live-dot" aria-hidden="true" />
+              ) : null}
+              <span>{current.statusLabel}</span>
             </span>
           </div>
           <p className="mt-0.5 text-xs text-muted">{current.subtitle}</p>
