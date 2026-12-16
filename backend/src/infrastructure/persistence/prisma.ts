@@ -12,13 +12,19 @@ export function createPrismaClient(databaseUrl: string): PrismaClient {
   const parsed = new URL(databaseUrl);
   const schema = parsed.searchParams.get('schema') ?? undefined;
   const isServerless = Boolean(process.env.VERCEL);
+  if (isServerless && parsed.hostname.endsWith('.pooler.supabase.com')) {
+    if (!parsed.port || parsed.port === '5432') {
+      parsed.port = '6543';
+    }
+  }
+  const normalizedUrl = parsed.toString();
   const defaultMax = isServerless ? 2 : 10;
   const adapter = new PrismaPg(
     {
-      connectionString: databaseUrl,
+      connectionString: normalizedUrl,
       max: Number(process.env.PG_POOL_MAX ?? defaultMax),
       idleTimeoutMillis: isServerless ? 3_000 : 15_000,
-      connectionTimeoutMillis: 8_000,
+      connectionTimeoutMillis: 10_000,
       allowExitOnIdle: true,
     },
     schema ? { schema } : undefined,

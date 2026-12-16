@@ -13,6 +13,8 @@ const SERVICE_TO_MODULE: Record<string, string> = {
   'presta-v2': 'PRESTA',
 };
 
+let feedbackTableEnsured = false;
+
 const BodySchema = z.object({
   authorName: z.string().trim().min(1).max(120),
   authorRole: z.string().trim().min(1).max(80),
@@ -58,17 +60,20 @@ export async function POST(request: Request) {
   const id = randomUUID();
   const createdAt = new Date().toISOString();
   try {
-    await p.query(`
-      CREATE TABLE IF NOT EXISTS humanis.field_feedback (
-        id TEXT PRIMARY KEY,
-        module_key TEXT NOT NULL,
-        author_name TEXT NOT NULL,
-        author_role TEXT NOT NULL,
-        category TEXT NOT NULL,
-        message TEXT NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
+    if (!feedbackTableEnsured) {
+      await p.query(`
+        CREATE TABLE IF NOT EXISTS humanis.field_feedback (
+          id TEXT PRIMARY KEY,
+          module_key TEXT NOT NULL,
+          author_name TEXT NOT NULL,
+          author_role TEXT NOT NULL,
+          category TEXT NOT NULL,
+          message TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      feedbackTableEnsured = true;
+    }
     await p.query(
       `INSERT INTO humanis.field_feedback (id, module_key, author_name, author_role, category, message, created_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,

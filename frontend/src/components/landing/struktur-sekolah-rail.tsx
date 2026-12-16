@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import TeamLanyardRail, { type LanyardMember } from '@/components/ui/team-lanyard-rail';
 
-const POLL_MS = 8_000;
+const POLL_MS = 30_000;
 
 function signatureOf(items: readonly LanyardMember[]): string {
   return items.map((m) => `${m.id}|${m.image}|${m.name}|${m.role}`).join('\n');

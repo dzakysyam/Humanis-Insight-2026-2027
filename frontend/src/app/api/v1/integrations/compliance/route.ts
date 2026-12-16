@@ -11,6 +11,8 @@ const SOURCE_TO_MODULE: Record<string, string> = {
   PRESTA: 'PRESTA',
 };
 
+let feedbackTableEnsured = false;
+
 export async function GET(request: Request): Promise<Response> {
   const res = await createComplianceController(getServices()).forService(request);
   if (!res.ok) return res;
@@ -34,17 +36,20 @@ export async function GET(request: Request): Promise<Response> {
     const moduleKey = SOURCE_TO_MODULE[source];
     const pool = getSharedPgPool();
     if (body?.data && moduleKey && pool) {
-      await pool.query(`
-        CREATE TABLE IF NOT EXISTS humanis.field_feedback (
-          id TEXT PRIMARY KEY,
-          module_key TEXT NOT NULL,
-          author_name TEXT NOT NULL,
-          author_role TEXT NOT NULL,
-          category TEXT NOT NULL,
-          message TEXT NOT NULL,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        )
-      `);
+      if (!feedbackTableEnsured) {
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS humanis.field_feedback (
+            id TEXT PRIMARY KEY,
+            module_key TEXT NOT NULL,
+            author_name TEXT NOT NULL,
+            author_role TEXT NOT NULL,
+            category TEXT NOT NULL,
+            message TEXT NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `);
+        feedbackTableEnsured = true;
+      }
       const fb = await pool.query<{
         id: string;
         author_name: string;

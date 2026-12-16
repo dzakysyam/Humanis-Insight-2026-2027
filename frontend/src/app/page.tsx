@@ -53,7 +53,11 @@ const CORE_FEATURES = [
  */
 export default async function LandingPage() {
   const modules = listModuleRegistry();
-  const struktur = await getServices().strukturSekolah.listStructure();
+  const struktur = await getServices().strukturSekolah.listStructure().catch(() => ({
+    version: 0,
+    updatedAt: new Date().toISOString(),
+    members: [],
+  }));
 
   return (
     <LandingSnapShell>

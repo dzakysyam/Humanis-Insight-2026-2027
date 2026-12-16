@@ -8,15 +8,27 @@ let sharedPool: Pool | null = null;
  * comfortably stay far below Supabase's session pooler limit.
  */
 export function getSharedPgPool(): Pool | null {
-  const url = (process.env.DATABASE_URL || process.env.DIRECT_URL)?.trim();
-  if (!url) return null;
+  const raw = (process.env.DATABASE_URL || process.env.DIRECT_URL)?.trim();
+  if (!raw) return null;
   if (!sharedPool) {
-    const isLocal = url.includes('localhost') || url.includes('127.0.0.1');
+    let connectionString = raw;
+    try {
+      const parsed = new URL(raw);
+      if (process.env.VERCEL && parsed.hostname.endsWith('.pooler.supabase.com')) {
+        if (!parsed.port || parsed.port === '5432') {
+          parsed.port = '6543';
+        }
+      }
+      connectionString = parsed.toString();
+    } catch {
+      connectionString = raw;
+    }
+    const isLocal = connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
     sharedPool = new Pool({
-      connectionString: url,
+      connectionString,
       max: 1,
-      connectionTimeoutMillis: 6000,
-      idleTimeoutMillis: 2000,
+      connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: 2_000,
       allowExitOnIdle: true,
       ssl: isLocal ? undefined : { rejectUnauthorized: false },
     });
