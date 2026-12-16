@@ -184,7 +184,9 @@ describe('sidebar responsif', () => {
     expect(scroller).toHaveAttribute('tabindex', '0');
     expect(scroller.className).toContain('overflow-y-auto');
     expect(scroller.className).toContain('sidebar-scroll');
-    expect(scroller.contains(screen.getByRole('button', { name: 'Keluar' }))).toBe(false);
+    const accountTrigger = document.querySelector('.sidebar-account');
+    expect(accountTrigger).not.toBeNull();
+    expect(scroller.contains(accountTrigger)).toBe(false);
     expect(scroller.contains(screen.getByAltText('Logo SMK Tiara Nusa'))).toBe(false);
   });
 

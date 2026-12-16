@@ -147,6 +147,52 @@ export class OidcProviderError extends Error {
   }
 }
 
+function envOriginCallbacks(clientId: string): { redirectUris: string[]; postLogoutUris: string[] } {
+  const map: Record<string, { envs: (string | undefined)[]; callbackPath: string }> = {
+    'sentra-tu': { envs: [process.env.SENTRA_APP_URL], callbackPath: '/api/auth/callback' },
+    'tracer-study': {
+      envs: [process.env.TRACER_APP_URL, process.env.TRACER_STUDY_PUBLIC_URL],
+      callbackPath: '/api/v1/auth/callback',
+    },
+    'epoint-app': { envs: [process.env.EPOINT_APP_URL], callbackPath: '/api/auth/callback' },
+    'presta-app': {
+      envs: [process.env.PRESTA_APP_URL, process.env.PRESTA_PUBLIC_URL],
+      callbackPath: '/api/auth/callback',
+    },
+    'riasec-app': { envs: [process.env.RIASEC_APP_URL], callbackPath: '/api/auth/callback' },
+    'eraport-app': { envs: [process.env.ERAPORT_APP_URL], callbackPath: '/api/auth/callback' },
+    'spmb-app': { envs: [process.env.SPMB_APP_URL], callbackPath: '/api/auth/callback' },
+  };
+  const entry = map[clientId];
+  if (!entry) return { redirectUris: [], postLogoutUris: [] };
+  const redirectUris: string[] = [];
+  const postLogoutUris: string[] = [];
+  for (const raw of entry.envs) {
+    const trimmed = raw?.trim();
+    if (!trimmed) continue;
+    try {
+      const origin = new URL(trimmed).origin;
+      redirectUris.push(`${origin}${entry.callbackPath}`);
+      postLogoutUris.push(origin, `${origin}/`);
+    } catch {
+      // Abaikan URL env yang tidak valid.
+    }
+  }
+  return { redirectUris, postLogoutUris };
+}
+
+function mergeEnvClientUris(client: OidcClientRecord): OidcClientRecord {
+  const extra = envOriginCallbacks(client.clientId);
+  if (extra.redirectUris.length === 0 && extra.postLogoutUris.length === 0) {
+    return client;
+  }
+  return {
+    ...client,
+    redirectUris: [...new Set([...client.redirectUris, ...extra.redirectUris])],
+    postLogoutUris: [...new Set([...client.postLogoutUris, ...extra.postLogoutUris])],
+  };
+}
+
 export class OidcProviderService {
   private readonly memoryCodes = new Map<string, StoredAuthCode>();
 
@@ -200,17 +246,18 @@ export class OidcProviderService {
     if (this.prisma) {
       const row = await this.prisma.oidcClient.findUnique({ where: { clientId } });
       if (row && row.isActive) {
-        return {
+        return mergeEnvClientUris({
           clientId: row.clientId,
           clientName: row.clientName,
           redirectUris: Array.isArray(row.redirectUris) ? (row.redirectUris as string[]) : [],
           postLogoutUris: Array.isArray(row.postLogoutUris) ? (row.postLogoutUris as string[]) : [],
           allowedScopes: Array.isArray(row.allowedScopes) ? (row.allowedScopes as string[]) : ['openid', 'profile'],
           isActive: row.isActive,
-        };
+        });
       }
     }
-    return this.extraClients.find((c) => c.clientId === clientId && c.isActive) ?? null;
+    const found = this.extraClients.find((c) => c.clientId === clientId && c.isActive) ?? null;
+    return found ? mergeEnvClientUris(found) : null;
   }
 
   async authorize(
@@ -477,14 +524,16 @@ export class OidcProviderService {
 
   async resolvePostLogoutRedirect(candidate: string | null): Promise<string> {
     if (!candidate) return '/masuk';
-    const clients = this.prisma
+    const rawClients = this.prisma
       ? (await this.prisma.oidcClient.findMany({ where: { isActive: true } })).map((c) => ({
+          clientId: c.clientId,
           postLogoutUris: Array.isArray(c.postLogoutUris) ? (c.postLogoutUris as string[]) : [],
         }))
-      : this.extraClients;
+      : this.extraClients.map((c) => ({ clientId: c.clientId, postLogoutUris: c.postLogoutUris }));
 
-    for (const c of clients) {
-      if (c.postLogoutUris.includes(candidate)) {
+    for (const c of rawClients) {
+      const envExtra = envOriginCallbacks(c.clientId).postLogoutUris;
+      if (c.postLogoutUris.includes(candidate) || envExtra.includes(candidate)) {
         return candidate;
       }
     }
