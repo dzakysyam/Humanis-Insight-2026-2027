@@ -11,8 +11,16 @@ import { PrismaClient } from './generated/prisma/client';
 export function createPrismaClient(databaseUrl: string): PrismaClient {
   const parsed = new URL(databaseUrl);
   const schema = parsed.searchParams.get('schema') ?? undefined;
+  const isServerless = Boolean(process.env.VERCEL);
+  const defaultMax = isServerless ? 2 : 10;
   const adapter = new PrismaPg(
-    { connectionString: databaseUrl, max: Number(process.env.PG_POOL_MAX ?? 10) },
+    {
+      connectionString: databaseUrl,
+      max: Number(process.env.PG_POOL_MAX ?? defaultMax),
+      idleTimeoutMillis: isServerless ? 3_000 : 15_000,
+      connectionTimeoutMillis: 8_000,
+      allowExitOnIdle: true,
+    },
     schema ? { schema } : undefined,
   );
   return new PrismaClient({ adapter });
