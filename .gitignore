@@ -24,3 +24,29 @@ coverage/
 # Data akun sekolah sungguhan (hash) dan dump aplikasi lama: jangan pernah masuk git
 *.local.json
 *.sql.gz
+
+# Local AI & planning docs (excluded from GitHub)
+AGENTS.md
+**/AGENTS.md
+CLAUDE.md
+**/CLAUDE.md
+.claude/
+skills.md
+task.md
+stitch-audit.md
+repository-audit.md
+scope-alignment.md
+source-of-truth.md
+integration-checkpoint.md
+integrasi-bidang-rancangan.md
+delivery-plan.md
+prd.md
+design.md
+api-contract.md
+architecture.md
+database-design.md
+rbac-matrix.md
+security.md
+test-plan.md
+docs/requirements/
+
