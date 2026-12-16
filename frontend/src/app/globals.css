@@ -824,3 +824,23 @@ input, textarea, [contenteditable="true"] {
   user-select: text;
   -webkit-user-select: text;
 }
+
+/* Responsivitas lintas layar (mobile, tablet, desktop) */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+.account-panel {
+  max-width: calc(100vw - 24px);
+}
+@media (max-width: 640px) {
+  .account-trigger-meta {
+    display: none;
+  }
+  .account-trigger, .account-trigger:hover {
+    padding: 0.2rem;
+  }
+  .photo-dialog-body {
+    padding: 1rem;
+  }
+}

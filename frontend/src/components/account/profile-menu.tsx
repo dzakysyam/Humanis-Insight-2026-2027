@@ -125,9 +125,21 @@ export function useProfile(enabled: boolean) {
       channel = null;
     }
 
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === "visible") load();
+    }, 15_000);
+
     return () => {
       alive = false;
       window.removeEventListener(PHOTO_EVENT, onWindowEvent);
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+      window.clearInterval(poll);
       channel?.close();
     };
   }, [enabled]);
@@ -469,7 +481,7 @@ function PhotoDialog({
     >
       <div className="photo-dialog-body has-kartu">
         <h2 id={titleId}>Foto & kartu profil</h2>
-        <p className="photo-dialog-sub">Foto profil staf juga tampil di struktur sekolah {SITE_NAME}. Format JPG, PNG, atau WebP.</p>
+        <p className="photo-dialog-sub">Tersinkron otomatis ke seluruh portal SSO SMK Tiara Nusa One dan struktur sekolah {SITE_NAME}. Format JPG, PNG, atau WebP.</p>
         <KartuLanyard
           nama={name}
           peran={role}

@@ -241,6 +241,35 @@ export class StrukturSekolahService {
     return serviceSub;
   }
 
+  async getFieldPhotoMeta(
+    authHeader: string | null,
+    subjectHeader: string | null,
+    usernameHeader: string | null,
+  ): Promise<{ readonly photoVersion: number | null }> {
+    this.verifyAuthorizedSyncService(authHeader);
+    const accounts = await this.identityRepository.listAccounts();
+    const account = resolveAccountByHeaders(accounts, subjectHeader ?? '', usernameHeader);
+    if (!account || !account.isActive) {
+      return { photoVersion: null };
+    }
+    const meta = await this.profilePhotos.getMetaByUserId(account.id);
+    return { photoVersion: meta ? meta.updatedAt.getTime() : null };
+  }
+
+  async getFieldPhoto(
+    authHeader: string | null,
+    subjectHeader: string | null,
+    usernameHeader: string | null,
+  ): Promise<ProfilePhoto | null> {
+    this.verifyAuthorizedSyncService(authHeader);
+    const accounts = await this.identityRepository.listAccounts();
+    const account = resolveAccountByHeaders(accounts, subjectHeader ?? '', usernameHeader);
+    if (!account || !account.isActive) {
+      return null;
+    }
+    return this.profilePhotos.getByUserId(account.id);
+  }
+
   async syncFieldPhoto(
     authHeader: string | null,
     subjectHeader: string | null,
@@ -251,7 +280,7 @@ export class StrukturSekolahService {
     const serviceSub = this.verifyAuthorizedSyncService(authHeader);
     const accounts = await this.identityRepository.listAccounts();
     const account = resolveAccountByHeaders(accounts, subjectHeader ?? '', usernameHeader);
-    if (!account || !isPublicStaffAccount(account)) {
+    if (!account || !account.isActive) {
       return { synced: false, reason: 'skipped', photoVersion: null };
     }
     const saved = await this.profilePhotos.putByUserId(
@@ -272,7 +301,7 @@ export class StrukturSekolahService {
     const serviceSub = this.verifyAuthorizedSyncService(authHeader);
     const accounts = await this.identityRepository.listAccounts();
     const account = resolveAccountByHeaders(accounts, subjectHeader ?? '', usernameHeader);
-    if (!account || !isPublicStaffAccount(account)) {
+    if (!account || !account.isActive) {
       return { synced: false, reason: 'skipped', photoVersion: null };
     }
     await this.profilePhotos.removeByUserId(

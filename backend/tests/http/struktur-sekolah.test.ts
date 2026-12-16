@@ -174,8 +174,8 @@ describe('Struktur sekolah publik dan sinkronisasi foto lintas bidang', () => {
     expect(okDel.status).toBe(200);
     expect((await struktur.photo('demo-user-guru')).status).toBe(404);
 
-    // Subjek siswa dilewati (tidak pernah disimpan ke struktur)
-    const skipStudent = await struktur.syncPut(
+    // Subjek siswa ikut tersinkron lintas portal ber-sesi SSO, tetapi tetap tertutup (404) di endpoint publik struktur
+    const studentPut = await struktur.syncPut(
       new Request('http://localhost:3000/api/v1/integrations/profile-photo', {
         method: 'PUT',
         headers: {
@@ -185,9 +185,36 @@ describe('Struktur sekolah publik dan sinkronisasi foto lintas bidang', () => {
         body: WEBP,
       }),
     );
-    expect(skipStudent.status).toBe(200);
-    const skipJson = (await skipStudent.json()) as { data: { synced: boolean; reason?: string } };
-    expect(skipJson.data.synced).toBe(false);
-    expect(skipJson.data.reason).toBe('skipped');
+    expect(studentPut.status).toBe(200);
+    const studentJson = (await studentPut.json()) as { data: { synced: boolean; photoVersion: number | null } };
+    expect(studentJson.data.synced).toBe(true);
+    expect(typeof studentJson.data.photoVersion).toBe('number');
+    expect((await struktur.photo('demo-user-siswa-1')).status).toBe(404);
+
+    // Endpoint syncGet (meta & bytes) mengembalikan foto terbaru lintas bidang
+    const studentMeta = await struktur.syncGet(
+      new Request('http://localhost:3000/api/v1/integrations/profile-photo?meta=1', {
+        method: 'GET',
+        headers: {
+          authorization: `Bearer ${serviceToken(services, 'tracer-study', 'profile:sync')}`,
+          'x-profile-subject': 'sso:nisn:9000000001',
+        },
+      }),
+    );
+    expect(studentMeta.status).toBe(200);
+    const metaJson = (await studentMeta.json()) as { data: { photoVersion: number | null } };
+    expect(metaJson.data.photoVersion).toBe(studentJson.data.photoVersion);
+
+    const studentBytes = await struktur.syncGet(
+      new Request('http://localhost:3000/api/v1/integrations/profile-photo', {
+        method: 'GET',
+        headers: {
+          authorization: `Bearer ${serviceToken(services, 'epoint-v2', 'profile:sync')}`,
+          'x-profile-subject': 'sso:nisn:9000000001',
+        },
+      }),
+    );
+    expect(studentBytes.status).toBe(200);
+    expect(studentBytes.headers.get('content-type')).toBe('image/webp');
   });
 });

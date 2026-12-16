@@ -44,6 +44,34 @@ export function createStrukturSekolahController(services: AppServices) {
       }
     },
 
+    async syncGet(request: Request): Promise<Response> {
+      try {
+        const url = new URL(request.url);
+        const auth = request.headers.get('authorization');
+        const subject = request.headers.get('x-profile-subject');
+        const username = request.headers.get('x-profile-username');
+        if (url.searchParams.get('meta') === '1') {
+          const data = await services.strukturSekolah.getFieldPhotoMeta(auth, subject, username);
+          return new Response(JSON.stringify({ data }), { status: 200, headers: NO_STORE });
+        }
+        const photo = await services.strukturSekolah.getFieldPhoto(auth, subject, username);
+        if (!photo) return new Response(null, { status: 404, headers: { 'cache-control': 'no-store' } });
+        return new Response(Buffer.from(photo.bytes), {
+          status: 200,
+          headers: {
+            'content-type': photo.mime,
+            'x-photo-version': String(photo.updatedAt.getTime()),
+            'cache-control': 'no-store',
+            'x-content-type-options': 'nosniff',
+            'content-security-policy': "default-src 'none'",
+            'content-disposition': 'inline',
+          },
+        });
+      } catch (error) {
+        return fail(error);
+      }
+    },
+
     async syncPut(request: Request): Promise<Response> {
       try {
         const bytes = await readBodyLimited(request);

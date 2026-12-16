@@ -63,6 +63,10 @@ export class ProfilePhotoService {
     return this.store.listMeta();
   }
 
+  async getMetaByUserId(userId: string) {
+    return this.store.meta(userId);
+  }
+
   async getByUserId(userId: string) {
     return this.store.get(userId);
   }

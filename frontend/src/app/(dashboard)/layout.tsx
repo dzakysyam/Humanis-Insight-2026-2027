@@ -68,13 +68,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <AppSidebar groups={groups} displayName={user.displayName} roleLabels={roleLabels} />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
+          <header className="flex items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <SidebarToggle />
               <CommandPalette items={paletteItems} />
               <Link
                 href="/modul"
-                className="hidden items-center gap-1.5 rounded-full border border-navy/20 bg-navy px-3 py-1 text-xs font-semibold text-cream transition hover:bg-navy/90 sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-full border border-navy/20 bg-navy px-3 py-1 text-xs font-semibold text-cream transition hover:bg-navy/90 md:inline-flex"
               >
                 Portal SSO Sekolah
               </Link>
@@ -83,7 +83,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <NotificationBell />
               <HeaderProfileMenu displayName={user.displayName} roleLabels={roleLabels} />
               <LogoutButton />
