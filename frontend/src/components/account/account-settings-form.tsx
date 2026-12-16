@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  ArrowLeft,
   Bell,
   Check,
+  ChevronRight,
   KeyRound,
   Mail,
   RotateCcw,
@@ -75,8 +77,21 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>('profil');
+  const [activeTab, setActiveTab] = useState<SettingsTab | null>(null);
+  const [stackDir, setStackDir] = useState<'push' | 'pop'>('push');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (!activeTab) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setStackDir('pop');
+        setActiveTab(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeTab]);
 
   const [savedProfile, setSavedProfile] = useState<PublicAccount>(initialProfile);
   const [displayName, setDisplayName] = useState(initialProfile.displayName);
@@ -316,82 +331,119 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
     setFeedback({ tone: 'ok', message: 'Preferensi notifikasi disimpan.' });
   }
 
-  const tabs: { id: SettingsTab; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'profil', label: 'Profil', icon: <User className="h-4 w-4" /> },
-    { id: 'kontak', label: 'Kontak', icon: <Mail className="h-4 w-4" /> },
+  const tabs: {
+    id: SettingsTab;
+    group: string;
+    label: string;
+    subtitle: string;
+    icon: React.ReactNode;
+    badge?: string;
+  }[] = [
+    {
+      id: 'profil',
+      group: 'Identitas Pribadi',
+      label: 'Profil & Foto',
+      subtitle: 'Nama lengkap, NIP/NISN, jabatan, dan foto profil yang tersinkron ke seluruh website',
+      icon: <User className="h-4 w-4" />,
+    },
+    {
+      id: 'kontak',
+      group: 'Identitas Pribadi',
+      label: 'Informasi Kontak',
+      subtitle: 'Email resmi sekolah dan nomor telepon / WhatsApp pribadi',
+      icon: <Mail className="h-4 w-4" />,
+    },
     {
       id: 'keamanan',
+      group: 'Keamanan & Akses',
       label: 'Keamanan & SSO',
+      subtitle: 'Ubah kata sandi akun, tinjau peran aktif, dan status sesi tunggal OIDC',
       icon: <ShieldCheck className="h-4 w-4" />,
-      badge: savedProfile.roles.length,
+      badge: `${savedProfile.roles.length} peran`,
     },
-    { id: 'notifikasi', label: 'Notifikasi', icon: <Bell className="h-4 w-4" /> },
+    {
+      id: 'notifikasi',
+      group: 'Preferensi',
+      label: 'Notifikasi & Pengingat',
+      subtitle: 'Atur pengingat laporan bidang, umpan balik, dan ringkasan berkala',
+      icon: <Bell className="h-4 w-4" />,
+    },
   ];
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleTabs = normalizedQuery
+    ? tabs.filter(
+        (t) =>
+          t.label.toLowerCase().includes(normalizedQuery) ||
+          t.subtitle.toLowerCase().includes(normalizedQuery) ||
+          t.group.toLowerCase().includes(normalizedQuery),
+      )
+    : tabs;
+
+  const activeMeta = activeTab ? tabs.find((t) => t.id === activeTab) ?? null : null;
+
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-5">
       {/* Header Pengaturan + Pencarian */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-navy sm:text-[28px]">Pengaturan</h1>
           <p className="mt-1 text-sm text-muted">
-            Kelola profil pribadi, kontak, keamanan kata sandi, dan akses SSO SMK Tiara Nusa One.
+            {activeMeta
+              ? activeMeta.subtitle
+              : 'Pilih kategori pengaturan di bawah untuk masuk lebih dalam, lalu kembali kapan saja.'}
           </p>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari pengaturan..."
-            aria-label="Cari pengaturan"
-            className="w-full rounded-full border border-line bg-surface py-2 pr-4 pl-10 text-sm text-ink placeholder:text-muted/80 focus:border-navy/40 focus:outline-none"
-          />
-        </div>
+        {!activeTab ? (
+          <div className="relative w-full sm:w-72">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari pengaturan..."
+              aria-label="Cari pengaturan"
+              className="w-full rounded-full border border-line bg-surface py-2 pr-4 pl-10 text-sm text-ink placeholder:text-muted/80 focus:border-navy/40 focus:outline-none"
+            />
+          </div>
+        ) : null}
       </header>
 
-      {/* Navigasi Tab Horizontal (Underline Tabs) */}
-      <div className="border-b border-line">
-        <nav className="-mb-px flex gap-1 overflow-x-auto sm:gap-6" aria-label="Menu pengaturan akun">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setFeedback(null);
-                }}
-                className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold transition-colors sm:px-1 ${
-                  isActive
-                    ? 'border-navy text-navy'
-                    : 'border-transparent text-muted hover:border-line hover:text-ink'
-                }`}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-                {typeof tab.badge === 'number' ? (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                      isActive ? 'bg-navy/10 text-navy' : 'bg-cream text-muted'
-                    }`}
-                  >
-                    {tab.badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+      {/* Stack Navigation Bar (Muncul saat masuk ke detail) */}
+      {activeMeta ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-xs">
+          <button
+            type="button"
+            onClick={() => {
+              setStackDir('pop');
+              setActiveTab(null);
+              setFeedback(null);
+            }}
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-cream/60 px-3.5 py-2 text-xs font-bold text-navy transition hover:bg-cream"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Kembali</span>
+          </button>
+          <div className="flex items-center gap-2 text-xs font-semibold text-muted">
+            <button
+              type="button"
+              onClick={() => {
+                setStackDir('pop');
+                setActiveTab(null);
+              }}
+              className="hover:text-navy hover:underline"
+            >
+              Pengaturan
+            </button>
+            <span aria-hidden="true">/</span>
+            <span className="font-bold text-navy">{activeMeta.label}</span>
+          </div>
+        </div>
+      ) : null}
 
       {/* Status Umpan Balik */}
       {feedback ? (
@@ -409,7 +461,64 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
         </div>
       ) : null}
 
-      {/* Kontainer Utama Kartu Pengaturan */}
+      {/* Layar Akar Stack Navigation (Daftar Kategori) */}
+      {!activeTab ? (
+        <div
+          key="__root__"
+          className="space-y-5 transition-all duration-200"
+          style={{ animation: stackDir === 'pop' ? 'fadeIn 200ms ease' : undefined }}
+        >
+          {['Identitas Pribadi', 'Keamanan & Akses', 'Preferensi'].map((groupName) => {
+            const groupItems = visibleTabs.filter((t) => t.group === groupName);
+            if (groupItems.length === 0) return null;
+            return (
+              <section key={groupName} className="space-y-2">
+                <h2 className="px-1 text-[11px] font-bold tracking-wider text-muted uppercase">
+                  {groupName}
+                </h2>
+                <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
+                  {groupItems.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setStackDir('push');
+                        setActiveTab(tab.id);
+                        setFeedback(null);
+                      }}
+                      className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-cream/60"
+                    >
+                      <div className="flex min-w-0 items-center gap-3.5">
+                        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy/8 text-navy">
+                          {tab.icon}
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block text-sm font-bold text-navy">{tab.label}</span>
+                          <span className="mt-0.5 block text-xs text-muted">{tab.subtitle}</span>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2.5">
+                        {tab.badge ? (
+                          <span className="rounded-full bg-cream px-2.5 py-0.5 text-[11px] font-bold text-navy">
+                            {tab.badge}
+                          </span>
+                        ) : null}
+                        <ChevronRight
+                          className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-navy"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {/* Kontainer Utama Kartu Pengaturan (Layar Detail) */}
+      {activeTab ? (
       <div className="rounded-2xl border border-line bg-surface shadow-xs">
         {(activeTab === 'profil' || activeTab === 'kontak') && (
           <form onSubmit={handleSaveProfile}>
@@ -819,6 +928,7 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
           </div>
         )}
       </div>
+      ) : null}
     </div>
   );
 }

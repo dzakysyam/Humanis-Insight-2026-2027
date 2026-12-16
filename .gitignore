@@ -50,3 +50,5 @@ security.md
 test-plan.md
 docs/requirements/
 
+.vercel
+.env*
