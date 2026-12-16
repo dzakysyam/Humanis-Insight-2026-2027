@@ -78,6 +78,10 @@ export function FormLupaSandi() {
   const [hasil, setHasil] = useState<{ jenis: 'ok' | 'galat'; teks: string } | null>(null);
   async function kirimForm(e: FormEvent) {
     e.preventDefault();
+    if (!id.trim()) {
+      setHasil({ jenis: 'galat', teks: 'Isi NIP, NISN, NIS, atau nama pengguna terlebih dahulu.' });
+      return;
+    }
     setSibuk(true);
     setHasil(null);
     try {
@@ -98,7 +102,7 @@ export function FormLupaSandi() {
         <label htmlFor="identifier" className="mb-2 block text-[14px] text-[#8b95a3]">NIP / NISN / NIS / Nama pengguna</label>
         <input id="identifier" className={kelasInput} placeholder="Contoh: 1987xxxxxxxxxxxx atau admin.presta" autoComplete="username" value={id} onChange={(e) => setId(e.target.value)} maxLength={64} required />
         <p className="mt-1.5 text-[12px] text-ink">Isi sama seperti saat masuk ke Humanis.</p>
-        <button type="submit" className={kelasTombol} disabled={sibuk || !id.trim()}>{sibuk ? 'Mengirim...' : 'Kirim Tautan Reset Kata Sandi'}</button>
+        <button type="submit" className={kelasTombol} disabled={sibuk}>{sibuk ? 'Mengirim...' : 'Kirim Tautan Reset Kata Sandi'}</button>
         {hasil ? <Pesan jenis={hasil.jenis}>{hasil.teks}</Pesan> : null}
       </form>
       <KembaliMasuk />
@@ -121,7 +125,14 @@ export function FormResetSandi() {
   }, []);
   async function kirimForm(e: FormEvent) {
     e.preventDefault();
-    if (!token) return;
+    if (!token) {
+      setHasil({ jenis: 'galat', teks: 'Tautan reset tidak valid atau sudah kedaluwarsa.' });
+      return;
+    }
+    if (!sandi || !ulang) {
+      setHasil({ jenis: 'galat', teks: 'Lengkapi kata sandi baru dan konfirmasinya.' });
+      return;
+    }
     if (sandi !== ulang) {
       setHasil({ jenis: 'galat', teks: 'Ulangi kata sandi baru dengan isi yang sama.' });
       return;
@@ -148,7 +159,7 @@ export function FormResetSandi() {
         <form onSubmit={kirimForm} noValidate>
           <SandiBaru id="baru" label="Kata sandi baru" nilai={sandi} ubah={setSandi} />
           <SandiBaru id="ulang" label="Ulangi kata sandi baru" nilai={ulang} ubah={setUlang} />
-          <button type="submit" className={kelasTombol} disabled={sibuk || !token || !sandi || !ulang}>{sibuk ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}</button>
+          <button type="submit" className={kelasTombol} disabled={sibuk}>{sibuk ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}</button>
           {hasil ? <Pesan jenis={hasil.jenis}>{hasil.teks} {hasil.jenis === 'galat' ? <a className="font-semibold underline" href="/lupa-sandi">Minta tautan baru</a> : null}</Pesan> : null}
         </form>
       )}
@@ -165,6 +176,10 @@ export function FormGantiSandi({ wajib, returnTo }: { wajib: boolean; returnTo: 
   const [hasil, setHasil] = useState<{ jenis: 'ok' | 'galat'; teks: string } | null>(null);
   async function kirimForm(e: FormEvent) {
     e.preventDefault();
+    if (!lama || !sandi || !ulang) {
+      setHasil({ jenis: 'galat', teks: 'Lengkapi seluruh kolom kata sandi terlebih dahulu.' });
+      return;
+    }
     if (sandi !== ulang) {
       setHasil({ jenis: 'galat', teks: 'Ulangi kata sandi baru dengan isi yang sama.' });
       return;
@@ -189,7 +204,7 @@ export function FormGantiSandi({ wajib, returnTo }: { wajib: boolean; returnTo: 
         <SandiBaru id="lama" label={wajib ? 'Kata sandi sementara' : 'Kata sandi saat ini'} nilai={lama} ubah={setLama} auto="current-password" />
         <SandiBaru id="baru" label="Kata sandi baru" nilai={sandi} ubah={setSandi} />
         <SandiBaru id="ulang" label="Ulangi kata sandi baru" nilai={ulang} ubah={setUlang} />
-        <button type="submit" className={kelasTombol} disabled={sibuk || !lama || !sandi || !ulang}>{sibuk ? 'Menyimpan...' : 'Simpan Kata Sandi'}</button>
+        <button type="submit" className={kelasTombol} disabled={sibuk}>{sibuk ? 'Menyimpan...' : 'Simpan Kata Sandi'}</button>
         {hasil ? <Pesan jenis={hasil.jenis}>{hasil.teks}</Pesan> : null}
       </form>
       {wajib ? (

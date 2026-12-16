@@ -175,6 +175,13 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
 
   async function handleSaveProfile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!hasUnsavedChanges) {
+      setFeedback({
+        tone: 'ok',
+        message: 'Semua data profil dan kontak Anda sudah tersimpan.',
+      });
+      return;
+    }
     setBusy(true);
     setFeedback(null);
     try {
@@ -537,17 +544,17 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  disabled={busy || !hasUnsavedChanges}
+                  disabled={busy}
                   onClick={resetForm}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-cream disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-navy transition hover:bg-cream disabled:opacity-70"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Atur Ulang</span>
                 </button>
                 <button
                   type="submit"
-                  disabled={busy || !hasUnsavedChanges}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-cream transition hover:bg-navy/90 disabled:opacity-50"
+                  disabled={busy}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-cream shadow-xs transition hover:bg-navy/90 disabled:opacity-75"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{busy ? 'Menyimpan...' : 'Simpan Perubahan'}</span>

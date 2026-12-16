@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
+import { NavProgress } from '@/components/ui/nav-progress';
 import './globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -25,7 +26,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={plusJakartaSans.variable}>
-      <body className="min-h-screen bg-cream text-ink antialiased">{children}</body>
+      <head>
+        <link rel="preconnect" href="https://sentra-tu-smktn.vercel.app" />
+        <link rel="preconnect" href="https://tracer-study-smktn.vercel.app" />
+        <link rel="preconnect" href="https://epoint-smktn.vercel.app" />
+        <link rel="preconnect" href="https://presta-smktn.vercel.app" />
+      </head>
+      <body className="min-h-screen bg-cream text-ink antialiased">
+        <NavProgress />
+        {children}
+      </body>
     </html>
   );
 }

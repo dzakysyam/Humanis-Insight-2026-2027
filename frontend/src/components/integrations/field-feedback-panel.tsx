@@ -112,8 +112,8 @@ export function FieldFeedbackPanel({
           {notice ? <p className="text-xs font-medium text-navy">{notice}</p> : <span />}
           <button
             type="submit"
-            disabled={busy || message.trim().length < 3}
-            className="rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-cream transition hover:bg-navy/90 disabled:opacity-50"
+            disabled={busy}
+            className="cursor-pointer rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-cream shadow-xs transition hover:bg-navy/90 disabled:opacity-75"
           >
             {busy ? 'Mengirim...' : 'Kirim Feedback'}
           </button>
