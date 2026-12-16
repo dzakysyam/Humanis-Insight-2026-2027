@@ -530,14 +530,24 @@
   align-items: center;
   gap: 0.65rem;
   min-height: 44px;
-  padding: 0.2rem 0.25rem 0.2rem 0.6rem;
+  padding: 0.2rem 0.35rem 0.2rem 0.75rem;
   border-radius: 999px;
   background: transparent;
-  border: 1px solid transparent;
-  color: var(--pm-ink);
+  border: 1px solid rgba(18, 53, 104, 0.14);
+  color: var(--color-navy);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
-.account-trigger:hover { border-color: var(--pm-border); background: var(--pm-hover); }
-.account-trigger[aria-expanded="true"] { border-color: var(--pm-border-strong); background: var(--pm-surface); }
+.account-trigger:hover {
+  border-color: var(--color-navy);
+  background: var(--color-cream);
+  box-shadow: 0 4px 12px rgba(18, 53, 104, 0.1);
+}
+.account-trigger[aria-expanded="true"] {
+  border-color: var(--color-navy);
+  background: var(--color-cream);
+}
+.account-trigger .app-account-name { color: var(--color-navy); font-size: 12.5px; font-weight: 700; }
+.account-trigger .app-account-role { color: var(--color-muted); font-size: 11px; font-weight: 500; }
 .account-trigger-meta { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; min-width: 0; }
 .account-panel {
   position: absolute;
@@ -634,13 +644,13 @@
 .sidebar-profile .avatar { box-shadow: 0 0 0 2px var(--pm-side-surface, var(--pm-surface)), 0 0 0 3px var(--pm-side-separator, var(--pm-border)); }
 .sidebar-profile .presence-dot { border-color: var(--pm-side-surface, var(--pm-surface)); }
 .pm-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.pm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0 1rem; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-.pm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0 1rem; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+.pm-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .pm-btn-primary { background: var(--pm-accent); color: var(--pm-on-accent); border: 1px solid var(--pm-accent); }
-.pm-btn-secondary { background: var(--pm-surface); color: var(--pm-accent); border: 1px solid var(--pm-border-strong); }
+.pm-btn-secondary { background: var(--pm-surface); color: var(--pm-accent); border: 1.5px solid rgba(18, 53, 104, 0.35); }
 @media (hover: hover) {
-  .pm-btn-primary:not(:disabled):hover { filter: brightness(0.92); }
-  .pm-btn-secondary:not(:disabled):hover { background: var(--pm-hover); }
+  .pm-btn-primary:not(:disabled):hover { background: #0c264d; border-color: #0c264d; box-shadow: 0 6px 16px rgba(18, 53, 104, 0.22); }
+  .pm-btn-secondary:not(:disabled):hover { background: var(--pm-accent); color: var(--pm-on-accent); border-color: var(--pm-accent); }
 }
 .account-menu.is-up .account-panel { top: auto; bottom: calc(100% + 10px); left: 0; right: auto; }
 .sidebar-account .account-trigger, .sidebar-account .account-trigger:hover { width: 100%; justify-content: space-between; flex-direction: row-reverse; padding: 0.25rem 0.5rem; color: var(--color-cream); }

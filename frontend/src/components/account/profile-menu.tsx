@@ -23,11 +23,20 @@ const PROFILE_API = "/api/v1/profil";
 const SITE_NAME = "Humanis Insight";
 const LOGOUT_ACTION = "/api/v1/session";
 
-function notifyPhotoChanged() {
+const PHOTO_EVENT = "humanis:photo-changed";
+
+export function notifyPhotoChanged(photoVersion?: number | null) {
+  try {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(PHOTO_EVENT, { detail: { photoVersion } }));
+    }
+  } catch {
+    // Abaikan jika CustomEvent tidak tersedia.
+  }
   try {
     if (typeof BroadcastChannel !== "undefined") {
       const ch = new BroadcastChannel("humanis-profile-photo");
-      ch.postMessage({ type: "photo-updated", at: Date.now() });
+      ch.postMessage({ type: "photo-updated", photoVersion, at: Date.now() });
       ch.close();
     }
   } catch {
@@ -73,14 +82,53 @@ export function useProfile(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
-    fetch(PROFILE_API, { cache: "no-store", credentials: "same-origin" })
-      .then(r => (r.ok ? r.json() : null))
-      .then((data: ProfileState | null) => {
-        if (alive && data) setState({ sso: Boolean(data.sso), photoVersion: data.photoVersion ?? null, photoAvailable: data.photoAvailable !== false });
-      })
-      .catch(() => undefined);
+    const load = () => {
+      fetch(PROFILE_API, { cache: "no-store", credentials: "same-origin" })
+        .then(r => (r.ok ? r.json() : null))
+        .then((data: ProfileState | null) => {
+          if (alive && data) {
+            setState({
+              sso: Boolean(data.sso),
+              photoVersion: data.photoVersion ?? null,
+              photoAvailable: data.photoAvailable !== false,
+            });
+          }
+        })
+        .catch(() => undefined);
+    };
+    load();
+
+    const applyUpdate = (photoVersion?: number | null) => {
+      if (!alive) return;
+      if (photoVersion !== undefined) {
+        setState(prev => ({ ...prev, sso: true, photoVersion }));
+      } else {
+        load();
+      }
+    };
+
+    const onWindowEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ photoVersion?: number | null }>).detail;
+      applyUpdate(detail?.photoVersion);
+    };
+    window.addEventListener(PHOTO_EVENT, onWindowEvent);
+
+    let channel: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        channel = new BroadcastChannel("humanis-profile-photo");
+        channel.onmessage = (ev: MessageEvent<{ photoVersion?: number | null }>) => {
+          applyUpdate(ev.data?.photoVersion);
+        };
+      }
+    } catch {
+      channel = null;
+    }
+
     return () => {
       alive = false;
+      window.removeEventListener(PHOTO_EVENT, onWindowEvent);
+      channel?.close();
     };
   }, [enabled]);
   return [state, setState] as const;
@@ -273,9 +321,14 @@ export function AccountMenu({
                   }}
                 >
                   <Camera size={17} weight="regular" aria-hidden="true" />
-                  <span>{profile.photoVersion ? "Foto & kartu profil" : "Tambah foto & kartu"}</span>
+                  <span>{profile.photoVersion ? "Kartu Lanyard & ubah foto" : "Buka kartu Lanyard & foto"}</span>
                 </button>
                 {!profile.sso ? <p className="account-item-note">Foto profil bisa diubah setelah masuk lewat SSO Humanis</p> : null}
+              </li>
+              <li>
+                <Link href="/akun" className="account-item" onClick={() => setOpen(false)}>
+                  <span>Pengaturan akun &amp; profil</span>
+                </Link>
               </li>
               <li>
                 {onLogout ? (
@@ -372,8 +425,8 @@ function PhotoDialog({
       const data = (await res.json().catch(() => null)) as { photoVersion?: number; error?: string } | null;
       if (!res.ok || !data?.photoVersion) throw new Error(data?.error || "Foto belum tersimpan, coba lagi");
       onSaved(data.photoVersion);
-      notifyPhotoChanged();
-      setMessage({ tone: "ok", text: "Foto profil tersimpan" });
+      notifyPhotoChanged(data.photoVersion);
+      setMessage({ tone: "ok", text: "Foto profil tersimpan & langsung tersinkronisasi" });
       setBlob(null);
     } catch (error) {
       setMessage({ tone: "error", text: error instanceof Error ? error.message : "Foto belum tersimpan, coba lagi" });
@@ -390,7 +443,7 @@ function PhotoDialog({
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) throw new Error(data?.error || "Foto belum terhapus, coba lagi");
       onSaved(null);
-      notifyPhotoChanged();
+      notifyPhotoChanged(null);
       setPreview(null);
       setBlob(null);
       setMessage({ tone: "ok", text: "Foto profil dihapus" });

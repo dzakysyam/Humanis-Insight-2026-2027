@@ -23,7 +23,7 @@ export function LogoutButton() {
       type="button"
       onClick={logout}
       disabled={pending}
-      className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-line disabled:cursor-not-allowed disabled:opacity-60"
+      className="rounded-lg border border-navy/25 bg-surface px-3.5 py-2 text-sm font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-cream disabled:cursor-not-allowed disabled:opacity-60"
     >
       {pending ? 'Keluar...' : 'Keluar'}
     </button>

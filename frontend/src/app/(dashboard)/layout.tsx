@@ -11,11 +11,11 @@ import { AppSidebar } from '@/components/layout/app-sidebar';
 import { CommandPalette, type PaletteItem } from '@/components/layout/command-palette';
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
 import { NotificationBell } from '@/components/layout/notification-bell';
+import { HeaderProfileMenu } from '@/components/layout/header-profile-menu';
 import { SidebarProvider, SidebarToggle } from '@/components/layout/sidebar-context';
 import { LogoutButton } from '@/components/auth/logout-button';
 import { visibleNavGroups } from '@/lib/navigation';
-import { getCurrentUser } from '@/lib/server/session';
-import { getServices } from '@/lib/server/services';
+import { getCurrentUser, getMustChangePassword } from '@/lib/server/session';
 
 /**
  * Kerangka aplikasi yang dilindungi.
@@ -29,7 +29,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!user) {
     redirect('/masuk');
   }
-  if (await getServices().managePassword.mustChangeFor(user.id)) {
+  if (await getMustChangePassword(user.id)) {
     redirect('/ganti-sandi?wajib=1');
   }
 
@@ -85,28 +85,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
             <div className="flex items-center gap-3">
               <NotificationBell />
-              <Link
-                href="/akun"
-                title="Pengaturan Akun"
-                className="flex items-center gap-3 rounded-xl px-2 py-1 transition-colors hover:bg-cream"
-              >
-                <div className="hidden text-right sm:block">
-                  <p className="text-xs font-semibold text-navy">{user.displayName}</p>
-                  <p className="text-[11px] text-muted">{roleLabels.join(', ')}</p>
-                </div>
-                <div
-                  className="hidden h-8 w-8 items-center justify-center rounded-full bg-navy text-xs font-semibold text-cream sm:flex"
-                  aria-hidden="true"
-                >
-                  {user.displayName
-                    .trim()
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((word) => word[0] ?? '')
-                    .join('')
-                    .toUpperCase()}
-                </div>
-              </Link>
+              <HeaderProfileMenu displayName={user.displayName} roleLabels={roleLabels} />
               <LogoutButton />
             </div>
           </header>

@@ -17,6 +17,7 @@ import {
   User,
 } from 'lucide-react';
 import { ROLE_LABELS, SSO_PROVIDER_LABELS, type PublicAccount } from '@humanis/backend';
+import { notifyPhotoChanged } from '@/components/account/profile-menu';
 
 type SettingsTab = 'profil' | 'kontak' | 'keamanan' | 'notifikasi';
 
@@ -144,8 +145,17 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
       /* abaikan bila localStorage tidak tersedia */
     }
 
+    const onPhotoChanged = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ photoVersion?: number | null }>).detail;
+      if (detail && 'photoVersion' in detail) {
+        setPhotoVersion(detail.photoVersion ?? null);
+      }
+    };
+    window.addEventListener('humanis:photo-changed', onPhotoChanged);
+
     return () => {
       cancelled = true;
+      window.removeEventListener('humanis:photo-changed', onPhotoChanged);
     };
   }, []);
 
@@ -249,12 +259,11 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
         throw new Error(data?.error ?? 'Foto profil gagal disimpan.');
       }
       setPhotoVersion(data.photoVersion);
-      window.dispatchEvent(new Event('humanis:photo-changed'));
+      notifyPhotoChanged(data.photoVersion);
       setFeedback({
         tone: 'ok',
-        message: 'Foto profil diperbarui dan otomatis tersinkronisasi ke beranda serta website bidang.',
+        message: 'Foto profil diperbarui dan otomatis tersinkronisasi ke header, beranda, serta website bidang.',
       });
-      router.refresh();
     } catch (error) {
       setFeedback({
         tone: 'error',
@@ -277,9 +286,8 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
         throw new Error('Gagal menghapus foto profil.');
       }
       setPhotoVersion(null);
-      window.dispatchEvent(new Event('humanis:photo-changed'));
-      setFeedback({ tone: 'ok', message: 'Foto profil dihapus dan dikembalikan ke inisial akun.' });
-      router.refresh();
+      notifyPhotoChanged(null);
+      setFeedback({ tone: 'ok', message: 'Foto profil dihapus dan langsung disinkronkan ke seluruh portal.' });
     } catch (error) {
       setFeedback({
         tone: 'error',
@@ -430,7 +438,7 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
               setActiveTab(null);
               setFeedback(null);
             }}
-            className="inline-flex items-center gap-2 rounded-xl border border-line bg-cream/60 px-3.5 py-2 text-xs font-bold text-navy transition hover:bg-cream"
+            className="inline-flex items-center gap-2 rounded-xl border border-navy/30 bg-surface px-3.5 py-2 text-xs font-bold text-navy transition hover:border-navy hover:bg-navy hover:text-cream"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Kembali</span>
@@ -546,7 +554,7 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
                   type="button"
                   disabled={busy}
                   onClick={resetForm}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-navy transition hover:bg-cream disabled:opacity-70"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-navy/30 bg-surface px-3.5 py-2 text-xs font-semibold text-navy transition hover:border-navy hover:bg-navy hover:text-cream disabled:opacity-70"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Atur Ulang</span>
@@ -554,7 +562,7 @@ export function AccountSettingsForm({ initialProfile }: { initialProfile: Public
                 <button
                   type="submit"
                   disabled={busy}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-cream shadow-xs transition hover:bg-navy/90 disabled:opacity-75"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-cream shadow-xs transition hover:bg-[#0c264d] hover:shadow-sm disabled:opacity-75"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{busy ? 'Menyimpan...' : 'Simpan Perubahan'}</span>

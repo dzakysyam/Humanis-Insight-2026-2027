@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { AccountMenu, Avatar, SidebarProfile, useProfileShell } from '@/components/account/profile-menu';
+import { Avatar, SidebarProfile, useProfileShell } from '@/components/account/profile-menu';
 import { NavbarLogoSticker } from '@/components/ui/sticker-peel';
 import {
   useEffect,
@@ -314,7 +314,7 @@ export function AppSidebar({
   const router = useRouter();
   const { isDesktop, desktopOpen, mobileOpen, toggle, closeMobile } = useSidebar();
   const [loggingOut, setLoggingOut] = useState(false);
-  const { profile, setProfile, presence } = useProfileShell(false);
+  const { profile, presence } = useProfileShell(false);
   const roleText = roleLabels.join(', ');
   const [tooltip, setTooltip] = useState<ActiveTooltip | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
@@ -631,17 +631,16 @@ export function AppSidebar({
             </button>
           </div>
         ) : (
-          <div className="sidebar-account mt-3 shrink-0 rounded-xl bg-sidebar-surface p-1.5">
-            <AccountMenu
-              name={displayName}
-              role={roleText}
-              preview={false}
-              profile={profile}
-              setProfile={setProfile}
-              presence={presence}
-              placement="up"
-              onLogout={loggingOut ? undefined : () => void handleLogout()}
-            />
+          <div className="sidebar-account mt-3 shrink-0 border-t border-sidebar-surface pt-3">
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              disabled={loggingOut}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-cream/15 bg-sidebar-surface px-3 py-2.5 text-xs font-semibold text-cream/90 transition hover:border-cream/35 hover:bg-cream hover:text-navy disabled:opacity-60"
+            >
+              <LogoutIcon />
+              <span>{loggingOut ? 'Keluar...' : 'Keluar dari Sesi'}</span>
+            </button>
           </div>
         )}
       </nav>
