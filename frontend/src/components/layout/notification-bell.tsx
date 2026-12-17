@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 const READ_STORAGE_KEY = 'humanis_notif_read_ids_v1';
-const GLASS_REMINDER_SESSION_KEY = 'humanis_glass_reminder_v1';
+const GLASS_REMINDER_SESSION_KEY = 'humanis_glass_reminder_v2';
 
 function Dot({ className }: { className?: string }) {
   return (
@@ -77,13 +77,21 @@ export function NotificationBell() {
       if (window.sessionStorage.getItem(GLASS_REMINDER_SESSION_KEY)) return;
       const timer = window.setTimeout(() => {
         setGlassOpen(true);
-        window.sessionStorage.setItem(GLASS_REMINDER_SESSION_KEY, '1');
-      }, 750);
+      }, 650);
       return () => window.clearTimeout(timer);
     } catch {
       return undefined;
     }
   }, []);
+
+  const dismissGlass = () => {
+    try {
+      window.sessionStorage.setItem(GLASS_REMINDER_SESSION_KEY, '1');
+    } catch {
+      // Abaikan bila storage tidak tersedia.
+    }
+    setGlassOpen(false);
+  };
 
   const fetchNotifications = useCallback(async () => {
     try {
@@ -170,17 +178,29 @@ export function NotificationBell() {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-1">
-        <div className="flex items-baseline justify-between gap-4 px-3 py-2">
+        <div className="flex items-baseline justify-between gap-2 px-3 py-2">
           <div className="text-sm font-semibold text-foreground">Notifikasi</div>
-          {unreadCount > 0 && (
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               className="text-xs font-medium text-navy hover:underline"
-              onClick={handleMarkAllAsRead}
+              onClick={() => {
+                setOpen(false);
+                setGlassOpen(true);
+              }}
             >
-              Tandai semua dibaca
+              Pengingat
             </button>
-          )}
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                className="text-xs font-medium text-navy hover:underline"
+                onClick={handleMarkAllAsRead}
+              >
+                Tandai dibaca
+              </button>
+            )}
+          </div>
         </div>
         <div
           role="separator"
@@ -275,7 +295,7 @@ export function NotificationBell() {
                 <button
                   type="button"
                   aria-label="Tutup pengingat"
-                  onClick={() => setGlassOpen(false)}
+                  onClick={dismissGlass}
                   style={{
                     position: 'absolute',
                     top: '14px',
@@ -351,7 +371,7 @@ export function NotificationBell() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: '1px solid rgba(15,23,42,0.09)', background: 'rgba(255,255,255,0.45)' }}>
                 <button
                   type="button"
-                  onClick={() => setGlassOpen(false)}
+                  onClick={dismissGlass}
                   style={{
                     minHeight: '48px',
                     border: 0,
@@ -368,7 +388,7 @@ export function NotificationBell() {
                 <button
                   type="button"
                   onClick={() => {
-                    setGlassOpen(false);
+                    dismissGlass();
                     router.push('/humanis/monitoring');
                   }}
                   style={{
