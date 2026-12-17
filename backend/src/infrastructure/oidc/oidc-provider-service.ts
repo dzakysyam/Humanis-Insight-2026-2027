@@ -82,12 +82,15 @@ const DEFAULT_DEV_CLIENTS: readonly OidcClientRecord[] = [
     redirectUris: [
       'http://localhost:3203/api/auth/callback',
       'http://localhost:3303/api/auth/callback',
+      'https://riasec-smktn.vercel.app/api/auth/callback',
     ],
     postLogoutUris: [
       'http://localhost:3203',
       'http://localhost:3203/',
       'http://localhost:3303',
       'http://localhost:3303/',
+      'https://riasec-smktn.vercel.app',
+      'https://riasec-smktn.vercel.app/',
     ],
     allowedScopes: ['openid', 'profile'],
     isActive: true,

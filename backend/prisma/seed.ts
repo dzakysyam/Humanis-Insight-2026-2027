@@ -362,7 +362,7 @@ async function main() {
         phone: '021-0000000',
         email: 'demo@smktiaranusa.example',
         website: 'https://smktiaranusa.sch.id',
-        address: 'Depok, Jawa Barat (Data Sintetis)',
+        address: 'Jl. Situ Jatijajar No. 04, Tapos, Depok 16451',
         reportHeaderNote: 'Laporan Kinerja Internal - Data Pengembangan Sintetis',
         updatedAt: new Date(),
       },

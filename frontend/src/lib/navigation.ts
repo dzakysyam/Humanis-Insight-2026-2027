@@ -151,7 +151,7 @@ const KEPALA_SEKOLAH_GROUPS: readonly NavGroup[] = [
       {
         label: 'Pengaturan Sistem',
         href: '/humanis/pengaturan-sistem',
-        description: 'Periode aktif, status integrasi Google Drive, dan profil sekolah.',
+        description: 'Periode aktif, status ekosistem SSO, dan profil sekolah.',
         icon: 'settings',
         moduleKey: 'HUMANIS',
         visibleTo: ['KEPALA_SEKOLAH'],

@@ -266,7 +266,7 @@ export function computeFieldCompliance(input: ComplianceInput): FieldCompliance[
 /** Pemetaan bawaan bidang -> website bidang yang sudah terhubung. Bisa diganti lewat FIELD_SOURCE_MAP. */
 export const DEFAULT_FIELD_SOURCE_MAP: Readonly<Record<string, readonly string[]>> = {
   TU: ['SENTRA'],
-  BK: ['TRACER_STUDY'],
+  BK: ['TRACER_STUDY', 'RIASEC'],
   KES: ['EPOINT', 'PRESTA'],
 };
 
@@ -276,4 +276,5 @@ export const SERVICE_SUBJECT_SOURCES: Readonly<Record<string, string>> = {
   'tracer-study': 'TRACER_STUDY',
   'epoint-v2': 'EPOINT',
   'presta-v2': 'PRESTA',
+  'riasec-app': 'RIASEC',
 };

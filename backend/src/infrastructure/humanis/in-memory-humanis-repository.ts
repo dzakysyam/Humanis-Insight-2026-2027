@@ -193,7 +193,7 @@ export class InMemoryHumanisRepository implements HumanisRepository {
     phone: '(021) 0000-0000 (Data Demo)',
     email: 'demo-sekolah@example.sch.id',
     website: 'smktiaranusa.sch.id',
-    address: 'Alamat sekolah contoh (Data Demo)',
+    address: 'Jl. Situ Jatijajar No. 04, Tapos, Depok 16451',
     reportHeaderNote: 'Laporan Kinerja Internal Berbasis Nilai HUMANIS (Data Demo)',
     updatedAt: '2026-11-20T10:00:00.000Z',
   };

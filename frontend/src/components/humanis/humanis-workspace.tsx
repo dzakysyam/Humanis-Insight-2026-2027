@@ -910,7 +910,7 @@ export function HumanisWorkspace({ initialData }: { initialData: HumanisOverview
                     className="mt-2 w-full rounded-lg border border-line bg-cream px-3 py-2 text-sm text-ink"
                   />
                   <p className="mt-1 text-xs text-muted">
-                    Unggah otomatis ke Google Drive belum aktif dan menunggu konfigurasi OAuth sekolah.
+                    Tempel tautan dokumen atau folder arsip resmi sekolah sebagai bukti dukung laporan.
                   </p>
                 </div>
 

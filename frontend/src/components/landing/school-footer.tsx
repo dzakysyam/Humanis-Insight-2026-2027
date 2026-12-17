@@ -119,6 +119,7 @@ export function SchoolFooter() {
         <div className="school-footer-brand">
           <h2 id="school-footer-title">SMK Tiara Nusa One</h2>
           <p>Humanis Insight, portal SSO dan monitoring kinerja sekolah</p>
+          <p className="school-footer-address">Jl. Situ Jatijajar No. 04, Tapos, Depok 16451</p>
           <p className="school-footer-copy">&copy; {year} SMK Tiara Nusa</p>
         </div>
         <nav className="school-footer-col school-footer-pages" aria-label="Halaman Humanis Insight">

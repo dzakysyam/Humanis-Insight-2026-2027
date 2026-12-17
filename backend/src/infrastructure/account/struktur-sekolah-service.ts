@@ -47,41 +47,41 @@ const ROLE_META: Readonly<Record<Exclude<RoleKey, 'SISWA'>, RoleMeta>> = {
     order: 1,
     tone: 1,
     displayName: 'Kepala Sekolah',
-    team: 'SMK Tiara Nusa · Pimpinan',
-    bio: 'Memimpin tata kelola sekolah, memantau capaian lintas bidang, dan meninjau laporan kinerja.',
-    defaultTags: ['Kepala Sekolah', 'Humanis Insight', 'Monitoring'],
+    team: 'Tiara Nusa · Pimpinan',
+    bio: 'Memimpin tata kelola dan memantau kinerja lintas bidang.',
+    defaultTags: ['Pimpinan', 'Humanis'],
   },
   ADMIN: {
     order: 2,
     tone: 2,
-    displayName: 'Administrator Sistem',
-    team: 'SMK Tiara Nusa · Pengelola Sistem',
-    bio: 'Mengelola akun SSO, hak akses lintas aplikasi, dan kesiapan layanan digital sekolah.',
-    defaultTags: ['Admin', 'SSO Sekolah', 'Hak Akses'],
+    displayName: 'Admin Sistem',
+    team: 'Tiara Nusa · Sistem',
+    bio: 'Mengelola akun SSO, hak akses, dan layanan digital.',
+    defaultTags: ['Admin', 'SSO'],
   },
   TATA_USAHA: {
     order: 3,
     tone: 5,
     displayName: 'Tata Usaha',
-    team: 'SMK Tiara Nusa · Keuangan & Administrasi',
-    bio: 'Mengelola pembayaran SPP, Biaya SPMB, Biaya Tahunan, persuratan, dan laporan keuangan siswa di SENTRA.',
-    defaultTags: ['Tata Usaha', 'SENTRA TU', 'Keuangan'],
+    team: 'Tiara Nusa · Keuangan',
+    bio: 'Mengelola SPP, SPMB, surat dinas, dan laporan SENTRA.',
+    defaultTags: ['Tata Usaha', 'SENTRA'],
   },
   BK: {
     order: 4,
     tone: 4,
-    displayName: 'Bimbingan & Konseling',
-    team: 'SMK Tiara Nusa · Tracer Study & BK',
-    bio: 'Mendampingi siswa, mengelola Tracer Study alumni, asesmen minat bakat, dan pembinaan siswa.',
-    defaultTags: ['BK', 'Tracer Study', 'E-Point'],
+    displayName: 'Guru BK',
+    team: 'Tiara Nusa · BK & Karier',
+    bio: 'Mendampingi siswa, Tracer Study, RIASEC, dan E-Point.',
+    defaultTags: ['BK', 'RIASEC'],
   },
   GURU: {
     order: 5,
     tone: 3,
-    displayName: 'Guru & Pendidik',
-    team: 'SMK Tiara Nusa · Pendidik & Wali Kelas',
-    bio: 'Melaksanakan pembelajaran, presensi QR kelas di PRESTA, dan pelaporan capaian kinerja guru.',
-    defaultTags: ['Guru', 'PRESTA', 'Humanis Insight'],
+    displayName: 'Guru & Wali Kelas',
+    team: 'Tiara Nusa · Pendidik',
+    bio: 'Mengajar, presensi QR PRESTA, dan laporan capaian.',
+    defaultTags: ['Guru', 'PRESTA'],
   },
 };
 
@@ -231,15 +231,15 @@ export class StrukturSekolahService {
       const mergedRoles = Array.from(new Set(group.flatMap((a) => a.roles)));
       const accessibleModules = listAccessibleModules(mergedRoles)
         .map((moduleKey) => MODULE_LABELS[moduleKey]);
-      const uniqueTags = Array.from(new Set([roleLabel, ...accessibleModules])).slice(0, 3);
+      const uniqueTags = Array.from(new Set([roleLabel, ...accessibleModules])).slice(0, 2);
 
       members.push({
         id: primary.id,
         name: meta?.displayName ?? (primary.displayName || fallbackLabel),
         role: roleLabel,
-        team: meta?.team ?? `SMK Tiara Nusa · ${roleLabel}`,
+        team: meta?.team ?? `Tiara Nusa · ${roleLabel}`,
         image: photoMs > 0 ? `/api/v1/publik/struktur-foto/${encodeURIComponent(primary.id)}?v=${photoMs}` : '',
-        bio: meta?.bio ?? `Pengelola layanan bidang ${roleLabel} SMK Tiara Nusa One.`,
+        bio: meta?.bio ?? `Pengelola bidang ${roleLabel} SMK Tiara Nusa.`,
         tags: uniqueTags,
         tone,
       });
@@ -275,15 +275,15 @@ export class StrukturSekolahService {
       const accessibleModules = listAccessibleModules(nonStudentRoles).map(
         (moduleKey) => MODULE_LABELS[moduleKey],
       );
-      const uniqueTags = Array.from(new Set([roleLabel, ...accessibleModules])).slice(0, 3);
+      const uniqueTags = Array.from(new Set([roleLabel, ...accessibleModules])).slice(0, 2);
 
       members.push({
         id: account.id,
         name: account.displayName,
         role: customRoleTitle,
-        team: meta?.team ?? `SMK Tiara Nusa · ${roleLabel}`,
+        team: meta?.team ?? `Tiara Nusa · ${roleLabel}`,
         image: photoMs > 0 ? `/api/v1/publik/struktur-foto/${encodeURIComponent(account.id)}?v=${photoMs}` : '',
-        bio: meta?.bio ?? `Pengelola layanan bidang ${customRoleTitle} SMK Tiara Nusa One.`,
+        bio: meta?.bio ?? `Pengelola bidang ${customRoleTitle} SMK Tiara Nusa.`,
         tags: uniqueTags,
         tone: meta?.tone ?? ((((members.length + i) % 5) + 1) as 1 | 2 | 3 | 4 | 5),
       });

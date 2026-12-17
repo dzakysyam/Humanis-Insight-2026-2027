@@ -75,7 +75,14 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
     '/api/v1/auth/login?returnTo=%2F',
   );
   const eraportUrl = readLocalSafeUrl(process.env.ERAPORT_APP_URL, null, env);
-  const riasecUrl = readLocalSafeUrl(process.env.RIASEC_APP_URL, '/modul/riasec', env);
+  const riasecUrl = toSsoEntryUrl(
+    readLocalSafeUrl(
+      process.env.RIASEC_APP_URL,
+      isProd ? 'https://riasec-smktn.vercel.app' : 'http://localhost:3203',
+      env,
+    ),
+    '/api/auth/login?returnTo=%2Fbk',
+  );
   const epointUrl = toSsoEntryUrl(
     readLocalSafeUrl(
       process.env.EPOINT_APP_URL,

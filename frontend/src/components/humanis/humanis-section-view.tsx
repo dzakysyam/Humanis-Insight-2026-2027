@@ -2208,18 +2208,55 @@ export function HumanisSectionView({
               </form>
             </section>
 
-            <section className="min-w-0 rounded-xl border border-line bg-surface p-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-navy">Integrasi Google Drive (OAuth)</h2>
-                <span className="rounded-full border border-line bg-cream px-2.5 py-0.5 text-xs font-medium text-muted">
-                  Belum terhubung
-                </span>
+            <section className="flex min-w-0 flex-col justify-between rounded-xl border border-line bg-surface p-5">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold text-navy">Ekosistem SSO &amp; Bidang Terhubung</h2>
+                  <span className="sso-pulse-badge inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                    <span className="sso-pulse-dot" aria-hidden="true" />
+                    SSO Aktif
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  Autentikasi terpusat OIDC PKCE dan pelaporan real-time aktif untuk seluruh layanan operasional SMK Tiara Nusa One.
+                </p>
+                <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {[
+                    { name: 'SENTRA (Tata Usaha)', role: 'Keuangan & Persuratan' },
+                    { name: 'Tracer Study', role: 'Pelacakan Alumni & BK' },
+                    { name: 'E-Point', role: 'Kedisiplinan & Prestasi' },
+                    { name: 'PRESTA', role: 'Presensi QR Siswa' },
+                    { name: 'RIASEC', role: 'Minat & Bakat Holland' },
+                  ].map((svc) => (
+                    <li
+                      key={svc.name}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-line bg-cream px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <span className="block truncate font-semibold text-navy">{svc.name}</span>
+                        <span className="block truncate text-[11px] text-muted">{svc.role}</span>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                        OIDC
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-muted">
-                Penyimpanan otomatis bukti dukung laporan ke Google Drive menunggu konfigurasi
-                kredensial OAuth sekolah pada environment server. Tidak ada token yang disimpan di
-                browser maupun repository.
-              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                <a
+                  href="/modul"
+                  className="inline-flex items-center rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-cream hover:bg-navy/90"
+                >
+                  Buka Portal SSO
+                </a>
+                <a
+                  href="/pengaturan"
+                  className="inline-flex items-center rounded-lg border border-line bg-cream px-3 py-1.5 text-xs font-semibold text-navy hover:bg-line"
+                >
+                  Kelola Akun &amp; Role
+                </a>
+              </div>
             </section>
           </div>
         </>

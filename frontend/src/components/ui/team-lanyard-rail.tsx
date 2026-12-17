@@ -322,14 +322,14 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
   const [failedUrl, setFailedUrl] = React.useState<string | null>(null);
   const failed = failedUrl === item.image;
   const hasImage = item.image.trim().length > 0;
-  const tags = (item.tags ?? []).slice(0, 3);
-  const links = (item.links ?? []).slice(0, 3);
+  const tags = (item.tags ?? []).slice(0, 2);
+  const links = (item.links ?? []).slice(0, 2);
   return (
     <>
-      <span data-face="front" className="absolute inset-0 flex flex-col items-center overflow-hidden rounded-[0.85em] border border-border bg-card px-[0.8em] pb-[0.7em] text-card-foreground [backface-visibility:hidden]" style={{ transform: "translateZ(1px)" }}>
+      <span data-face="front" className="absolute inset-0 flex flex-col items-center overflow-hidden rounded-[0.85em] border border-border bg-card px-[0.75em] pb-[0.65em] text-card-foreground [backface-visibility:hidden]" style={{ transform: "translateZ(1px)" }}>
         <Band tone={tone} tall />
         <Hole />
-        <span className="relative mt-[2.05em] block size-[5.3em] shrink-0 rounded-full bg-card p-[0.2em]" style={{ boxShadow: "0 0.15em 0.5em color-mix(in oklab, var(--color-foreground) 22%, transparent)" }}>
+        <span className="relative mt-[2.05em] block size-[5.1em] shrink-0 rounded-full bg-card p-[0.2em]" style={{ boxShadow: "0 0.15em 0.5em color-mix(in oklab, var(--color-foreground) 22%, transparent)" }}>
           <span className="relative block size-full overflow-hidden rounded-full bg-line/55">
             <Silhouette />
             {hasImage && !failed && (
@@ -338,40 +338,40 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
             )}
           </span>
         </span>
-        <span className="mt-[0.55em] block w-full truncate text-center text-[1.08em] font-semibold leading-tight tracking-tight">{item.name}</span>
-        <span className="mt-[0.15em] block w-full truncate text-center text-[0.8em] leading-snug text-muted-foreground">{item.role}</span>
-        {item.team && <span className="mt-[0.5em] block w-full truncate text-center text-[0.6em] font-medium uppercase tracking-[0.2em] text-muted-foreground">{item.team}</span>}
-        <span className="mt-auto block w-full border-t border-dashed border-border pt-[0.5em]">
-          <svg aria-hidden="true" viewBox={`0 0 ${bars.width} 20`} preserveAspectRatio="none" className="block h-[1.6em] w-full text-foreground/80">
+        <span className="mt-[0.55em] block w-full truncate text-center text-[0.98em] font-semibold leading-tight tracking-tight">{item.name}</span>
+        <span className="mt-[0.15em] block w-full truncate text-center text-[0.76em] leading-snug text-muted-foreground">{item.role}</span>
+        {item.team && <span className="mt-[0.42em] block w-full truncate text-center text-[0.56em] font-medium uppercase tracking-[0.14em] text-muted-foreground">{item.team}</span>}
+        <span className="mt-auto block w-full border-t border-dashed border-border pt-[0.48em]">
+          <svg aria-hidden="true" viewBox={`0 0 ${bars.width} 20`} preserveAspectRatio="none" className="block h-[1.5em] w-full text-foreground/80">
             <path d={bars.d} fill="currentColor" />
           </svg>
-          <span className="mt-[0.25em] block text-center font-mono text-[0.52em] tracking-[0.32em] text-muted-foreground">{digits}</span>
+          <span className="mt-[0.22em] block text-center font-mono text-[0.5em] tracking-[0.28em] text-muted-foreground">{digits}</span>
         </span>
         <Finish />
       </span>
-      <span data-face="back" className="absolute inset-0 overflow-hidden rounded-[0.85em] border border-border bg-card text-card-foreground [backface-visibility:hidden]" style={{ transform: "rotateY(180deg) translateZ(1px)" }}>
+      <span data-face="back" className="absolute inset-0 flex flex-col overflow-hidden rounded-[0.85em] border border-border bg-card px-[0.8em] pt-[2.55em] pb-[4.6em] text-card-foreground [backface-visibility:hidden]" style={{ transform: "rotateY(180deg) translateZ(1px)" }}>
         <Band tone={tone} />
         <Hole />
-        <span className="absolute inset-x-[0.85em] top-[2.6em] block">
-          <span className="block truncate text-[0.95em] font-semibold leading-tight">{item.name}</span>
-          <span className="block truncate text-[0.72em] leading-snug text-muted-foreground">{item.role}</span>
+        <span className="block shrink-0">
+          <span className="block truncate text-[0.92em] font-semibold leading-tight">{item.name}</span>
+          <span className="mt-[0.08em] block truncate text-[0.7em] leading-snug text-muted-foreground">{item.role}</span>
         </span>
         {item.bio && (
-          <span className="absolute inset-x-[0.85em] top-[5.1em] block">
-            <span data-bio className="line-clamp-4 block text-[0.74em] leading-[1.4]">{item.bio}</span>
+          <span className="mt-[0.55em] block shrink-0 overflow-hidden">
+            <span data-bio className="line-clamp-3 block text-[0.7em] leading-[1.35] text-foreground/90">{item.bio}</span>
           </span>
         )}
         {tags.length > 0 && (
-          <span className="absolute inset-x-[0.85em] top-[9.8em] flex flex-wrap gap-[0.28em]">
-            {tags.map((tag) => <span key={tag} className="block rounded-full border border-border bg-cream px-[0.6em] py-[0.16em] text-[0.6em] leading-tight text-muted-foreground">{tag}</span>)}
+          <span className="mt-[0.55em] flex shrink-0 flex-wrap gap-[0.26em] overflow-hidden">
+            {tags.map((tag) => <span key={tag} className="block max-w-full truncate rounded-full border border-border bg-cream px-[0.55em] py-[0.15em] text-[0.58em] leading-tight text-muted-foreground">{tag}</span>)}
           </span>
         )}
         {links.length > 0 && (
-          <span aria-hidden="true" className="absolute bottom-[0.75em] left-[0.6em] flex flex-col items-start gap-[0.1em] transition-opacity duration-150 motion-reduce:transition-none" style={{ opacity: "var(--drawn, 1)" }}>
+          <span aria-hidden="true" className="absolute bottom-[0.7em] left-[0.6em] flex flex-col items-start gap-[0.1em] transition-opacity duration-150 motion-reduce:transition-none" style={{ opacity: "var(--drawn, 1)" }}>
             {links.map((link) => <span key={link.label} className={LINK_ROW}><LinkIcon label={link.label} />{link.label}</span>)}
           </span>
         )}
-        <svg aria-hidden="true" viewBox="-1 -1 23 23" className="absolute bottom-[0.8em] right-[0.8em] size-[3.9em] text-foreground">
+        <svg aria-hidden="true" viewBox="-1 -1 23 23" className="absolute bottom-[0.7em] right-[0.75em] size-[3.4em] text-foreground">
           <path d={qr} fill="currentColor" />
         </svg>
         <Finish />

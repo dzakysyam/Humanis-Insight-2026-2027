@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation';
 import { FieldFeedbackPanel } from '@/components/integrations/field-feedback-panel';
-import { RiasecBkDashboard } from '@/components/riasec/riasec-bk-dashboard';
-import { Panel } from '@/components/ui/page-header';
+import { LiveFieldDashboard } from '@/components/integrations/live-field-dashboard';
+import { PageHeader, Panel } from '@/components/ui/page-header';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { resolveLauncherRegistry } from '@/lib/server/app-launcher';
 import { getCurrentUser } from '@/lib/server/session';
 
 export const dynamic = 'force-dynamic';
@@ -18,13 +20,36 @@ export default async function RiasecModulePage() {
   if (!allowed) {
     redirect('/dashboard');
   }
+
   const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const launcher = resolveLauncherRegistry().RIASEC;
+
   return (
-    <div className="space-y-6">
-      <RiasecBkDashboard />
+    <div className="space-y-5">
+      <PageHeader
+        title="Dashboard RIASEC"
+        description="Pemantauan asesmen minat, bakat, dan pemetaan karier Holland siswa SMK Tiara Nusa One secara real-time."
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge tone="available" label="Terhubung (Aktif SSO OIDC)" />
+          {launcher.targetUrl ? (
+            <a
+              href={launcher.targetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] items-center rounded-full bg-navy px-4 py-2 text-xs font-semibold text-surface hover:opacity-95"
+            >
+              Buka Aplikasi RIASEC (SSO)
+            </a>
+          ) : null}
+        </div>
+      </PageHeader>
+
+      <LiveFieldDashboard moduleKey="RIASEC" title="Ringkasan Real-Time RIASEC (Minat & Bakat)" />
+
       <Panel
         title="Feedback & Arahan Bidang RIASEC (BK)"
-        description="Arahan Kepala Sekolah dan tanggapan BK terintegrasi ke notifikasi."
+        description="Arahan Kepala Sekolah dan tanggapan Guru BK terintegrasi ke notifikasi dua arah."
       >
         <FieldFeedbackPanel moduleKey="RIASEC" moduleLabel="RIASEC (BK)" isExecutive={isExecutive} />
       </Panel>

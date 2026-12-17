@@ -491,7 +491,7 @@ export function SsoLoginForm({
               </form>
 
               <footer className="mt-6 text-center text-xs text-muted">
-                SMK Tiara Nusa One &bull; Jl. Raya Sawangan No. 12, Depok
+                SMK Tiara Nusa One &bull; Jl. Situ Jatijajar No. 04, Tapos, Depok 16451
               </footer>
             </div>
           </div>
@@ -642,7 +642,7 @@ export function SsoLoginForm({
               )}
 
               <footer className="mt-6 text-center text-xs text-muted">
-                SMK Tiara Nusa One &bull; Jl. Raya Sawangan No. 12, Depok
+                SMK Tiara Nusa One &bull; Jl. Situ Jatijajar No. 04, Tapos, Depok 16451
               </footer>
             </div>
           </div>

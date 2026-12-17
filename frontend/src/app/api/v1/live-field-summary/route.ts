@@ -288,5 +288,75 @@ export async function GET(request: Request) {
     }
   }
 
+  if (rawKey === 'RIASEC') {
+    const base = originOf(launcher.RIASEC.targetUrl, 'https://riasec-smktn.vercel.app');
+    try {
+      const res = await fetch(`${base}/api/v1/integrations/summary`, {
+        headers,
+        cache: 'no-store',
+        signal: AbortSignal.timeout(4500),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = (await res.json()) as {
+        data: {
+          periodLabel: string;
+          totalSiswa: number;
+          sudahAsesmen: number;
+          belumAsesmen: number;
+          participationPct: number;
+          typeCounts: { R: number; I: number; A: number; S: number; E: number; C: number };
+          classCount: number;
+        };
+      };
+      const d = json.data;
+      const payload: LiveFieldSummaryPayload = {
+        status: 'available',
+        moduleKey: rawKey,
+        sourceUrl: base,
+        fetchedAt,
+        kpis: [
+          { label: 'Total Siswa', value: String(d.totalSiswa), sub: `${d.classCount} kelas · Periode ${d.periodLabel}` },
+          { label: 'Sudah Asesmen', value: String(d.sudahAsesmen), sub: `${d.participationPct}% partisipasi` },
+          { label: 'Belum Asesmen', value: String(d.belumAsesmen), sub: 'Perlu tindak lanjut BK' },
+          {
+            label: 'Tipe Terbanyak',
+            value:
+              (['R', 'I', 'A', 'S', 'E', 'C'] as ('R' | 'I' | 'A' | 'S' | 'E' | 'C')[]).sort(
+                (a, b) => (d.typeCounts[b] ?? 0) - (d.typeCounts[a] ?? 0),
+              )[0] ?? '-',
+            sub: 'Berdasarkan skor Holland dominan',
+          },
+        ],
+        chartLabel: 'Sebaran Tipe Minat Bakat Holland (R-I-A-S-E-C)',
+        chartUnit: 'siswa',
+        chartColor: '#0b5146',
+        chartData: [
+          { label: 'R · Realistic', value: d.typeCounts.R ?? 0 },
+          { label: 'I · Investigative', value: d.typeCounts.I ?? 0 },
+          { label: 'A · Artistic', value: d.typeCounts.A ?? 0 },
+          { label: 'S · Social', value: d.typeCounts.S ?? 0 },
+          { label: 'E · Enterprising', value: d.typeCounts.E ?? 0 },
+          { label: 'C · Conventional', value: d.typeCounts.C ?? 0 },
+        ],
+      };
+      return NextResponse.json({ data: payload }, { headers: { 'cache-control': 'no-store' } });
+    } catch {
+      return NextResponse.json({
+        data: {
+          status: 'unavailable',
+          moduleKey: rawKey,
+          sourceUrl: base,
+          fetchedAt,
+          kpis: [],
+          chartLabel: 'Sebaran Tipe Minat Bakat Holland (R-I-A-S-E-C)',
+          chartUnit: 'siswa',
+          chartColor: '#0b5146',
+          chartData: [],
+          message: 'Layanan RIASEC sedang tidak terjangkau.',
+        } satisfies LiveFieldSummaryPayload,
+      });
+    }
+  }
+
   return NextResponse.json({ error: { message: 'Ringkasan live tidak tersedia untuk modul ini.' } }, { status: 404 });
 }
