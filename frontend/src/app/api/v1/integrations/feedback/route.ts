@@ -11,6 +11,7 @@ const SERVICE_TO_MODULE: Record<string, string> = {
   'tracer-study': 'ALUMNI',
   'epoint-v2': 'EPOINT',
   'presta-v2': 'PRESTA',
+  'riasec-app': 'RIASEC',
 };
 
 let feedbackTableEnsured = false;
