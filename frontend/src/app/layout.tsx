@@ -1,5 +1,6 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
+import { SecurityGuard } from '@/components/security-guard';
 import { NavProgress } from '@/components/ui/nav-progress';
 import './globals.css';
 
@@ -23,6 +24,11 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={plusJakartaSans.variable}>
@@ -31,8 +37,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://tracer-study-smktn.vercel.app" />
         <link rel="preconnect" href="https://epoint-smktn.vercel.app" />
         <link rel="preconnect" href="https://presta-smktn.vercel.app" />
+        <link rel="preconnect" href="https://riasec-smktn.vercel.app" />
       </head>
       <body className="min-h-screen bg-cream text-ink antialiased">
+        <SecurityGuard />
         <NavProgress />
         {children}
       </body>

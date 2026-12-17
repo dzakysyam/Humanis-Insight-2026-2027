@@ -878,3 +878,44 @@ html, body {
     padding: 1rem;
   }
 }
+
+/* === UNIVERSAL RESPONSIVE GUARD (MOBILE / TABLET / DESKTOP) === */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+img,
+picture,
+video,
+canvas {
+  max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  main,
+  .app-content,
+  .app-page,
+  .container,
+  .content {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+  }
+  table {
+    max-width: 100%;
+  }
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 0.95rem);
+  }
+}
