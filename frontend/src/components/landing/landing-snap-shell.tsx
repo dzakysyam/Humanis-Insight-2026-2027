@@ -19,14 +19,32 @@ const LANDING_SECTIONS: readonly LandingSectionNavItem[] = [
 
 export function LandingSnapShell({ children }: { children: React.ReactNode }) {
   const [activeId, setActiveId] = useState<string>('tentang');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const scrollToSection = useCallback((id: string) => {
+    setMobileMenuOpen(false);
     const target = document.getElementById(id);
     if (!target) return;
     setActiveId(id);
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const sectionElements = LANDING_SECTIONS.map((item) => document.getElementById(item.id)).filter(
@@ -97,11 +115,61 @@ export function LandingSnapShell({ children }: { children: React.ReactNode }) {
 
           <Link
             href="/masuk"
-            className="neu-btn-navy shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold text-surface transition-all duration-200 sm:px-5 sm:text-sm"
+            className="neu-btn-navy hidden shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-sm font-semibold text-surface transition-all duration-200 lg:inline-flex"
           >
             Masuk Sistem
           </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="humanis-mobile-nav"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-navy transition hover:bg-cream lg:hidden"
+          >
+            {mobileMenuOpen ? (
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
         </div>
+
+        {mobileMenuOpen ? (
+          <nav
+            id="humanis-mobile-nav"
+            aria-label="Navigasi beranda mobile"
+            className="neu-raised pointer-events-auto mx-auto mt-2 flex max-w-6xl flex-col gap-1 rounded-3xl border border-surface/80 bg-cream/95 p-3 backdrop-blur-md lg:hidden"
+          >
+            {LANDING_SECTIONS.map((section) => {
+              const isActive = activeId === section.id;
+              return (
+                <button
+                  key={section.id}
+                  type="button"
+                  onClick={() => scrollToSection(section.id)}
+                  className={`w-full rounded-2xl px-4 py-2.5 text-left text-sm font-semibold transition ${
+                    isActive ? 'bg-navy/10 text-navy' : 'text-ink hover:bg-navy/5'
+                  }`}
+                >
+                  {section.label}
+                </button>
+              );
+            })}
+            <Link
+              href="/masuk"
+              onClick={() => setMobileMenuOpen(false)}
+              className="neu-btn-navy mt-1.5 inline-flex w-full items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold text-surface"
+            >
+              Masuk Sistem
+            </Link>
+          </nav>
+        ) : null}
       </header>
 
       {/* Indikator bagian halaman di sisi kanan (desktop) */}

@@ -148,7 +148,7 @@ export function SentraRobotPoster({
         ))}
         <circle cx="120" cy="196" r="15" fill={`url(#${uid}-ring)`} />
         <circle cx="120" cy="196" r="13" fill="#fff" />
-        <image href="/branding/logo-tiara-nusa.webp" x="107" y="183" width="26" height="26" clipPath={`url(#${uid}-badge)`} />
+        <image href="/logo-tiara-nusa-sticker.png" x="107" y="183" width="26" height="26" clipPath={`url(#${uid}-badge)`} />
         <rect x="88" y="186" width="4" height="22" rx="2" fill="#1b1b1f" />
         <rect x="148" y="186" width="4" height="22" rx="2" fill="#1b1b1f" />
         <rect x="112" y="146" width="16" height="12" rx="3" fill="#1b1b1f" />
