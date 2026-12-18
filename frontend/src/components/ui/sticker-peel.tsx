@@ -417,6 +417,10 @@ export function StickerPeel({
     });
 
     const view = { ratio: 1, size: 1, density: 0 };
+    const initWidth = settingsRef.current.width;
+    const gridCount = initWidth <= 72 ? 16 : initWidth <= 160 ? 36 : GRID;
+    const maskLimit = initWidth <= 72 ? 32 : MASK_SIZE;
+    const texLimit = initWidth <= 72 ? 128 : MAX_TEXTURE;
     const sizeTargets = () => {
       const tw = Math.max(1, Math.round(view.size / 2));
       const th = tw;
@@ -432,21 +436,21 @@ export function StickerPeel({
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     };
 
-    const vertices = new Float32Array((GRID + 1) * (GRID + 1) * 2);
-    for (let y = 0; y <= GRID; y++) {
-      for (let x = 0; x <= GRID; x++) {
-        const i = (y * (GRID + 1) + x) * 2;
-        vertices[i] = x / GRID;
-        vertices[i + 1] = y / GRID;
+    const vertices = new Float32Array((gridCount + 1) * (gridCount + 1) * 2);
+    for (let y = 0; y <= gridCount; y++) {
+      for (let x = 0; x <= gridCount; x++) {
+        const i = (y * (gridCount + 1) + x) * 2;
+        vertices[i] = x / gridCount;
+        vertices[i + 1] = y / gridCount;
       }
     }
-    const indices = new Uint16Array(GRID * GRID * 6);
+    const indices = new Uint16Array(gridCount * gridCount * 6);
     let cursor = 0;
-    for (let y = 0; y < GRID; y++) {
-      for (let x = 0; x < GRID; x++) {
-        const a = y * (GRID + 1) + x;
+    for (let y = 0; y < gridCount; y++) {
+      for (let x = 0; x < gridCount; x++) {
+        const a = y * (gridCount + 1) + x;
         const b = a + 1;
-        const c = a + GRID + 1;
+        const c = a + gridCount + 1;
         const d = c + 1;
         indices.set([a, b, d, a, d, c], cursor);
         cursor += 6;
@@ -586,7 +590,7 @@ export function StickerPeel({
         if (!alive || loadedSrc !== src || !scratchContext) return;
         const iw = image.naturalWidth || 1;
         const ih = image.naturalHeight || 1;
-        const fit = Math.min(1, MAX_TEXTURE / (Math.max(iw, ih) * (1 + 2 * PAD)));
+        const fit = Math.min(1, texLimit / (Math.max(iw, ih) * (1 + 2 * PAD)));
         const w = Math.max(1, Math.round(iw * fit));
         const h = Math.max(1, Math.round(ih * fit));
         const padX = Math.round(w * PAD);
@@ -608,8 +612,8 @@ export function StickerPeel({
         sticker.meshX = scratch.width / w;
         sticker.meshY = scratch.height / h;
         sticker.texel = scratch.width;
-        const maskW = Math.max(8, Math.round(MASK_SIZE * Math.min(1, iw / ih)));
-        const maskH = Math.max(8, Math.round(MASK_SIZE * Math.min(1, ih / iw)));
+        const maskW = Math.max(8, Math.round(maskLimit * Math.min(1, iw / ih)));
+        const maskH = Math.max(8, Math.round(maskLimit * Math.min(1, ih / iw)));
         scratch.width = maskW;
         scratch.height = maskH;
         scratchContext.clearRect(0, 0, maskW, maskH);
@@ -779,7 +783,7 @@ export function StickerPeel({
       const fold = start + peel * (end - start);
       const lift = Math.max(0, springs.lift);
       const center = size / 2;
-      const count = GRID * GRID * 6;
+      const count = gridCount * gridCount * 6;
       const peeled = peel > 0.001;
       gl.useProgram(program.program);
       gl.bindVertexArray(vao);
@@ -969,7 +973,9 @@ export function StickerPeel({
       state.pointer.x = point.x;
       state.pointer.y = point.y;
       state.pointer.inside = point.x >= 0 && point.y >= 0 && point.x <= bounds.width && point.y <= bounds.height;
-      wake();
+      if (state.hover || state.press || (settingsRef.current.draggable && state.pointer.inside)) {
+        wake();
+      }
     };
 
     const onHitMove = (event: PointerEvent) => {
@@ -1114,7 +1120,25 @@ export function StickerPeel({
 
   useEffect(() => {
     wakeRef.current?.();
-  });
+  }, [
+    imageSrc,
+    width,
+    rotate,
+    peelDirection,
+    peelBackHoverPct,
+    peelBackActivePct,
+    curlRadius,
+    finish,
+    backColor,
+    lightingIntensity,
+    shadowIntensity,
+    followPointer,
+    draggable,
+    swing,
+    friction,
+    bounce,
+    dpr,
+  ]);
 
   if (fallback) {
     return (
@@ -1186,12 +1210,12 @@ export function NavbarLogoSticker({
         backColor="#d4d4d8"
         lightingIntensity={0.5}
         shadowIntensity={0.6}
-        followPointer
+        followPointer={draggable}
         swing={1}
         friction={0.5}
         bounce={0.35}
         draggable={draggable}
-        intro
+        intro={draggable}
       />
     </span>
   );

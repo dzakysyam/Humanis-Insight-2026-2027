@@ -107,22 +107,28 @@ export function NotificationBell() {
   }, []);
 
   useEffect(() => {
-    void fetchNotifications();
+    let lastFetchedAt = 0;
+    const maybeFetch = (force = false) => {
+      if (!force && lastFetchedAt > 0 && Date.now() - lastFetchedAt < 30_000) return;
+      lastFetchedAt = Date.now();
+      void fetchNotifications();
+    };
+    maybeFetch(true);
     let timer = 0;
     const schedule = () => {
       window.clearInterval(timer);
       if (document.visibilityState === 'visible') {
         timer = window.setInterval(() => {
-          void fetchNotifications();
-        }, 30_000);
+          maybeFetch(true);
+        }, 60_000);
       }
     };
     const onVis = () => {
-      if (document.visibilityState === 'visible') void fetchNotifications();
+      if (document.visibilityState === 'visible') maybeFetch(false);
       schedule();
     };
     const onRefresh = () => {
-      void fetchNotifications();
+      maybeFetch(true);
     };
     schedule();
     document.addEventListener('visibilitychange', onVis);
