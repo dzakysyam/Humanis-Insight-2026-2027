@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
-import { SecurityGuard } from '@/components/security-guard';
 import { NavProgress } from '@/components/ui/nav-progress';
 import './globals.css';
 
@@ -40,7 +39,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://riasec-smktn.vercel.app" />
       </head>
       <body className="min-h-screen bg-cream text-ink antialiased">
-        <SecurityGuard />
         <NavProgress />
         {children}
       </body>

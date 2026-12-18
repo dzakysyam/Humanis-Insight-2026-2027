@@ -386,7 +386,7 @@ export function HeadmasterDashboard({
                 Presta
               </Link>
               <span className="rounded-full bg-lavender px-2.5 py-0.5 font-medium text-ink">
-                Portal Eksternal (PHP)
+                Terhubung SSO OIDC
               </span>
             </li>
           </ul>

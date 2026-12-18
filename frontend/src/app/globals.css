@@ -918,3 +918,17 @@ video {
     font-size: max(16px, 0.95rem);
   }
 }
+
+/* Performa: hormati preferensi kurangi gerak dan tunda render seksi bawah layar */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}

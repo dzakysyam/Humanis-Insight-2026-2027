@@ -200,6 +200,8 @@ export default async function DashboardPage() {
                   <div className="mt-3">
                     {entry.key === 'HUMANIS' ? (
                       <StatusBadge tone="available" label="Tersedia" />
+                    ) : entry.key !== 'ERAPORT' ? (
+                      <StatusBadge tone="available" label="Terhubung SSO OIDC" />
                     ) : (
                       <StatusBadge tone="coming_soon" />
                     )}
