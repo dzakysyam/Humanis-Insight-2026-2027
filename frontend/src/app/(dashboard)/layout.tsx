@@ -16,6 +16,7 @@ import { SidebarProvider, SidebarToggle } from '@/components/layout/sidebar-cont
 import { LogoutButton } from '@/components/auth/logout-button';
 import { visibleNavGroups } from '@/lib/navigation';
 import { getCurrentUser, getMustChangePassword } from '@/lib/server/session';
+import { DashboardThemeToggle } from '@/components/theme-toggle';
 
 /**
  * Kerangka aplikasi yang dilindungi.
@@ -84,6 +85,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </div>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <DashboardThemeToggle />
               <NotificationBell />
               <HeaderProfileMenu displayName={user.displayName} roleLabels={roleLabels} />
               <LogoutButton />

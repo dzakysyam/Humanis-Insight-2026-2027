@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
  * Token visual diambil dari design.md.
@@ -931,4 +932,44 @@ video {
 footer {
   content-visibility: auto;
   contain-intrinsic-size: auto 480px;
+}
+
+/* Dialog foto & kartu profil selalu di tengah layar (reset margin global menimpa margin:auto bawaan dialog) */
+.photo-dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+}
+
+/* === Tombol tema beranimasi (AnimatedThemeToggler) === */
+.theme-toggler {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid var(--tt-border, rgba(15, 23, 42, 0.14));
+  background: var(--tt-bg, #ffffff);
+  color: var(--tt-ink, #0f172a);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+.theme-toggler:hover { transform: scale(1.04); }
+.theme-toggler:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.dark { color-scheme: dark; }
+html.dark .theme-toggler { --tt-bg: #1e293b; --tt-ink: #f8fafc; --tt-border: rgba(255, 255, 255, 0.16); }
+
+/* Palet mode gelap dashboard */
+html.dark {
+  --color-cream: #0f172a; --color-surface: #162033; --color-line: #2a3650; --color-ink: #e5e9f2; --color-muted: #a3adbf;
+  --color-background: #0f172a; --color-foreground: #e5e9f2; --color-card: #162033; --color-card-foreground: #e5e9f2;
+  --color-border: #2a3650; --color-input: #33405c; --color-popover: #162033; --color-popover-foreground: #e5e9f2;
+  --color-secondary: #1f2b42; --color-secondary-foreground: #e5e9f2; --color-accent: #1f2b42; --color-accent-foreground: #e5e9f2;
+  --color-navy: #9fc3ff; --pm-border-strong: #3a4766; --pm-ink-soft: #c5cddb; --pm-hover: #1f2b42;
 }
