@@ -13,6 +13,8 @@ const smoothstep = (edge0: number, edge1: number, x: number) => {
 
 export interface ScrollExpandProps extends HTMLAttributes<HTMLDivElement> {
   src?: string;
+  /** Varian responsif, mis. "/a-960.webp 960w, /a.webp 1600w". */
+  srcSet?: string;
   mediaType?: 'image' | 'video';
   poster?: string;
   alt?: string;
@@ -35,6 +37,7 @@ export interface ScrollExpandProps extends HTMLAttributes<HTMLDivElement> {
 
 export function ScrollExpand({
   src = '',
+  srcSet,
   mediaType = 'image',
   poster = '',
   alt = '',
@@ -240,7 +243,7 @@ export function ScrollExpand({
       />
     ) : (
       /* eslint-disable-next-line @next/next/no-img-element */
-      <img ref={imgRef} className="scroll-expand__media" src={src} alt={alt} draggable={false} />
+      <img ref={imgRef} className="scroll-expand__media" src={src} srcSet={srcSet} sizes={srcSet ? "100vw" : undefined} alt={alt} draggable={false} fetchPriority="high" decoding="async" />
     );
 
   return (

@@ -65,6 +65,7 @@ export default async function LandingPage() {
       <section id="tentang" className="relative w-full">
         <ScrollExpand
           src="/hero-tiara-nusa.webp"
+          srcSet="/hero-tiara-nusa-960.webp 960w, /hero-tiara-nusa.webp 1600w"
           alt="Lapangan dan Kampus SMK Tiara Nusa One"
           title="SMK Tiara Nusa One"
           startWidth={52}
