@@ -18,12 +18,21 @@ const INTERNAL_OR_AUTH_PREFIXES = [
   "/api/v1/integrasi/",
 ];
 
+function safeDecodeQuery(raw: string): string {
+  const plusAsSpace = raw.replace(/\+/g, " ");
+  try {
+    return decodeURIComponent(plusAsSpace);
+  } catch {
+    return plusAsSpace;
+  }
+}
+
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|icon\.png|icon\.jpg|.*\.(?:webp|png|jpg|jpeg|svg|css|js|woff2|ico|txt)$).*)"],
 };
 
 export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname, search, searchParams } = request.nextUrl;
 
   // Izinkan komunikasi internal RS256 service+jwt & alur autentikasi OIDC resmi.
   const hasBearer = Boolean(request.headers.get("authorization")?.startsWith("Bearer "));
@@ -40,20 +49,31 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // 2. Filter pola SQL Injection eksplisit pada parameter query / path URL.
-  if (search) {
-    let decoded = search;
-    try {
-      decoded = decodeURIComponent(search);
-    } catch {
-      decoded = search;
+  // 2. Filter pola SQL Injection eksplisit pada query string, parameter URLSearchParams, dan segmen path.
+  const decodedPath = safeDecodeQuery(pathname);
+  let hasSqliProbe = SQLI_PROBE_RE.test(decodedPath);
+
+  if (!hasSqliProbe && search) {
+    const decodedSearch = safeDecodeQuery(search);
+    if (SQLI_PROBE_RE.test(decodedSearch) || SQLI_PROBE_RE.test(search)) {
+      hasSqliProbe = true;
     }
-    if (SQLI_PROBE_RE.test(decoded) || SQLI_PROBE_RE.test(search)) {
-      return NextResponse.json(
-        { error: "Permintaan ditolak oleh filter keamanan." },
-        { status: 400, headers: { "cache-control": "no-store" } },
-      );
+  }
+
+  if (!hasSqliProbe) {
+    for (const val of searchParams.values()) {
+      if (SQLI_PROBE_RE.test(val) || SQLI_PROBE_RE.test(safeDecodeQuery(val))) {
+        hasSqliProbe = true;
+        break;
+      }
     }
+  }
+
+  if (hasSqliProbe) {
+    return NextResponse.json(
+      { error: "Permintaan ditolak oleh filter keamanan." },
+      { status: 400, headers: { "cache-control": "no-store" } },
+    );
   }
 
   // 3. Terapkan header anti-indexing & keamanan berlapis.

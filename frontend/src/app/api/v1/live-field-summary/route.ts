@@ -80,7 +80,7 @@ export async function GET(request: Request) {
       const res = await fetch(`${base}/api/integration/summary`, {
         headers,
         cache: 'no-store',
-        signal: AbortSignal.timeout(4500),
+        signal: AbortSignal.timeout(8500),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as {
@@ -147,7 +147,7 @@ export async function GET(request: Request) {
       const res = await fetch(`${base}/api/v1/integrations/summary`, {
         headers,
         cache: 'no-store',
-        signal: AbortSignal.timeout(4500),
+        signal: AbortSignal.timeout(8500),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as {
@@ -219,7 +219,7 @@ export async function GET(request: Request) {
       const res = await fetch(`${base}/api/v1/integrasi/ringkasan`, {
         headers,
         cache: 'no-store',
-        signal: AbortSignal.timeout(4500),
+        signal: AbortSignal.timeout(8500),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as {
@@ -294,7 +294,7 @@ export async function GET(request: Request) {
       const res = await fetch(`${base}/api/v1/integrations/summary`, {
         headers,
         cache: 'no-store',
-        signal: AbortSignal.timeout(4500),
+        signal: AbortSignal.timeout(8500),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as {
