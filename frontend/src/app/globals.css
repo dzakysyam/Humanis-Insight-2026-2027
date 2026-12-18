@@ -973,3 +973,19 @@ html.dark {
   --color-secondary: #1f2b42; --color-secondary-foreground: #e5e9f2; --color-accent: #1f2b42; --color-accent-foreground: #e5e9f2;
   --color-navy: #9fc3ff; --pm-border-strong: #3a4766; --pm-ink-soft: #c5cddb; --pm-hover: #1f2b42;
 }
+
+/* Sidebar mode gelap: token terang tetap dipakai di dalam sidebar supaya teks terbaca. */
+html.dark .app-sidebar {
+  --color-sidebar: #0b1322;
+  --color-sidebar-surface: #1b2a44;
+  --color-cream: #e8edf6;
+  --color-navy: #0f2a52;
+  --color-pink: #f4b8d8;
+  --pm-side-ink: #e8edf6;
+  --pm-side-muted: #a9b6cc;
+  --pm-side-surface: #0b1322;
+  --pm-side-separator: rgba(255, 255, 255, 0.1);
+  border-right: 1px solid #22314d;
+}
+html.dark .app-sidebar .sidebar-account .app-account-role { color: #a9b6cc; }
+html.dark .app-sidebar .sidebar-account .avatar { box-shadow: 0 0 0 2px #1b2a44, 0 0 0 3px rgba(255, 255, 255, 0.12); }

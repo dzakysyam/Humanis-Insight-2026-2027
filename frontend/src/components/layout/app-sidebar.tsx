@@ -453,7 +453,7 @@ export function AppSidebar({
         inert={hiddenOnMobile && isDesktop === false ? true : undefined}
         onKeyDown={onNavKeyDown}
         {...(mobileOpen ? { role: 'dialog', 'aria-modal': true } : {})}
-        className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-72 max-w-[85vw] flex-col bg-sidebar pb-4 pt-4 text-cream transition-[transform,width] duration-200 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-auto lg:flex lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:pt-5 ${
+        className={`app-sidebar fixed inset-y-0 left-0 z-40 flex h-dvh w-72 max-w-[85vw] flex-col bg-sidebar pb-4 pt-4 text-cream transition-[transform,width] duration-200 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-auto lg:flex lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:pt-5 ${
           collapsed ? 'px-2.5 lg:w-20' : 'px-4 lg:w-72'
         } ${mobileOpen ? 'translate-x-0' : '-translate-x-full'} ${
           hiddenOnMobile ? 'max-lg:invisible' : ''
@@ -650,7 +650,7 @@ export function AppSidebar({
           id={activeTooltip.id}
           role="tooltip"
           style={{ top: `${activeTooltip.top}px`, left: `${activeTooltip.left}px` }}
-          className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-sidebar px-3 py-1.5 text-xs font-medium text-cream shadow-lg ring-1 ring-cream/12"
+          className="app-sidebar pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-sidebar px-3 py-1.5 text-xs font-medium text-cream shadow-lg ring-1 ring-cream/12"
         >
           <span
             aria-hidden="true"

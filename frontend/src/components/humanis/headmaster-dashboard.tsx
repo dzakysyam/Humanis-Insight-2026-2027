@@ -25,10 +25,6 @@ function formatPercent(value: number | null): string {
   return value === null ? 'Belum ada' : `${String(Math.round(value * 10) / 10).replace('.', ',')}%`;
 }
 
-function formatJakarta(iso: string): string {
-  return new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(iso)) + ' WIB';
-}
-
 function exportRecapCsv(periodLabel: string, overview: HumanisOverview) {
   const headers = ['Bidang', 'Kode', 'Jumlah KPI', 'Laporan masuk', 'Disetujui', 'Menunggu atau revisi', 'Rata-rata capaian (%)'];
   const rows = overview.fieldRecaps.map((r) => [
@@ -78,7 +74,6 @@ export function HeadmasterDashboard({
   overview,
   fieldSnapshots = [],
   tracerSummary = null,
-  generatedAt,
 }: {
   overview: HumanisOverview;
   fieldSnapshots?: readonly InboxSnapshot[];
@@ -134,12 +129,6 @@ export function HeadmasterDashboard({
           <p className="mt-1 text-sm text-muted">
             Pemantauan indikator kinerja dan kepatuhan laporan seluruh bidang SMK Tiara Nusa One
           </p>
-          <p className="mt-1.5 text-xs text-muted">Periode aktif: {selectedPeriod.label}</p>
-          {generatedAt ? (
-            <p className="mt-0.5 text-xs text-muted">
-              Diperbarui {formatJakarta(generatedAt)}, otomatis setiap {REFRESH_MS / 1000} detik
-            </p>
-          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

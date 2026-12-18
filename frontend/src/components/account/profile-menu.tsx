@@ -19,11 +19,9 @@ function svgIcon(d: string) {
 }
 const Camera = svgIcon("M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z");
 const Trash = svgIcon("M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z");
-const SignOut = svgIcon("M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z");
 
 const PROFILE_API = "/api/v1/profil";
 const SITE_NAME = "Humanis Insight";
-const LOGOUT_ACTION = "/api/v1/session";
 
 const PHOTO_EVENT = "humanis:photo-changed";
 
@@ -248,13 +246,11 @@ export function AccountMenu({
   profile,
   setProfile,
   presence,
-  onLogout,
   placement = "down",
 }: {
   name: string;
   role: string;
   preview: boolean;
-  onLogout?: () => void;
   placement?: "down" | "up";
   profile: ProfileState;
   setProfile: (next: ProfileState) => void;
@@ -349,21 +345,6 @@ export function AccountMenu({
                 <Link href="/akun" className="account-item" onClick={() => setOpen(false)}>
                   <span>Pengaturan akun &amp; profil</span>
                 </Link>
-              </li>
-              <li>
-                {onLogout ? (
-                  <button type="button" className="account-item account-item-out" onClick={onLogout}>
-                    <SignOut size={17} weight="regular" aria-hidden="true" />
-                    <span>Keluar</span>
-                  </button>
-                ) : (
-                  <form method="post" action={LOGOUT_ACTION}>
-                    <button type="submit" className="account-item account-item-out">
-                      <SignOut size={17} weight="regular" aria-hidden="true" />
-                      <span>Keluar</span>
-                    </button>
-                  </form>
-                )}
               </li>
             </>
           )}

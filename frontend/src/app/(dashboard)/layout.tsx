@@ -13,7 +13,6 @@ import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
 import { NotificationBell } from '@/components/layout/notification-bell';
 import { HeaderProfileMenu } from '@/components/layout/header-profile-menu';
 import { SidebarProvider, SidebarToggle } from '@/components/layout/sidebar-context';
-import { LogoutButton } from '@/components/auth/logout-button';
 import { visibleNavGroups } from '@/lib/navigation';
 import { getCurrentUser, getMustChangePassword } from '@/lib/server/session';
 import { DashboardThemeToggle } from '@/components/theme-toggle';
@@ -88,7 +87,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <DashboardThemeToggle />
               <NotificationBell />
               <HeaderProfileMenu displayName={user.displayName} roleLabels={roleLabels} />
-              <LogoutButton />
             </div>
           </header>
 
