@@ -277,4 +277,5 @@ export const SERVICE_SUBJECT_SOURCES: Readonly<Record<string, string>> = {
   'epoint-v2': 'EPOINT',
   'presta-v2': 'PRESTA',
   'riasec-app': 'RIASEC',
+  'eraport-v2': 'ERAPORT',
 };

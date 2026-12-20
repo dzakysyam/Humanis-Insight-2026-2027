@@ -1,7 +1,18 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import {
+  Building2,
+  ClipboardCheck,
+  GraduationCap,
+  Home,
+  LayoutGrid,
+  Settings,
+  ShieldCheck,
+  User,
+  Users,
+} from 'lucide-react';
+import { FloatingDockNav } from '@/components/ui/floating-dock-navigation';
 import type { NavItem } from '@/lib/navigation';
 
 function compactMobileLabel(label: string): string {
@@ -14,41 +25,42 @@ function compactMobileLabel(label: string): string {
   return label.replace(/^Dashboard\s+/i, '');
 }
 
+function dockIcon(label: string) {
+  const lower = label.toLowerCase();
+  if (lower.includes('humanis') || lower.includes('beranda')) return <Home size={20} />;
+  if (lower.includes('sso') || lower.includes('modul')) return <LayoutGrid size={20} />;
+  if (lower.includes('tata usaha') || lower.includes('sentra')) return <Building2 size={20} />;
+  if (lower.includes('tracer') || lower.includes('alumni')) return <GraduationCap size={20} />;
+  if (lower.includes('presta') || lower.includes('presensi')) return <ClipboardCheck size={20} />;
+  if (lower.includes('role') || lower.includes('akses') || lower.includes('admin')) return <ShieldCheck size={20} />;
+  if (lower.includes('pengaturan') || lower.includes('sistem')) return <Settings size={20} />;
+  if (lower.includes('akun') || lower.includes('profil')) return <User size={20} />;
+  if (lower.includes('riasec') || lower.includes('siswa')) return <Users size={20} />;
+  return <LayoutGrid size={20} />;
+}
+
 /**
- * Bottom tab bar ponsel (3 sampai 5 tujuan sesuai role) mengikuti design.md.
+ * Floating dock ponsel (konsisten lintas 6 website SMK Tiara Nusa One).
  */
 export function MobileTabBar({ items }: { items: readonly NavItem[] }) {
   const pathname = usePathname();
-  const visible = items.slice(0, 4);
+  const visible = items.slice(0, 5);
 
   if (visible.length === 0) {
     return null;
   }
 
   return (
-    <nav
-      aria-label="Navigasi cepat ponsel"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface px-2 py-1.5 lg:hidden"
-    >
-      <ul className="flex items-center justify-around gap-1">
-        {visible.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <li key={item.href} className="min-w-0 flex-1">
-              <Link
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                title={item.label}
-                className={`block truncate rounded-lg px-2 py-2 text-center text-xs font-medium transition-colors ${
-                  active ? 'bg-navy text-cream' : 'text-muted hover:bg-cream hover:text-ink'
-                }`}
-              >
-                {compactMobileLabel(item.label)}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <FloatingDockNav
+      items={visible.map((item) => {
+        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        return {
+          href: item.href,
+          label: compactMobileLabel(item.label),
+          icon: dockIcon(item.label),
+          active,
+        };
+      })}
+    />
   );
 }

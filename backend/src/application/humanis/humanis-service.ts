@@ -124,17 +124,21 @@ export class HumanisService {
     const pendingCount = submissions.filter((sub) => sub.status === 'MENUNGGU_VALIDASI').length;
     const revisionCount = submissions.filter((sub) => sub.status === 'PERLU_REVISI').length;
 
-    const recapsWithData = fieldRecaps.filter(
-      (item): item is FieldRecap & { averageProgressPercent: number } =>
-        item.averageProgressPercent !== null,
-    );
+    // Bobot per indikator (KPI): ambil laporan terakhir tiap KPI yang terlihat, lalu rata-rata sekali.
+    const visibleFieldIds = new Set(fields.map((f) => f.id));
+    const latestByKpi = new Map<string, { progress: number; submittedAt: string }>();
+    for (const sub of submissions) {
+      if (!visibleFieldIds.has(sub.fieldId)) continue;
+      const cur = latestByKpi.get(sub.kpiId);
+      if (!cur || sub.submittedAt > cur.submittedAt) {
+        latestByKpi.set(sub.kpiId, { progress: sub.progressPercent, submittedAt: sub.submittedAt });
+      }
+    }
+    const latestValues = [...latestByKpi.values()].map((item) => item.progress);
     const averageProgressPercent =
-      recapsWithData.length > 0
-        ? Math.round(
-            (recapsWithData.reduce((sum, item) => sum + item.averageProgressPercent, 0) /
-              recapsWithData.length) *
-              10,
-          ) / 10
+      latestValues.length > 0
+        ? Math.round((latestValues.reduce((sum, val) => sum + val, 0) / latestValues.length) * 10) /
+          10
         : null;
 
     const picCandidates = canManageMasterData
