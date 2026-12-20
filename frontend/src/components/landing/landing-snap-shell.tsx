@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
+import { Heart, Home, LayoutGrid, LogIn, Sparkles } from 'lucide-react';
+import { FloatingDockNav } from '@/components/ui/floating-dock-navigation';
 import { NavbarLogoSticker } from '@/components/ui/sticker-peel';
 
 export type LandingSectionNavItem = {
@@ -73,7 +75,7 @@ export function LandingSnapShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full bg-cream text-ink">
+    <div className="relative min-h-screen w-full bg-cream pb-24 text-ink lg:pb-0">
       {/* Floating Neumorphic Navbar */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 px-4 pt-4 sm:px-6">
         <div className="neu-raised pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full border border-surface/75 px-4 py-2.5 sm:px-5">
@@ -202,6 +204,17 @@ export function LandingSnapShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div>{children}</div>
+
+      <FloatingDockNav
+        ariaLabel="Navigasi cepat Humanis Insight"
+        items={[
+          { label: 'Beranda', icon: <Home size={20} />, active: activeId === 'tentang', onClick: () => scrollToSection('tentang') },
+          { label: 'Fitur', icon: <Sparkles size={20} />, active: activeId === 'fitur', onClick: () => scrollToSection('fitur') },
+          { label: 'HUMANIS', icon: <Heart size={20} />, active: activeId === 'nilai-humanis', onClick: () => scrollToSection('nilai-humanis') },
+          { label: 'Modul', icon: <LayoutGrid size={20} />, active: activeId === 'modul', onClick: () => scrollToSection('modul') },
+          { label: 'Masuk SSO', icon: <LogIn size={20} />, href: '/masuk' },
+        ]}
+      />
     </div>
   );
 }

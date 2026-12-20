@@ -76,7 +76,7 @@ export function FloatingDockNav({
             );
 
             if (item.href) {
-              const isExternal = /^https?:\/\//i.test(item.href);
+              const isExternal = /^(https?:\/\/|#)/i.test(item.href) || item.href.startsWith('/#');
               if (isExternal) {
                 return (
                   <a
@@ -87,6 +87,7 @@ export function FloatingDockNav({
                     aria-current={item.active ? 'page' : undefined}
                     onMouseEnter={() => setHoveredIndex(index)}
                     onMouseLeave={() => setHoveredIndex(null)}
+                    onClick={item.onClick}
                     className={sharedClass}
                     style={sharedStyle}
                   >
