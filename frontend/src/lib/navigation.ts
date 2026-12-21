@@ -156,23 +156,15 @@ const KEPALA_SEKOLAH_GROUPS: readonly NavGroup[] = [
         moduleKey: 'HUMANIS',
         visibleTo: ['KEPALA_SEKOLAH'],
       },
-      {
-        label: 'Pengaturan Sistem',
-        href: '/humanis/pengaturan-sistem',
-        description: 'Periode aktif, status ekosistem SSO, dan profil sekolah.',
-        icon: 'settings',
-        moduleKey: 'HUMANIS',
-        visibleTo: ['KEPALA_SEKOLAH'],
-      },
     ],
   },
   {
     key: 'SISTEM',
     items: [
       {
-        label: 'Pengaturan Akun',
+        label: 'Pengaturan',
         href: '/akun',
-        description: 'Ubah nama tampilan, NIP/NISN, email, dan kontak pribadi Anda.',
+        description: 'Pengaturan akun, keamanan, profil sekolah, periode aktif, dan ekosistem SSO.',
         icon: 'settings',
         moduleKey: null,
         visibleTo: ['KEPALA_SEKOLAH'],
@@ -294,9 +286,9 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         visibleTo: ['ADMIN'],
       },
       {
-        label: 'Pengaturan Akun',
+        label: 'Pengaturan',
         href: '/akun',
-        description: 'Ubah nama tampilan, NIP/NISN, email, dan kontak pribadi Anda.',
+        description: 'Pengaturan akun, keamanan, dan sistem sesuai hak akses peran Anda.',
         icon: 'settings',
         moduleKey: null,
         visibleTo: ['ADMIN', 'BK', 'GURU', 'TATA_USAHA', 'SISWA'],
