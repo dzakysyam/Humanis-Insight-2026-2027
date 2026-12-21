@@ -53,7 +53,10 @@ export function MobileTabBar({ items }: { items: readonly NavItem[] }) {
   return (
     <FloatingDockNav
       items={visible.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const isExactOnly = item.href === '/dashboard' || item.href === '/modul';
+        const active = isExactOnly
+          ? pathname === item.href
+          : pathname === item.href || pathname.startsWith(`${item.href}/`);
         return {
           href: item.href,
           label: compactMobileLabel(item.label),

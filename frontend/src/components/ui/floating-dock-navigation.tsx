@@ -87,7 +87,10 @@ export function FloatingDockNav({
                     aria-current={item.active ? 'page' : undefined}
                     onMouseEnter={() => setHoveredIndex(index)}
                     onMouseLeave={() => setHoveredIndex(null)}
-                    onClick={item.onClick}
+                    onClick={() => {
+                      setHoveredIndex(null);
+                      item.onClick?.();
+                    }}
                     className={sharedClass}
                     style={sharedStyle}
                   >
@@ -104,6 +107,7 @@ export function FloatingDockNav({
                   aria-current={item.active ? 'page' : undefined}
                   onMouseEnter={() => setHoveredIndex(index)}
                   onMouseLeave={() => setHoveredIndex(null)}
+                  onClick={() => setHoveredIndex(null)}
                   className={sharedClass}
                   style={sharedStyle}
                 >
@@ -121,7 +125,10 @@ export function FloatingDockNav({
                 aria-pressed={item.active}
                 onMouseEnter={() => setHoveredIndex(index)}
                 onMouseLeave={() => setHoveredIndex(null)}
-                onClick={item.onClick}
+                onClick={() => {
+                  setHoveredIndex(null);
+                  item.onClick?.();
+                }}
                 className={sharedClass}
                 style={sharedStyle}
               >

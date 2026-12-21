@@ -208,10 +208,10 @@ export function LandingSnapShell({ children }: { children: React.ReactNode }) {
       <FloatingDockNav
         ariaLabel="Navigasi cepat Humanis Insight"
         items={[
-          { label: 'Beranda', icon: <Home size={20} />, active: activeId === 'tentang', onClick: () => scrollToSection('tentang') },
-          { label: 'Fitur', icon: <Sparkles size={20} />, active: activeId === 'fitur', onClick: () => scrollToSection('fitur') },
-          { label: 'HUMANIS', icon: <Heart size={20} />, active: activeId === 'nilai-humanis', onClick: () => scrollToSection('nilai-humanis') },
-          { label: 'Modul', icon: <LayoutGrid size={20} />, active: activeId === 'modul', onClick: () => scrollToSection('modul') },
+          { label: 'Beranda', href: '#tentang', icon: <Home size={20} />, active: activeId === 'tentang', onClick: () => scrollToSection('tentang') },
+          { label: 'Fitur', href: '#fitur', icon: <Sparkles size={20} />, active: activeId === 'fitur', onClick: () => scrollToSection('fitur') },
+          { label: 'HUMANIS', href: '#nilai-humanis', icon: <Heart size={20} />, active: activeId === 'nilai-humanis', onClick: () => scrollToSection('nilai-humanis') },
+          { label: 'Modul', href: '#modul', icon: <LayoutGrid size={20} />, active: activeId === 'modul', onClick: () => scrollToSection('modul') },
           { label: 'Masuk SSO', icon: <LogIn size={20} />, href: '/masuk' },
         ]}
       />
