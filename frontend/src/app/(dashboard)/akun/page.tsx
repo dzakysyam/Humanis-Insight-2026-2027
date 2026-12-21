@@ -28,10 +28,15 @@ export default async function AccountSettingsPage({
 
   const canManageSystem = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
   let overview = null;
+  let accounts = null;
   if (canManageSystem) {
     const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    overview = await getServices().humanisService.getOverview(token).catch(() => null);
+    const services = getServices();
+    [overview, accounts] = await Promise.all([
+      services.humanisService.getOverview(token).catch(() => null),
+      services.identityRepository.listAccounts().catch(() => null),
+    ]);
   }
 
   const initialScreen =
@@ -42,6 +47,8 @@ export default async function AccountSettingsPage({
       initialProfile={profile}
       canManageSystem={canManageSystem}
       initialOverview={overview}
+      initialAccounts={accounts}
+      currentUserId={user.id}
       initialScreen={initialScreen}
     />
   );

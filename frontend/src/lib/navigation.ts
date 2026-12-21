@@ -130,41 +130,12 @@ const KEPALA_SEKOLAH_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
-    key: 'KONFIGURASI & MASTER DATA',
-    items: [
-      {
-        label: 'Kelola Master Bidang',
-        href: '/humanis/master-bidang',
-        description: 'Kelola daftar bidang kerja sekolah.',
-        icon: 'layers',
-        moduleKey: 'HUMANIS',
-        visibleTo: ['KEPALA_SEKOLAH'],
-      },
-      {
-        label: 'Kelola User & Akses',
-        href: '/pengaturan',
-        description: 'Kelola akun SSO, penugasan role, dan matriks akses modul.',
-        icon: 'users',
-        moduleKey: null,
-        visibleTo: ['KEPALA_SEKOLAH'],
-      },
-      {
-        label: 'Kelola Master Data (KPI)',
-        href: '/humanis/master-kpi',
-        description: 'Kelola indikator KPI, bobot, target, prioritas, dan PIC.',
-        icon: 'sliders',
-        moduleKey: 'HUMANIS',
-        visibleTo: ['KEPALA_SEKOLAH'],
-      },
-    ],
-  },
-  {
     key: 'SISTEM',
     items: [
       {
         label: 'Pengaturan',
         href: '/akun',
-        description: 'Pengaturan akun, keamanan, profil sekolah, periode aktif, dan ekosistem SSO.',
+        description: 'Pengaturan akun, keamanan, profil sekolah, master data, user & akses, dan ekosistem SSO.',
         icon: 'settings',
         moduleKey: null,
         visibleTo: ['KEPALA_SEKOLAH'],
@@ -276,14 +247,6 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         icon: 'megaphone',
         moduleKey: null,
         visibleTo: GENERAL_STAFF_ROLES,
-      },
-      {
-        label: 'Kelola User & Akses',
-        href: '/pengaturan',
-        description: 'Akun SSO, role, dan matriks akses modul.',
-        icon: 'users',
-        moduleKey: null,
-        visibleTo: ['ADMIN'],
       },
       {
         label: 'Pengaturan',
