@@ -74,7 +74,14 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
     ),
     '/api/v1/auth/login?returnTo=%2F',
   );
-  const eraportUrl = readLocalSafeUrl(process.env.ERAPORT_APP_URL, null, env);
+  const eraportUrl = toSsoEntryUrl(
+    readLocalSafeUrl(
+      process.env.ERAPORT_APP_URL,
+      isProd ? 'https://eraport-smktn.vercel.app' : null,
+      env,
+    ),
+    '/api/auth/login?returnTo=%2Fdasbor',
+  );
   const riasecUrl = toSsoEntryUrl(
     readLocalSafeUrl(
       process.env.RIASEC_APP_URL,
@@ -176,7 +183,7 @@ export function resolveLauncherRegistry(): Record<LauncherModuleKey, LauncherApp
       envVar: 'ERAPORT_APP_URL',
       targetUrl: eraportUrl,
       isExternal: Boolean(eraportUrl),
-      statusLabel: eraportUrl ? 'Aktif (SSO)' : 'Tahap migrasi lokal',
+      statusLabel: eraportUrl ? 'Aktif (SSO OIDC)' : 'Tahap migrasi lokal',
       isActive: Boolean(eraportUrl),
     },
   };

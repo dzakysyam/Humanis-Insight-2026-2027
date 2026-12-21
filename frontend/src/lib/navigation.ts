@@ -98,6 +98,14 @@ const KEPALA_SEKOLAH_GROUPS: readonly NavGroup[] = [
         moduleKey: 'RIASEC',
         visibleTo: ['KEPALA_SEKOLAH'],
       },
+      {
+        label: 'Dashboard E-Rapor',
+        href: '/modul/eraport',
+        description: 'Ringkasan monitoring nilai, kesiapan rapor, klasemen, dan tindak lanjut akademik.',
+        icon: 'report',
+        moduleKey: 'ERAPORT',
+        visibleTo: ['KEPALA_SEKOLAH'],
+      },
     ],
   },
   {

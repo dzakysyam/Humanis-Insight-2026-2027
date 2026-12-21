@@ -16,7 +16,7 @@ import { ROLE_KEYS, type RoleKey } from '../../src/domain/identity/role';
  * yang harus ditolak.
  */
 const EXPECTED: Record<RoleKey, readonly ModuleKey[]> = {
-  KEPALA_SEKOLAH: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA'],
+  KEPALA_SEKOLAH: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA', 'ERAPORT'],
   ADMIN: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA'],
   BK: ['HUMANIS', 'EPOINT', 'ALUMNI', 'RIASEC', 'ERAPORT', 'PRESTA'],
   GURU: ['HUMANIS', 'ERAPORT', 'EPOINT', 'PRESTA'],
@@ -40,8 +40,8 @@ describe('matriks akses modul', () => {
     }
   });
 
-  it('tidak memberi Eraport kepada Kepala Sekolah maupun Admin', () => {
-    expect(canAccessModule('KEPALA_SEKOLAH', 'ERAPORT')).toBe(false);
+  it('memberi Eraport kepada Kepala Sekolah, BK, dan Guru tetapi tidak kepada Admin', () => {
+    expect(canAccessModule('KEPALA_SEKOLAH', 'ERAPORT')).toBe(true);
     expect(canAccessModule('ADMIN', 'ERAPORT')).toBe(false);
     expect(canAccessModule('BK', 'ERAPORT')).toBe(true);
     expect(canAccessModule('GURU', 'ERAPORT')).toBe(true);
@@ -57,13 +57,13 @@ describe('matriks akses modul', () => {
 
   it('memisahkan daftar modul Kepala Sekolah dan Admin dari kewenangan operasional', () => {
     // Daftar modul boleh sama. Kesamaan daftar tidak berarti akses CRUD sama.
-    expect(hasIdenticalModuleList('KEPALA_SEKOLAH', 'ADMIN')).toBe(true);
+    expect(hasIdenticalModuleList('KEPALA_SEKOLAH', 'ADMIN')).toBe(false);
     expect(hasIdenticalModuleList('KEPALA_SEKOLAH', 'BK')).toBe(false);
     expect(hasIdenticalModuleList('KEPALA_SEKOLAH', 'GURU')).toBe(false);
   });
 
   it('menghitung jumlah pasangan yang disahkan', () => {
-    expect(CONFIRMED_MODULE_GRANT_COUNT).toBe(25);
+    expect(CONFIRMED_MODULE_GRANT_COUNT).toBe(26);
     expect(CONFIRMED_MODULE_GRANT_COUNT).toBe(
       Object.values(EXPECTED).reduce((total, modules) => total + modules.length, 0),
     );

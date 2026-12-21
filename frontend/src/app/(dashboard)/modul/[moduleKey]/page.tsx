@@ -18,6 +18,7 @@ const MODULE_TO_SOURCE: Partial<Record<ModuleKey, string>> = {
   EPOINT: 'EPOINT',
   PRESTA: 'PRESTA',
   RIASEC: 'RIASEC',
+  ERAPORT: 'ERAPORT',
 };
 
 async function checkAppHealth(targetUrl: string | null): Promise<boolean> {

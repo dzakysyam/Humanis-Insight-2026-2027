@@ -7,19 +7,21 @@ import type { RoleKey } from './role';
  * Ini adalah satu-satunya sumber kebenaran akses modul di level domain.
  * Aturan yang berlaku:
  *
- * - Kepala Sekolah dan Admin punya daftar modul yang sama, tetapi TIDAK
- *   otomatis dianggap punya kewenangan operasional yang sama. Keduanya
- *   hanya sama pada tingkat akses modul.
- * - Eraport sengaja tidak ada pada Kepala Sekolah dan Admin. Jangan
- *   menambahkan Eraport ke sana tanpa persetujuan sekolah.
+ * - Kepala Sekolah kini memiliki akses monitoring ERAPORT (CR-003 parsial,
+ *   disetujui pengguna 20 Desember 2026). Admin tetap tidak memiliki ERAPORT
+ *   dan tetap menunggu persetujuan sekolah.
+ * - Daftar modul Kepala Sekolah dan Admin tidak identik lagi setelah pembukaan
+ *   akses monitoring ERAPORT untuk Kepala Sekolah. Kewenangan operasional tetap
+ *   diperiksa terpisah di tiap aplikasi.
  * - Akses modul tidak otomatis memberi hak CRUD pada isi modul.
  *
  * Sumber: permintaan matriks akses modul sekolah, 20 November 2026.
  * Riwayat persetujuan: docs/requirements/change-requests/CR-001-module-access-matrix.md,
- * CR-002-siswa-presta.md (SISWA -> PRESTA, hanya halaman Kehadiran saya).
+ * CR-002-siswa-presta.md (SISWA -> PRESTA, hanya halaman Kehadiran saya),
+ * CR-003 parsial (20 Desember 2026: KEPALA_SEKOLAH -> ERAPORT untuk monitoring).
  */
 export const MODULE_ACCESS_MATRIX: Readonly<Record<RoleKey, readonly ModuleKey[]>> = {
-  KEPALA_SEKOLAH: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA'],
+  KEPALA_SEKOLAH: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA', 'ERAPORT'],
   ADMIN: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA'],
   BK: ['HUMANIS', 'EPOINT', 'ALUMNI', 'RIASEC', 'ERAPORT', 'PRESTA'],
   GURU: ['HUMANIS', 'ERAPORT', 'EPOINT', 'PRESTA'],
