@@ -85,7 +85,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <DashboardThemeToggle />
-              <NotificationBell />
+              <NotificationBell canMonitorReports={user.roles.some((r) => r !== 'SISWA')} />
               <HeaderProfileMenu displayName={user.displayName} roleLabels={roleLabels} />
             </div>
           </header>

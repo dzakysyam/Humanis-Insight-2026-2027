@@ -14,7 +14,7 @@ import { PageHeader, Panel } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
 import ActivityRibbon from '@/components/ui/activity-ribbon';
 import { getServices } from '@/lib/server/services';
-import { getCurrentUser } from '@/lib/server/session';
+import { getCurrentAccountProfile, getCurrentUser } from '@/lib/server/session';
 import { getTracerStudyBaseUrl } from '@/lib/server/tracer-url';
 
 export const dynamic = 'force-dynamic';
@@ -69,12 +69,13 @@ export default async function DashboardPage() {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const canViewInbox = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
 
-  const [humanisOverview, fieldSnapshots, tracerSummary] = await Promise.all([
+  const [humanisOverview, fieldSnapshots, tracerSummary, accountProfile] = await Promise.all([
     accessible.includes('HUMANIS') ? getServices().humanisService.getOverview(token) : Promise.resolve(null),
     canViewInbox
       ? getServices().fieldIntegrationInbox.listSnapshots(token).catch(() => [] as readonly InboxSnapshot[])
       : Promise.resolve([] as readonly InboxSnapshot[]),
     accessible.includes('ALUMNI') ? fetchLiveTracerSummary() : Promise.resolve(null),
+    getCurrentAccountProfile(),
   ]);
 
   if (user.roles.includes('KEPALA_SEKOLAH') && humanisOverview) {
@@ -97,6 +98,11 @@ export default async function DashboardPage() {
         <span className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
           {user.roles.map((role) => ROLE_LABELS[role]).join(', ')}
         </span>
+        {accountProfile?.isDemo || humanisOverview?.isDemo || humanisOverview?.submissions.some((s) => s.isDemo) ? (
+          <span className="rounded-full border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-900">
+            Data Uji
+          </span>
+        ) : null}
       </PageHeader>
 
       {humanisOverview ? (

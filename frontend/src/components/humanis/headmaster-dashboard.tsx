@@ -125,7 +125,14 @@ export function HeadmasterDashboard({
     <div className="space-y-6">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-navy sm:text-[30px]">Dashboard Humanis Insight</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight text-navy sm:text-[30px]">Dashboard Humanis Insight</h1>
+            {overview.submissions.some((s) => s.isDemo) ? (
+              <span className="rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+                Data Uji
+              </span>
+            ) : null}
+          </div>
           <p className="mt-1 text-sm text-muted">
             Pemantauan indikator kinerja dan kepatuhan laporan seluruh bidang SMK Tiara Nusa One
           </p>

@@ -64,7 +64,7 @@ function saveReadIds(set: Set<string>) {
   }
 }
 
-export function NotificationBell() {
+export function NotificationBell({ canMonitorReports = true }: { canMonitorReports?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [glassOpen, setGlassOpen] = useState(false);
@@ -73,6 +73,7 @@ export function NotificationBell() {
 
   useEffect(() => {
     setReadIds(loadReadIds());
+    if (!canMonitorReports) return undefined;
     try {
       if (window.sessionStorage.getItem(GLASS_REMINDER_SESSION_KEY)) return;
       const timer = window.setTimeout(() => {
@@ -82,7 +83,7 @@ export function NotificationBell() {
     } catch {
       return undefined;
     }
-  }, []);
+  }, [canMonitorReports]);
 
   const dismissGlass = () => {
     try {

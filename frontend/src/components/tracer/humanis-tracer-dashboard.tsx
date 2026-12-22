@@ -103,6 +103,11 @@ export function HumanisTracerDashboard({
           <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-ink">
             Agregat
           </span>
+          {summary?.isDemo ? (
+            <span className="rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+              Data Uji
+            </span>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
