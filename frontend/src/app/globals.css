@@ -739,7 +739,7 @@
   transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 .sso-text-input { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
-.sso-text-input::placeholder, .pw-input::placeholder { color: rgba(110, 117, 130, 0.75); letter-spacing: 0; }
+.sso-text-input::placeholder, .pw-input::placeholder { color: rgba(110, 117, 130, 0.78) !important; -webkit-text-fill-color: rgba(110, 117, 130, 0.78) !important; opacity: 1; letter-spacing: 0; }
 .sso-text-input:hover, .pw-input:hover { background: #ebe4d8; }
 .sso-text-input:focus, .pw-input:focus { outline: none; background: #fffdf8; border-color: rgba(18, 53, 104, 0.28); }
 .sso-text-field:not([data-mouse-focus]) .sso-text-input:focus-visible,
