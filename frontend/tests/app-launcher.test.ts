@@ -73,7 +73,11 @@ describe('resolveLauncherRegistry', () => {
     process.env.EPOINT_APP_URL = 'https://epoint.smktiaranusa.sch.id';
 
     const registry = resolveLauncherRegistry();
-    expect(registry.TATA_USAHA.targetUrl).toBeNull();
+    expect(registry.TATA_USAHA.targetUrl).toBe(
+      'https://sentra-tu-smktn.vercel.app/api/auth/login?returnTo=%2Fdashboard',
+    );
+    expect(registry.TATA_USAHA.targetUrl).not.toContain('localhost');
+    expect(registry.TATA_USAHA.targetUrl?.startsWith('https://')).toBe(true);
     expect(registry.EPOINT.targetUrl).toBe('https://epoint.smktiaranusa.sch.id/api/auth/login?returnTo=%2F');
     expect(registry.EPOINT.isActive).toBe(true);
   });

@@ -6,35 +6,60 @@ function allHrefs(roles: Parameters<typeof visibleNavGroups>[0]): string[] {
 }
 
 describe('navigasi berbasis role', () => {
-  it('menampilkan 4 grup lengkap untuk Kepala Sekolah sesuai desain navbar', () => {
+  it('menampilkan 3 grup lengkap untuk Kepala Sekolah sesuai desain navbar terpadu', () => {
     const groups = visibleNavGroups(['KEPALA_SEKOLAH']).map((group) => group.key);
     expect(groups).toEqual([
       'UMUM',
       'PENGAWASAN & EVALUASI',
-      'KONFIGURASI & MASTER DATA',
       'SISTEM',
     ]);
 
     const hrefs = allHrefs(['KEPALA_SEKOLAH']);
     expect(hrefs).toContain('/dashboard');
+    expect(hrefs).toContain('/modul');
     expect(hrefs).toContain('/modul/tata_usaha');
     expect(hrefs).toContain('/modul/alumni');
+    expect(hrefs).toContain('/modul/epoint');
     expect(hrefs).toContain('/modul/presta');
+    expect(hrefs).toContain('/modul/riasec');
+    expect(hrefs).toContain('/modul/eraport');
     expect(hrefs).toContain('/humanis/persetujuan');
     expect(hrefs).toContain('/humanis/monitoring');
-    expect(hrefs).toContain('/humanis/master-bidang');
-    expect(hrefs).toContain('/pengaturan');
-    expect(hrefs).toContain('/humanis/master-kpi');
-    expect(hrefs).toContain('/humanis/pengaturan-sistem');
-    expect(hrefs).toContain('/modul');
+    expect(hrefs).toContain('/akun');
+    // Pengaturan Akun, Sistem, dan Master Data sudah digabung ke stack nav /akun.
+    expect(hrefs).not.toContain('/pengaturan');
+    expect(hrefs).not.toContain('/humanis/master-bidang');
+    expect(hrefs).not.toContain('/humanis/master-kpi');
+    expect(hrefs).not.toContain('/humanis/pengaturan-sistem');
   });
 
-  it('tidak menampilkan Kelola User & Akses atau menu pimpinan kepada Guru, BK, atau TU', () => {
-    expect(allHrefs(['ADMIN'])).toContain('/pengaturan');
-    expect(allHrefs(['GURU'])).not.toContain('/pengaturan');
-    expect(allHrefs(['GURU'])).not.toContain('/humanis/persetujuan');
-    expect(allHrefs(['BK'])).not.toContain('/pengaturan');
-    expect(allHrefs(['TATA_USAHA'])).not.toContain('/pengaturan');
+  it('memisahkan hak akses navigasi Admin dari Guru, BK, dan Tata Usaha', () => {
+    const adminHrefs = allHrefs(['ADMIN']);
+    expect(adminHrefs).toContain('/akun');
+    expect(adminHrefs).toContain('/modul/tata_usaha');
+    expect(adminHrefs).toContain('/modul/alumni');
+    expect(adminHrefs).toContain('/modul/epoint');
+    expect(adminHrefs).toContain('/modul/presta');
+    expect(adminHrefs).toContain('/modul/riasec');
+
+    const guruHrefs = allHrefs(['GURU']);
+    expect(guruHrefs).not.toContain('/pengaturan');
+    expect(guruHrefs).not.toContain('/humanis/persetujuan');
+    expect(guruHrefs).not.toContain('/humanis/monitoring');
+    expect(guruHrefs).not.toContain('/modul/tata_usaha');
+    expect(guruHrefs).not.toContain('/modul/alumni');
+
+    const bkHrefs = allHrefs(['BK']);
+    expect(bkHrefs).not.toContain('/pengaturan');
+    expect(bkHrefs).not.toContain('/humanis/persetujuan');
+    expect(bkHrefs).not.toContain('/humanis/monitoring');
+
+    const tuHrefs = allHrefs(['TATA_USAHA']);
+    expect(tuHrefs).not.toContain('/pengaturan');
+    expect(tuHrefs).not.toContain('/humanis/persetujuan');
+    expect(tuHrefs).not.toContain('/humanis/monitoring');
+    expect(tuHrefs).not.toContain('/modul/epoint');
+    expect(tuHrefs).not.toContain('/modul/presta');
   });
 
   it('membatasi role Siswa ke Beranda Siswa, Pengaturan Akun, dan portal SSO yang tersaring hak akses', () => {

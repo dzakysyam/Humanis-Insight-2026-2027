@@ -270,7 +270,7 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
 
 /**
  * Saring navigasi berdasarkan role pengguna.
- * Kepala Sekolah memakai struktur 4 grup sesuai desain navbar Kepala Sekolah.
+ * Kepala Sekolah memakai struktur 3 grup terpadu sesuai desain navbar terbaru.
  */
 export function visibleNavGroups(roles: readonly RoleKey[]): NavGroup[] {
   const source = roles.includes('KEPALA_SEKOLAH') ? KEPALA_SEKOLAH_GROUPS : GENERAL_GROUPS;
