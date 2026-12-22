@@ -47,11 +47,10 @@ describe('kebijakan otorisasi', () => {
     expect(evaluateAction(['KEPALA_SEKOLAH'], 'HUMANIS', 'MODULE_ACCESS').allowed).toBe(true);
   });
 
-  it('tidak memberi akses modul hanya karena role punya modul yang sama', () => {
-    // Kepala Sekolah dan Admin punya daftar modul sama, tetapi tiap role
-    // tetap dinilai berdasarkan daftar modul role itu sendiri.
-    const asHeadmaster = evaluateModuleAccess(['ADMIN'], 'ERAPORT');
-    expect(asHeadmaster.allowed).toBe(false);
+  it('memberi akses super admin ERAPORT kepada ADMIN_IT dan KEPALA_SEKOLAH sesuai pembaruan CR-003, sementara SISWA tetap ditolak', () => {
+    expect(evaluateModuleAccess(['ADMIN_IT'], 'ERAPORT').allowed).toBe(true);
+    expect(evaluateModuleAccess(['KEPALA_SEKOLAH'], 'ERAPORT').allowed).toBe(true);
+    expect(evaluateModuleAccess(['SISWA'], 'ERAPORT').allowed).toBe(false);
   });
 
   it('mendeskripsikan seluruh modul beserta alasan penolakan', () => {

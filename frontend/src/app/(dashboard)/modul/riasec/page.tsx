@@ -15,13 +15,13 @@ export default async function RiasecModulePage() {
   }
   const allowed =
     user.roles.includes('KEPALA_SEKOLAH') ||
-    user.roles.includes('ADMIN') ||
+    user.roles.includes('ADMIN_IT') ||
     user.roles.includes('BK');
   if (!allowed) {
     redirect('/dashboard');
   }
 
-  const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN_IT');
   const launcher = resolveLauncherRegistry().RIASEC;
 
   return (

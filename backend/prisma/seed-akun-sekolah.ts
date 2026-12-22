@@ -19,7 +19,7 @@ const Akun = z
     username: z.string().regex(/^[a-z0-9._@-]{3,80}$/),
     namaPenggunaLama: z.string().optional(),
     nama: z.string().min(2).max(120),
-    peran: z.array(z.enum(['KEPALA_SEKOLAH', 'ADMIN', 'BK', 'GURU', 'TATA_USAHA', 'SISWA'])),
+    peran: z.array(z.enum(['KEPALA_SEKOLAH', 'ADMIN_IT', 'BK', 'GURU', 'TATA_USAHA', 'SISWA'])),
     aplikasiAsal: z.string(),
     aktif: z.boolean(),
     passwordHash: z.string().regex(/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/, 'passwordHash harus hash scrypt format Humanis'),

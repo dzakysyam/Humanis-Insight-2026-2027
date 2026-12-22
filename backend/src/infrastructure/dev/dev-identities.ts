@@ -23,7 +23,7 @@ export const DEV_IDENTITIES: Readonly<
     nip: '9000000000000001',
     displayName: 'Demo Kepala Sekolah',
   },
-  ADMIN: {
+  ADMIN_IT: {
     id: 'demo-user-admin',
     nip: '9000000000000002',
     displayName: 'Demo Admin',

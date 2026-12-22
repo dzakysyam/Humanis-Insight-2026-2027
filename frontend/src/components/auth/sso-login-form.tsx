@@ -382,7 +382,7 @@ export function SsoLoginForm({
                         setIdentifier(event.target.value);
                         if (error) setError(null);
                       }}
-                      placeholder="NIP, NISN, atau nama pengguna sekolah"
+                      placeholder="NIP / NISN / Username"
                       className="sso-text-input"
                     />
                   </div>
@@ -399,7 +399,7 @@ export function SsoLoginForm({
                     value={password}
                     required
                     tabIndex={isRequestMode ? -1 : 0}
-                    placeholder="Masukkan kata sandi akun sekolah"
+                    placeholder="Masukkan kata sandi"
                     onChange={(next) => {
                       setPassword(next);
                       if (error) setError(null);

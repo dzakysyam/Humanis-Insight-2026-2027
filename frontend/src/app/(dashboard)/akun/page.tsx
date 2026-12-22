@@ -26,7 +26,7 @@ export default async function AccountSettingsPage({
     redirect('/masuk');
   }
 
-  const canManageSystem = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const canManageSystem = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN_IT');
   let overview = null;
   let accounts = null;
   if (canManageSystem) {

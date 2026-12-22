@@ -40,7 +40,7 @@ type RoleMeta = {
   readonly defaultTags: readonly string[];
 };
 
-const STAFF_ROLE_ORDER: readonly RoleKey[] = ['KEPALA_SEKOLAH', 'ADMIN', 'TATA_USAHA', 'BK', 'GURU'];
+const STAFF_ROLE_ORDER: readonly RoleKey[] = ['KEPALA_SEKOLAH', 'ADMIN_IT', 'TATA_USAHA', 'BK', 'GURU'];
 
 const ROLE_META: Readonly<Record<Exclude<RoleKey, 'SISWA'>, RoleMeta>> = {
   KEPALA_SEKOLAH: {
@@ -51,7 +51,7 @@ const ROLE_META: Readonly<Record<Exclude<RoleKey, 'SISWA'>, RoleMeta>> = {
     bio: 'Memimpin tata kelola dan memantau kinerja lintas bidang.',
     defaultTags: ['Pimpinan', 'Humanis'],
   },
-  ADMIN: {
+  ADMIN_IT: {
     order: 2,
     tone: 2,
     displayName: 'Admin Sistem',

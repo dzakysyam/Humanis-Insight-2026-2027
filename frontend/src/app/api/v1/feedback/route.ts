@@ -129,7 +129,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: { message: 'Role Anda tidak memiliki akses ke bidang ini.' } }, { status: 403 });
   }
 
-  const isHead = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const isHead = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN_IT');
   const category = isHead ? parsed.data.category : 'BALASAN';
   const record: FieldFeedbackRecord = {
     id: randomUUID(),

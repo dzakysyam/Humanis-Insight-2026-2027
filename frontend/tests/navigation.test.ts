@@ -34,7 +34,7 @@ describe('navigasi berbasis role', () => {
   });
 
   it('memisahkan hak akses navigasi Admin dari Guru, BK, dan Tata Usaha', () => {
-    const adminHrefs = allHrefs(['ADMIN']);
+    const adminHrefs = allHrefs(['ADMIN_IT']);
     expect(adminHrefs).toContain('/akun');
     expect(adminHrefs).toContain('/modul/tata_usaha');
     expect(adminHrefs).toContain('/modul/alumni');

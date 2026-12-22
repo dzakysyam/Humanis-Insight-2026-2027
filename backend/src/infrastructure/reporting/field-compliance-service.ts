@@ -73,7 +73,7 @@ export class FieldComplianceService {
   async overview(sessionToken: string | undefined): Promise<{ readonly generatedAt: string; readonly fields: FieldCompliance[] }> {
     const user = await this.sessionProvider.resolve(sessionToken);
     if (!user) throw new NotAuthenticatedError('Sesi tidak dikenali.');
-    if (!canDecideFieldReport(user.roles) && !user.roles.includes('ADMIN')) {
+    if (!canDecideFieldReport(user.roles) && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError('ACCESS_DENIED', 'Status kepatuhan laporan bidang hanya untuk Kepala Sekolah dan Admin.');
     }
     return { generatedAt: this.clock().toISOString(), fields: await this.compute() };

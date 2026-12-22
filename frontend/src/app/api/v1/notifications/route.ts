@@ -25,7 +25,7 @@ export async function GET() {
 
   const token = await getSessionToken();
   const services = getServices();
-  const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN_IT');
 
   const [overview, snapshots] = await Promise.all([
     user.roles.includes('SISWA')

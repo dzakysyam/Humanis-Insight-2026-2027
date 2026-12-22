@@ -144,7 +144,7 @@ const KEPALA_SEKOLAH_GROUPS: readonly NavGroup[] = [
   },
 ];
 
-const GENERAL_STAFF_ROLES: readonly RoleKey[] = ['ADMIN', 'BK', 'GURU', 'TATA_USAHA'];
+const GENERAL_STAFF_ROLES: readonly RoleKey[] = ['ADMIN_IT', 'BK', 'GURU', 'TATA_USAHA'];
 
 const GENERAL_GROUPS: readonly NavGroup[] = [
   {
@@ -180,7 +180,7 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         description: 'Ringkasan real-time administrasi dan keuangan SENTRA Tata Usaha.',
         icon: 'folder',
         moduleKey: 'TATA_USAHA',
-        visibleTo: ['TATA_USAHA', 'ADMIN'],
+        visibleTo: ['TATA_USAHA', 'ADMIN_IT'],
       },
       {
         label: 'Dashboard Tracer Study',
@@ -188,7 +188,7 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         description: 'Statistik agregat Tracer Study terhubung langsung untuk BK.',
         icon: 'graduation',
         moduleKey: 'ALUMNI',
-        visibleTo: ['BK', 'ADMIN'],
+        visibleTo: ['BK', 'ADMIN_IT'],
       },
       {
         label: 'Dashboard E-Point',
@@ -196,7 +196,7 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         description: 'Pantauan real-time poin kedisiplinan dan prestasi siswa.',
         icon: 'medal',
         moduleKey: 'EPOINT',
-        visibleTo: ['BK', 'GURU', 'ADMIN'],
+        visibleTo: ['BK', 'GURU', 'ADMIN_IT'],
       },
       {
         label: 'Dashboard Presta',
@@ -204,7 +204,7 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         description: 'Ringkasan real-time presensi QR dan kehadiran harian.',
         icon: 'check',
         moduleKey: 'PRESTA',
-        visibleTo: ['GURU', 'ADMIN'],
+        visibleTo: ['GURU', 'ADMIN_IT'],
       },
       {
         label: 'Dashboard RIASEC',
@@ -212,7 +212,7 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         description: 'Hasil asesmen minat bakat siswa untuk BK & Admin.',
         icon: 'chart',
         moduleKey: 'RIASEC',
-        visibleTo: ['BK', 'ADMIN'],
+        visibleTo: ['BK', 'ADMIN_IT'],
       },
     ],
   },
@@ -254,7 +254,7 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         description: 'Pengaturan akun, keamanan, dan sistem sesuai hak akses peran Anda.',
         icon: 'settings',
         moduleKey: null,
-        visibleTo: ['ADMIN', 'BK', 'GURU', 'TATA_USAHA', 'SISWA'],
+        visibleTo: ['ADMIN_IT', 'BK', 'GURU', 'TATA_USAHA', 'SISWA'],
       },
       {
         label: 'SSO SMK Tiara Nusa One',
@@ -262,7 +262,7 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         description: 'Portal SSO lintas website sesuai hak akses peran Anda.',
         icon: 'sso',
         moduleKey: null,
-        visibleTo: ['ADMIN', 'BK', 'GURU', 'TATA_USAHA', 'SISWA'],
+        visibleTo: ['ADMIN_IT', 'BK', 'GURU', 'TATA_USAHA', 'SISWA'],
       },
     ],
   },

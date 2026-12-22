@@ -17,7 +17,7 @@ import { ROLE_KEYS, type RoleKey } from '../../src/domain/identity/role';
  */
 const EXPECTED: Record<RoleKey, readonly ModuleKey[]> = {
   KEPALA_SEKOLAH: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA', 'ERAPORT'],
-  ADMIN: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA'],
+  ADMIN_IT: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA', 'ERAPORT'],
   BK: ['HUMANIS', 'EPOINT', 'ALUMNI', 'RIASEC', 'ERAPORT', 'PRESTA'],
   GURU: ['HUMANIS', 'ERAPORT', 'EPOINT', 'PRESTA'],
   TATA_USAHA: ['TATA_USAHA', 'HUMANIS'],
@@ -40,11 +40,13 @@ describe('matriks akses modul', () => {
     }
   });
 
-  it('memberi Eraport kepada Kepala Sekolah, BK, dan Guru tetapi tidak kepada Admin', () => {
+  it('memberi Eraport kepada Kepala Sekolah, Admin IT, BK, dan Guru tetapi tidak kepada Siswa', () => {
     expect(canAccessModule('KEPALA_SEKOLAH', 'ERAPORT')).toBe(true);
-    expect(canAccessModule('ADMIN', 'ERAPORT')).toBe(false);
+    expect(canAccessModule('ADMIN_IT', 'ERAPORT')).toBe(true);
     expect(canAccessModule('BK', 'ERAPORT')).toBe(true);
     expect(canAccessModule('GURU', 'ERAPORT')).toBe(true);
+    expect(canAccessModule('SISWA', 'ERAPORT')).toBe(false);
+    expect(canAccessModule('TATA_USAHA', 'ERAPORT')).toBe(false);
   });
 
   it('tidak memberi modul di luar daftar sekolah', () => {
@@ -55,15 +57,14 @@ describe('matriks akses modul', () => {
     expect(canAccessModule('TATA_USAHA', 'EPOINT')).toBe(false);
   });
 
-  it('memisahkan daftar modul Kepala Sekolah dan Admin dari kewenangan operasional', () => {
-    // Daftar modul boleh sama. Kesamaan daftar tidak berarti akses CRUD sama.
-    expect(hasIdenticalModuleList('KEPALA_SEKOLAH', 'ADMIN')).toBe(false);
+  it('memisahkan daftar modul super admin dari kewenangan operasional role lain', () => {
+    expect(hasIdenticalModuleList('KEPALA_SEKOLAH', 'ADMIN_IT')).toBe(true);
     expect(hasIdenticalModuleList('KEPALA_SEKOLAH', 'BK')).toBe(false);
     expect(hasIdenticalModuleList('KEPALA_SEKOLAH', 'GURU')).toBe(false);
   });
 
   it('menghitung jumlah pasangan yang disahkan', () => {
-    expect(CONFIRMED_MODULE_GRANT_COUNT).toBe(26);
+    expect(CONFIRMED_MODULE_GRANT_COUNT).toBe(27);
     expect(CONFIRMED_MODULE_GRANT_COUNT).toBe(
       Object.values(EXPECTED).reduce((total, modules) => total + modules.length, 0),
     );
@@ -77,9 +78,8 @@ describe('matriks akses modul', () => {
     expect(combined).not.toContain('ALUMNI');
   });
 
-  it('tidak menambah role otomatis dari daftar modul yang sama', () => {
-    // Admin tidak otomatis menjadi Kepala Sekolah hanya karena daftar modusnya sama.
-    const adminModules = listAccessibleModules(['ADMIN']);
-    expect(adminModules.sort()).toEqual([...EXPECTED.ADMIN].sort());
+  it('memastikan daftar modul ADMIN_IT sesuai matriks super admin', () => {
+    const adminModules = listAccessibleModules(['ADMIN_IT']);
+    expect(adminModules.sort()).toEqual([...EXPECTED.ADMIN_IT].sort());
   });
 });

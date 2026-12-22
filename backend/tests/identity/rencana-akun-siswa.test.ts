@@ -15,7 +15,7 @@ const siswa = [
 ];
 const akun = [
   { id: 'u1', username: '2627.10.001.0001', studentId: '2627.10.001.0001', displayName: 'Siswa Sintetis A', roles: ['SISWA'] },
-  { id: 'u2', username: 'admin.presta', studentId: null, displayName: 'Admin', roles: ['ADMIN'] },
+  { id: 'u2', username: 'admin.presta', studentId: null, displayName: 'Admin', roles: ['ADMIN_IT'] },
   { id: 'u3', username: 'sekretaris.lama', studentId: null, displayName: 'Siswa Lama Tanpa Nis', roles: ['SISWA'] },
 ];
 

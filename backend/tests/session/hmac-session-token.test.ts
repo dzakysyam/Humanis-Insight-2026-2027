@@ -52,7 +52,7 @@ describe('token sesi bertanda tangan', () => {
     const token = signSessionToken(payload(), secret);
     const [body, signature] = token.split('.');
     const forgedBody = Buffer.from(
-      JSON.stringify(payload({ roles: ['ADMIN'] })),
+      JSON.stringify(payload({ roles: ['ADMIN_IT'] })),
     ).toString('base64url');
 
     expect(verifySessionToken(`${forgedBody}.${signature}`, secret, now)).toBeNull();

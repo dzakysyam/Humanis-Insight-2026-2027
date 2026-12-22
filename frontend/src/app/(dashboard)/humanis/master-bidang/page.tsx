@@ -9,7 +9,7 @@ export default async function MasterBidangPage() {
   const user = await getCurrentUser();
   if (!user) return null;
   if (user.roles.includes('SISWA')) redirect('/siswa');
-  if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) notFound();
+  if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) notFound();
 
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;

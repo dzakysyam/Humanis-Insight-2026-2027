@@ -22,7 +22,7 @@ export default async function PengaturanPage() {
     redirect('/siswa');
   }
 
-  if (!user.roles.includes('ADMIN') && !user.roles.includes('KEPALA_SEKOLAH')) {
+  if (!user.roles.includes('ADMIN_IT') && !user.roles.includes('KEPALA_SEKOLAH')) {
     notFound();
   }
 

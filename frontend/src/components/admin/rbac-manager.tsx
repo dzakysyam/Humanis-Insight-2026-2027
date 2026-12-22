@@ -383,7 +383,7 @@ export function RbacManager({
                           const active = account.roles.includes(role);
                           const lockStudent = isStudentAccount && role !== 'SISWA';
                           const lockStaffStudent = !isStudentAccount && role === 'SISWA';
-                          const lockSelfAdmin = isSelf && role === 'ADMIN';
+                          const lockSelfAdmin = isSelf && role === 'ADMIN_IT';
                           const btnDisabled =
                             disabled || lockStudent || lockStaffStudent || lockSelfAdmin;
 

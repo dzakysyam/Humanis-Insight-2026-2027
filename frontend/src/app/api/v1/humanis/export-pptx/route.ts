@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   if (!user) {
     return NextResponse.json({ error: { message: 'Sesi tidak ditemukan.' } }, { status: 401 });
   }
-  if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+  if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
     return NextResponse.json(
       { error: { message: 'Hanya Kepala Sekolah atau Admin yang dapat mengunduh presentasi laporan.' } },
       { status: 403 },

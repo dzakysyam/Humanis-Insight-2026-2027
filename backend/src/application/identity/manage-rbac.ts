@@ -28,7 +28,7 @@ export class ManageRbac {
     if (!user) {
       throw new NotAuthenticatedError('Sesi tidak dikenali.');
     }
-    if (!user.roles.includes('ADMIN') && !user.roles.includes('KEPALA_SEKOLAH')) {
+    if (!user.roles.includes('ADMIN_IT') && !user.roles.includes('KEPALA_SEKOLAH')) {
       await this.audit.record({
         actorUserId: user.id,
         actorLabel: user.displayName,
@@ -194,7 +194,7 @@ export class ManageRbac {
     }
     if (
       actor.id === input.targetUserId &&
-      !uniqueRoles.includes('ADMIN') &&
+      !uniqueRoles.includes('ADMIN_IT') &&
       !uniqueRoles.includes('KEPALA_SEKOLAH')
     ) {
       throw new ValidationError('Anda tidak dapat mencabut kewenangan pengelolaan dari akun sendiri.');

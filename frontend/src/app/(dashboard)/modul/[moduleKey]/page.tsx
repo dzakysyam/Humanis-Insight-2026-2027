@@ -93,7 +93,7 @@ export default async function ModuleDetailPage({
 
   const launcher =
     normalized !== 'HUMANIS' ? resolveLauncherRegistry()[normalized as LauncherModuleKey] : null;
-  const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN_IT');
   const canDecide = user.roles.includes('KEPALA_SEKOLAH');
   const sourceSystem = MODULE_TO_SOURCE[normalized];
 

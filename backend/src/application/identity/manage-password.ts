@@ -109,7 +109,7 @@ export class ManagePassword {
   async adminReset(sessionToken: string | undefined, userId: string): Promise<{ temporaryPassword: string }> {
     const admin = await this.sessions.resolve(sessionToken);
     if (!admin) throw new NotAuthenticatedError('Sesi tidak dikenali.');
-    if (!admin.roles.includes('ADMIN')) throw new AccessDeniedError('ACCESS_DENIED', 'Hanya Admin yang boleh mereset kata sandi akun lain.');
+    if (!admin.roles.includes('ADMIN_IT')) throw new AccessDeniedError('ACCESS_DENIED', 'Hanya Admin IT yang boleh mereset kata sandi akun lain.');
     if (admin.id === userId) throw new ValidationError('Untuk akun sendiri, pakai menu Ubah kata sandi.');
     const akun = await this.identities.findById(userId);
     if (!akun) throw new NotFoundError('Akun tidak ditemukan.');

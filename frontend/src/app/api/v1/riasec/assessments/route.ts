@@ -82,7 +82,7 @@ export async function GET() {
   }
   const allowed =
     user.roles.includes('KEPALA_SEKOLAH') ||
-    user.roles.includes('ADMIN') ||
+    user.roles.includes('ADMIN_IT') ||
     user.roles.includes('BK');
   if (!allowed) {
     return jsonError('Hanya Kepala Sekolah, Admin, atau Guru BK yang dapat mengakses data RIASEC.', 403);
@@ -136,7 +136,7 @@ export async function POST(request: Request) {
   }
   const isStudent = user.roles.includes('SISWA');
   const isStaff =
-    user.roles.includes('BK') || user.roles.includes('ADMIN') || user.roles.includes('KEPALA_SEKOLAH');
+    user.roles.includes('BK') || user.roles.includes('ADMIN_IT') || user.roles.includes('KEPALA_SEKOLAH');
   if (!isStudent && !isStaff) {
     return jsonError('Asesmen RIASEC hanya untuk siswa atau Guru BK.', 403);
   }

@@ -85,7 +85,7 @@ export default async function ModulPage() {
   // Data nyata: antrean Humanis dan laporan terbaru dari website bidang (tanpa data contoh)
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   const canSeeHumanis = user.roles.some((role) => canAccessModule(role, 'HUMANIS'));
-  const isHead = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const isHead = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN_IT');
   const [overview, snapshots] = await Promise.all([
     canSeeHumanis ? getServices().humanisService.getOverview(token).catch(() => null) : Promise.resolve(null),
     isHead ? getServices().fieldIntegrationInbox.listSnapshots(token).catch(() => []) : Promise.resolve([]),

@@ -21,7 +21,7 @@ export default async function LaporanPage() {
   const services = getServices();
   const accessible = listAccessibleModules(user.roles);
   const registry = listModuleRegistry().filter((entry) => accessible.includes(entry.key));
-  const canViewInbox = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const canViewInbox = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN_IT');
   const canDecide = user.roles.includes('KEPALA_SEKOLAH');
 
   let snapshots: readonly InboxSnapshot[] = [];

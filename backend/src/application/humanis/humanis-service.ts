@@ -94,7 +94,7 @@ export class HumanisService {
     }
 
     const isLeadership =
-      user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+      user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN_IT');
     const canReview = user.roles.includes('KEPALA_SEKOLAH');
     const canManageMasterData = isLeadership;
 
@@ -285,7 +285,7 @@ export class HumanisService {
     readonly requestId?: string;
   }): Promise<HumanisField> {
     const user = await this.requireHumanisUser(input.sessionToken);
-    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError(
         'ACCESS_DENIED',
         'Hanya Kepala Sekolah atau Admin yang dapat menambah master bidang.',
@@ -325,7 +325,7 @@ export class HumanisService {
     readonly requestId?: string;
   }): Promise<HumanisKpi> {
     const user = await this.requireHumanisUser(input.sessionToken);
-    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError(
         'ACCESS_DENIED',
         'Hanya Kepala Sekolah atau Admin yang dapat menambah indikator KPI.',
@@ -403,7 +403,7 @@ export class HumanisService {
     readonly requestId?: string;
   }): Promise<HumanisPeriod> {
     const user = await this.requireHumanisUser(input.sessionToken);
-    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError(
         'ACCESS_DENIED',
         'Hanya Kepala Sekolah atau Admin yang dapat mengubah periode aktif.',
@@ -434,7 +434,7 @@ export class HumanisService {
     readonly requestId?: string;
   }): Promise<HumanisPeriod> {
     const user = await this.requireHumanisUser(input.sessionToken);
-    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError(
         'ACCESS_DENIED',
         'Hanya Kepala Sekolah atau Admin yang dapat menambah periode.',
@@ -464,7 +464,7 @@ export class HumanisService {
     readonly requestId?: string;
   }): Promise<void> {
     const user = await this.requireHumanisUser(input.sessionToken);
-    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError(
         'ACCESS_DENIED',
         'Hanya Kepala Sekolah atau Admin yang dapat menghapus periode.',
@@ -499,7 +499,7 @@ export class HumanisService {
     readonly requestId?: string;
   }): Promise<HumanisField> {
     const user = await this.requireHumanisUser(input.sessionToken);
-    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError(
         'ACCESS_DENIED',
         'Hanya Kepala Sekolah atau Admin yang dapat mengubah master bidang.',
@@ -532,7 +532,7 @@ export class HumanisService {
     readonly requestId?: string;
   }): Promise<void> {
     const user = await this.requireHumanisUser(input.sessionToken);
-    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError(
         'ACCESS_DENIED',
         'Hanya Kepala Sekolah atau Admin yang dapat menghapus master bidang.',
@@ -570,7 +570,7 @@ export class HumanisService {
     readonly requestId?: string;
   }): Promise<HumanisKpi> {
     const user = await this.requireHumanisUser(input.sessionToken);
-    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError(
         'ACCESS_DENIED',
         'Hanya Kepala Sekolah atau Admin yang dapat mengubah indikator KPI.',
@@ -617,7 +617,7 @@ export class HumanisService {
     readonly requestId?: string;
   }): Promise<void> {
     const user = await this.requireHumanisUser(input.sessionToken);
-    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError(
         'ACCESS_DENIED',
         'Hanya Kepala Sekolah atau Admin yang dapat menghapus indikator KPI.',
@@ -659,7 +659,7 @@ export class HumanisService {
     readonly requestId?: string;
   }): Promise<SchoolProfile> {
     const user = await this.requireHumanisUser(input.sessionToken);
-    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN')) {
+    if (!user.roles.includes('KEPALA_SEKOLAH') && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError(
         'ACCESS_DENIED',
         'Hanya Kepala Sekolah atau Admin yang dapat mengubah profil sekolah.',

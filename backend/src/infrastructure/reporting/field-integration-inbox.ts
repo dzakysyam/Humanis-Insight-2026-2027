@@ -308,7 +308,7 @@ export class FieldIntegrationInboxService {
   async listSnapshots(sessionToken: string | undefined): Promise<readonly StoredSnapshot[]> {
     const user = await this.sessionProvider.resolve(sessionToken);
     if (!user) throw new NotAuthenticatedError('Sesi tidak dikenali.');
-    if (!canDecideFieldReport(user.roles) && !user.roles.includes('ADMIN')) {
+    if (!canDecideFieldReport(user.roles) && !user.roles.includes('ADMIN_IT')) {
       throw new AccessDeniedError('ACCESS_DENIED', 'Akses inbox laporan bidang ditolak.');
     }
 

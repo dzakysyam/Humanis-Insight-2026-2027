@@ -67,7 +67,7 @@ export default async function DashboardPage() {
 
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const canViewInbox = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const canViewInbox = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN_IT');
 
   const [humanisOverview, fieldSnapshots, tracerSummary, accountProfile] = await Promise.all([
     accessible.includes('HUMANIS') ? getServices().humanisService.getOverview(token) : Promise.resolve(null),

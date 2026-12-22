@@ -23,7 +23,7 @@ async function main() {
   try {
     const roles = [
       { key: 'KEPALA_SEKOLAH', label: 'Kepala Sekolah' },
-      { key: 'ADMIN', label: 'Administrator' },
+      { key: 'ADMIN_IT', label: 'Administrator' },
       { key: 'BK', label: 'Bimbingan dan Konseling' },
       { key: 'GURU', label: 'Guru' },
       { key: 'TATA_USAHA', label: 'Tata Usaha' },
@@ -64,7 +64,7 @@ async function main() {
         email: 'admin.demo@example.sch.id',
         phone: '(021) 0000-0002 (Data Demo)',
         positionTitle: 'Administrator Sistem',
-        roles: ['ADMIN'],
+        roles: ['ADMIN_IT'],
         ssoProvider: 'INTERNAL_NIP',
         ssoSubject: 'humanis:nip:9000000000000002',
         studentId: null,

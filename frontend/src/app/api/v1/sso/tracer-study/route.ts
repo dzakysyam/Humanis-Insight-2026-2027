@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   }
 
   const tracerBaseUrl = getTracerStudyBaseUrl();
-  const returnTo = user.roles.includes('BK') || user.roles.includes('ADMIN') ? '/verifikasi' : '/';
+  const returnTo = user.roles.includes('BK') || user.roles.includes('ADMIN_IT') ? '/verifikasi' : '/';
   return NextResponse.redirect(
     `${tracerBaseUrl}/api/v1/auth/login?returnTo=${encodeURIComponent(returnTo)}`,
   );

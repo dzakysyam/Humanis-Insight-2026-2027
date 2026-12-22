@@ -79,7 +79,7 @@ export default async function AlumniTracerDashboardPage() {
 
   const initialState = await fetchInitialTracerSummary();
   const isBk = user.roles.includes('BK');
-  const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN');
+  const isExecutive = user.roles.includes('KEPALA_SEKOLAH') || user.roles.includes('ADMIN_IT');
 
   return (
     <div className="space-y-6">
