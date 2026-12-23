@@ -2,7 +2,7 @@
 
 Platform manajemen kinerja dan pusat monitoring Kepala Sekolah SMK Tiara Nusa One berbasis web dengan **SSO internal** dan **RBAC** per role.
 
-## Fitur Tahap 1
+## Fitur 
 
 - **Landing Page & Model 3D Ringan:** Profil 7 Nilai HUMANIS, daftar modul sekolah, dan model 3D interaktif sudut gedung & lapangan SMK Tiara Nusa (HTML5 Canvas murni, tanpa dependensi WebGL berat).
 - **SSO Internal & RBAC 6 Role:** Login berbasis NIP (pegawai) dan NISN (siswa) dengan sesi cookie `HttpOnly` bertanda tangan HMAC-SHA256, rate limiting login, audit log, serta isolasi penuh untuk role **Siswa**.
