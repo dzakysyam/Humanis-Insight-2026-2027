@@ -20,7 +20,7 @@ const EXPECTED: Record<RoleKey, readonly ModuleKey[]> = {
   ADMIN_IT: ['HUMANIS', 'TATA_USAHA', 'RIASEC', 'EPOINT', 'ALUMNI', 'PRESTA', 'ERAPORT'],
   BK: ['HUMANIS', 'EPOINT', 'ALUMNI', 'RIASEC', 'ERAPORT', 'PRESTA'],
   GURU: ['HUMANIS', 'ERAPORT', 'EPOINT', 'PRESTA'],
-  TATA_USAHA: ['TATA_USAHA', 'HUMANIS'],
+  TATA_USAHA: ['TATA_USAHA', 'ALUMNI', 'HUMANIS'],
   SISWA: ['PRESTA'],
 };
 
@@ -64,7 +64,7 @@ describe('matriks akses modul', () => {
   });
 
   it('menghitung jumlah pasangan yang disahkan', () => {
-    expect(CONFIRMED_MODULE_GRANT_COUNT).toBe(27);
+    expect(CONFIRMED_MODULE_GRANT_COUNT).toBe(28);
     expect(CONFIRMED_MODULE_GRANT_COUNT).toBe(
       Object.values(EXPECTED).reduce((total, modules) => total + modules.length, 0),
     );
@@ -75,7 +75,8 @@ describe('matriks akses modul', () => {
     expect(combined).toContain('HUMANIS');
     expect(combined).toContain('ERAPORT');
     expect(combined).toContain('TATA_USAHA');
-    expect(combined).not.toContain('ALUMNI');
+    expect(combined).toContain('ALUMNI');
+    expect(combined).not.toContain('RIASEC');
   });
 
   it('memastikan daftar modul ADMIN_IT sesuai matriks super admin', () => {
