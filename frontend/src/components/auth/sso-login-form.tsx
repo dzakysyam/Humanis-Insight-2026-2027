@@ -253,7 +253,7 @@ export function SsoLoginForm({
                 <span className="text-orange">INSIGHT</span>
               </p>
               <p className="truncate text-[11px] font-medium text-surface/85">
-                SMK Tiara Nusa One &bull; {moduleCount} modul &bull; {storageLabel}
+                SMK Tiara Nusa One &bull; {moduleCount} modul SSO
               </p>
             </div>
           </div>
