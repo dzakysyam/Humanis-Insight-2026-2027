@@ -39,19 +39,6 @@ Platform manajemen kinerja dan pusat monitoring Kepala Sekolah SMK Tiara Nusa On
    ```
    Buka `http://localhost:3000` di browser Anda.
 
-## Akun Demo Lokal (Mode Demo)
-
-Hanya aktif di luar `NODE_ENV=production`. Kata sandi semua akun demo: **`DemoHumanis2026!`**
-
-| Role | Identitas Login | Tujuan Default |
-| --- | --- | --- |
-| Kepala Sekolah | `9000000000000001` (NIP) | `/dashboard` |
-| Admin | `9000000000000002` (NIP) | `/dashboard` |
-| Bimbingan dan Konseling (BK) | `9000000000000003` (NIP) | `/dashboard` |
-| Guru | `9000000000000004` (NIP) | `/dashboard` |
-| Tata Usaha | `9000000000000005` (NIP) | `/dashboard` |
-| Siswa | `9000000001` (NISN) | `/siswa` |
-
 ## Perintah Penting
 
 | Perintah | Fungsi |
