@@ -43,7 +43,7 @@ export function SecurityGuard() {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      const key = e.key.toLowerCase();
+      const key = (e.key ?? "").toLowerCase();
       const mod = e.ctrlKey || e.metaKey;
 
       // F12

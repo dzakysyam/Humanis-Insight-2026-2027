@@ -22,7 +22,7 @@ export function CommandPalette({ items }: { items: readonly PaletteItem[] }) {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      if ((event.ctrlKey || event.metaKey) && (event.key ?? '').toLowerCase() === 'k') {
         event.preventDefault();
         setOpen((prev) => {
           if (!prev) {
