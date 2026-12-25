@@ -48,15 +48,16 @@ export function CommandPalette({ items }: { items: readonly PaletteItem[] }) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) {
-      return items;
+    // Menu utama dan peluncur modul dapat memiliki URL sama tetapi nama berbeda.
+    // Cari juga nama alternatif (mis. Alumni), lalu tampilkan satu tujuan per URL.
+    const matches = new Map<string, PaletteItem>();
+    for (const item of items) {
+      if (matches.has(item.href)) continue;
+      if (!q || [item.label, item.description, item.group].some((text) => text.toLowerCase().includes(q))) {
+        matches.set(item.href, item);
+      }
     }
-    return items.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        item.group.toLowerCase().includes(q),
-    );
+    return [...matches.values()];
   }, [items, query]);
 
   function select(href: string) {

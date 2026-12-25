@@ -149,4 +149,15 @@ describe('Kepatuhan laporan lintas bidang', () => {
     expect(result[0]!.items[0]!.feedback).toBe('Lampirkan bukti tindak lanjut');
     expect(result[0]!.reminderEnabled).toBe(true);
   });
+
+  it('menghitung satu kewajiban per aplikasi dan bulan meski pemetaan berulang', () => {
+    const [bk] = computeFieldCompliance({
+      now: NOW, fields: [{ id: 'bk', code: 'BK', name: 'BK' }], activePeriod: null,
+      kpis: [], submissions: [], snapshots: [], reminderSettings: {},
+      sourceMap: { BK: ['RIASEC', 'TRACER_STUDY', 'RIASEC'] },
+      startMonth: '2026-11', reminderStartDay: 20,
+    });
+    expect(bk!.items).toHaveLength(4);
+    expect(new Set(bk!.items.map(i => i.sourceLabel + i.title)).size).toBe(4);
+  });
 });

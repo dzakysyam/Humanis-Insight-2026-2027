@@ -14,6 +14,7 @@ export function LiveFieldDashboard({
 }) {
   const [state, setState] = useState<LiveFieldSummaryPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -21,16 +22,21 @@ export function LiveFieldDashboard({
       const res = await fetch(`/api/v1/live-field-summary?moduleKey=${encodeURIComponent(moduleKey)}`, {
         cache: 'no-store',
       });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error('Summary request failed');
       const body = (await res.json().catch(() => null)) as { data?: LiveFieldSummaryPayload } | null;
-      if (body?.data) setState(body.data);
+      if (!body?.data) throw new Error('Invalid summary');
+      setState(body.data);
+      setFailed(false);
+    } catch {
+      setState(null);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
   }, [moduleKey]);
 
   useEffect(() => {
-    void load();
+    const initial = window.setTimeout(() => void load(), 0);
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void load();
     }, 30_000);
@@ -39,6 +45,7 @@ export function LiveFieldDashboard({
     };
     document.addEventListener('visibilitychange', onVis);
     return () => {
+      window.clearTimeout(initial);
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVis);
     };
@@ -58,7 +65,7 @@ export function LiveFieldDashboard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-sm font-semibold text-navy">Koneksi Live {title}</p>
-            <p className="mt-1 text-xs text-muted">{state?.message || 'Menunggu koneksi layanan bidang.'}</p>
+            <p className="mt-1 text-xs text-muted">{failed ? 'Gagal memuat ringkasan. Periksa koneksi dan sesi Anda, lalu muat ulang.' : state?.message || 'Menunggu koneksi layanan bidang.'}</p>
           </div>
           <button
             type="button"

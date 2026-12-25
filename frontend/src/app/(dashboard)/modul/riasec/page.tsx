@@ -31,7 +31,10 @@ export default async function RiasecModulePage() {
         description="Pemantauan asesmen minat, bakat, dan pemetaan karier Holland siswa SMK Tiara Nusa One secara real-time."
       >
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge tone="available" label="Terhubung (Aktif SSO OIDC)" />
+          <StatusBadge
+            tone={launcher.targetUrl ? 'available' : 'unavailable'}
+            label={launcher.targetUrl ? 'SSO tersedia' : 'SSO belum tersedia'}
+          />
           {launcher.targetUrl ? (
             <a
               href={launcher.targetUrl}

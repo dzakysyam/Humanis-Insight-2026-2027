@@ -134,7 +134,7 @@ export function computeFieldCompliance(input: ComplianceInput): FieldCompliance[
   return input.fields.map((field) => {
     const items: ComplianceItem[] = [];
     const feedback: FieldFeedback[] = [];
-    const sources = input.sourceMap[field.code] ?? [];
+    const sources = [...new Set(input.sourceMap[field.code] ?? [])];
 
     // KPI periode aktif
     if (input.activePeriod) {

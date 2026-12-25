@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 
 type Item = {
   readonly kind: string;
+  readonly sourceLabel: string;
+  readonly sourceSystem: string | null;
   readonly severity: 'TERLAMBAT' | 'REVISI' | 'BELUM';
   readonly title: string;
   readonly detail: string;
@@ -62,13 +64,14 @@ export function FieldCompliancePanel() {
   }, []);
 
   useEffect(() => {
-    void load();
+    const initial = window.setTimeout(() => void load(), 0);
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void load();
     }, POLL_MS);
     const onVisible = () => document.visibilityState === 'visible' && void load();
     document.addEventListener('visibilitychange', onVisible);
     return () => {
+      window.clearTimeout(initial);
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
@@ -143,7 +146,10 @@ export function FieldCompliancePanel() {
                 <ul className="space-y-2">
                   {field.items.map((item, i) => (
                     <li key={`${item.kind}-${i}`} className="rounded-md border border-line bg-surface p-2.5">
-                      <p className="text-xs font-semibold text-ink">{item.title}</p>
+                      <p className="text-xs font-semibold text-ink">
+                        {item.sourceSystem && <span className="mr-2 text-navy">{item.sourceLabel}</span>}
+                        {item.title}
+                      </p>
                       <p className="mt-0.5 text-[11px] text-muted">{item.detail}</p>
                       {item.feedback ? (
                         <p className="mt-1.5 border-l-2 border-line pl-2 text-[11px] text-ink">{item.feedback}</p>

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { canAccessModule, isModuleKey } from '@humanis/backend';
 import { resolveLauncherRegistry } from '@/lib/server/app-launcher';
 import { getServices } from '@/lib/server/services';
@@ -24,6 +25,20 @@ export type LiveFieldSummaryPayload = {
   readonly chartData: readonly { readonly label: string; readonly value: number }[];
   readonly message?: string;
 };
+
+const count = z.number().int().nonnegative();
+const riasecSummary = z.object({
+  data: z.object({
+    periodLabel: z.string().trim().min(1),
+    totalSiswa: count,
+    sudahAsesmen: count,
+    belumAsesmen: count,
+    participationPct: z.number().min(0).max(100),
+    classCount: count,
+    typeCounts: z.object({ R: count, I: count, A: count, S: count, E: count, C: count }),
+  }).refine((d) => d.totalSiswa === d.sudahAsesmen + d.belumAsesmen
+    && Object.values(d.typeCounts).reduce((sum, n) => sum + n, 0) === d.sudahAsesmen),
+});
 
 const formatRp = (n: number) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
@@ -290,25 +305,27 @@ export async function GET(request: Request) {
 
   if (rawKey === 'RIASEC') {
     const base = originOf(launcher.RIASEC.targetUrl, 'https://riasec-smktn.vercel.app');
+    let message = 'Koneksi ke RIASEC gagal. Coba muat ulang.';
     try {
       const res = await fetch(`${base}/api/v1/integrations/summary`, {
         headers,
         cache: 'no-store',
-        signal: AbortSignal.timeout(8500),
+        signal: AbortSignal.timeout(15000),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = (await res.json()) as {
-        data: {
-          periodLabel: string;
-          totalSiswa: number;
-          sudahAsesmen: number;
-          belumAsesmen: number;
-          participationPct: number;
-          typeCounts: { R: number; I: number; A: number; S: number; E: number; C: number };
-          classCount: number;
-        };
-      };
-      const d = json.data;
+      const json: unknown = await res.json().catch(() => null);
+      if (!res.ok) {
+        const code = json && typeof json === 'object' && 'code' in json ? json.code : null;
+        if (res.status === 401 || res.status === 403 || code === 'OIDC_CONFIG' || code === 'JWKS_UNAVAILABLE') {
+          message = 'Autentikasi layanan RIASEC gagal. Minta admin memeriksa konfigurasi SSO kedua aplikasi.';
+        } else if (code === 'DATA_UNAVAILABLE') {
+          message = 'RIASEC tidak dapat membaca data siswa. Minta admin memeriksa koneksi dan izin basis data.';
+        } else {
+          message = `Ringkasan RIASEC belum tersedia (HTTP ${res.status}). Coba muat ulang.`;
+        }
+        throw new Error('RIASEC upstream');
+      }
+      message = 'Format atau jumlah data dari RIASEC tidak sesuai. Ringkasan belum dapat ditampilkan.';
+      const { data: d } = riasecSummary.parse(json);
       const payload: LiveFieldSummaryPayload = {
         status: 'available',
         moduleKey: rawKey,
@@ -320,7 +337,7 @@ export async function GET(request: Request) {
           { label: 'Belum Asesmen', value: String(d.belumAsesmen), sub: 'Perlu tindak lanjut BK' },
           {
             label: 'Tipe Terbanyak',
-            value:
+            value: d.sudahAsesmen === 0 ? '—' :
               (['R', 'I', 'A', 'S', 'E', 'C'] as ('R' | 'I' | 'A' | 'S' | 'E' | 'C')[]).sort(
                 (a, b) => (d.typeCounts[b] ?? 0) - (d.typeCounts[a] ?? 0),
               )[0] ?? '-',
@@ -340,7 +357,10 @@ export async function GET(request: Request) {
         ],
       };
       return NextResponse.json({ data: payload }, { headers: { 'cache-control': 'no-store' } });
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.name === 'TimeoutError') {
+        message = 'RIASEC belum merespons dalam 15 detik. Coba muat ulang.';
+      }
       return NextResponse.json({
         data: {
           status: 'unavailable',
@@ -352,7 +372,7 @@ export async function GET(request: Request) {
           chartUnit: 'siswa',
           chartColor: '#0b5146',
           chartData: [],
-          message: 'Layanan RIASEC sedang tidak terjangkau.',
+          message,
         } satisfies LiveFieldSummaryPayload,
       });
     }
