@@ -2,6 +2,7 @@ import { EkosistemMarquee } from '@/components/ekosistem-marquee';
 import Link from 'next/link';
 import { HUMANIS_VALUES, listModuleRegistry } from '@humanis/backend';
 import { LandingSnapShell } from '@/components/landing/landing-snap-shell';
+import { LandingSkeletonOverlay } from '@/components/landing/landing-skeleton';
 import { ScrollExpand } from '@/components/landing/scroll-expand';
 import { SchoolFooter } from '@/components/landing/school-footer';
 import { StrukturSekolahRail } from '@/components/landing/struktur-sekolah-rail';
@@ -61,6 +62,7 @@ export default async function LandingPage() {
 
   return (
     <LandingSnapShell>
+      <LandingSkeletonOverlay label="Memuat pratinjau Humanis Insight" />
       {/* Slide 1: Hero Full-Bleed ScrollExpand dengan Foto Sekolah */}
       <section id="tentang" className="relative w-full">
         <ScrollExpand
