@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ModuleKey } from '@humanis/backend';
 import type { LiveFieldSummaryPayload } from '@/app/api/v1/live-field-summary/route';
 import ActivityRibbon from '@/components/ui/activity-ribbon';
+import { LiveFieldDashboardSkeleton } from '@/components/ui/dashboard-skeletons';
 
 export function LiveFieldDashboard({
   moduleKey,
@@ -52,11 +53,7 @@ export function LiveFieldDashboard({
   }, [load]);
 
   if (loading && !state) {
-    return (
-      <div className="rounded-2xl border border-line bg-surface p-5">
-        <p className="text-sm text-muted">Menarik data real-time dari {title}...</p>
-      </div>
-    );
+    return <LiveFieldDashboardSkeleton />;
   }
 
   if (!state || state.status !== 'available') {
