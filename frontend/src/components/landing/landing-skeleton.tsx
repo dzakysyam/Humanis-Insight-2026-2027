@@ -7,8 +7,8 @@ export function LandingSkeletonOverlay({ label = "Memuat pratinjau Humanis Insig
 
   useEffect(() => {
     const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t1 = window.setTimeout(() => setPhase("fading"), reduce ? 200 : 550);
-    const t2 = window.setTimeout(() => setPhase("hidden"), reduce ? 350 : 850);
+    const t1 = window.setTimeout(() => setPhase("fading"), reduce ? 120 : 240);
+    const t2 = window.setTimeout(() => setPhase("hidden"), reduce ? 240 : 440);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);

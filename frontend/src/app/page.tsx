@@ -9,7 +9,7 @@ import { StrukturSekolahRail } from '@/components/landing/struktur-sekolah-rail'
 import { StatusBadge } from '@/components/ui/status-badge';
 import { getServices } from '@/lib/server/services';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 const VALUE_ACCENT_CLASSES = [
   'bg-blue/50 text-navy',
