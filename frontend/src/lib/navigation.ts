@@ -262,7 +262,7 @@ const GENERAL_GROUPS: readonly NavGroup[] = [
         description: 'Portal SSO lintas website sesuai hak akses peran Anda.',
         icon: 'sso',
         moduleKey: null,
-        visibleTo: ['ADMIN_IT', 'BK', 'GURU', 'TATA_USAHA', 'SISWA'],
+        visibleTo: ['SISWA'],
       },
     ],
   },
