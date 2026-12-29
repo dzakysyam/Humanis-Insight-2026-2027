@@ -42,12 +42,18 @@ export default async function LaporanPage() {
         title="Pusat Laporan"
         description="Pelaporan berkala untuk modul yang dapat diakses Anda serta kotak masuk laporan lintas bidang"
       >
-        {canViewInbox ? (
+        <a
+          href="/api/v1/humanis/export-pptx"
+          className="inline-flex items-center gap-2 rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-cream shadow-sm transition hover:bg-navy/90"
+        >
+          Unduh Presentasi (.pptx)
+        </a>
+        {accessible.includes('HUMANIS') ? (
           <a
-            href="/api/v1/humanis/export-pptx"
-            className="inline-flex items-center gap-2 rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-cream shadow-sm transition hover:bg-navy/90"
+            href="/api/v1/humanis/export-xlsx?format=xlsx"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-cream"
           >
-            Unduh Presentasi (.pptx)
+            Unduh Excel (.xlsx)
           </a>
         ) : null}
       </PageHeader>

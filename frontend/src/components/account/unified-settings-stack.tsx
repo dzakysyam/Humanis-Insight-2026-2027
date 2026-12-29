@@ -35,6 +35,7 @@ type StackNode =
 export function UnifiedSettingsStack({
   initialProfile,
   canManageSystem,
+  canResetPassword = true,
   initialOverview,
   initialAccounts,
   currentUserId,
@@ -42,6 +43,7 @@ export function UnifiedSettingsStack({
 }: {
   initialProfile: AccountProfile;
   canManageSystem: boolean;
+  canResetPassword?: boolean;
   initialOverview: HumanisOverviewPayload | null;
   initialAccounts: RbacAccounts | null;
   currentUserId: string;
@@ -318,7 +320,11 @@ export function UnifiedSettingsStack({
             title="Kelola User & Akses"
             description="Kelola akun pengguna, pemetaan SSO internal, penugasan role, dan matriks akses modul."
           />
-          <RbacManager initialAccounts={initialAccounts} currentUserId={currentUserId} />
+          <RbacManager
+            initialAccounts={initialAccounts}
+            currentUserId={currentUserId}
+            canResetPassword={canResetPassword}
+          />
         </div>
       ) : null}
 

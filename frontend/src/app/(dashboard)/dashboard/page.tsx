@@ -95,6 +95,20 @@ export default async function DashboardPage() {
         title={`Halo, ${user.displayName}`}
         description="Pusat monitoring lintas modul SMK Tiara Nusa One"
       >
+        <a
+          href="/api/v1/humanis/export-pptx"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-navy px-3.5 py-2 text-xs font-semibold text-cream shadow-sm transition hover:bg-navy/90"
+        >
+          Unduh Presentasi (.pptx)
+        </a>
+        {humanisOverview ? (
+          <a
+            href={`/api/v1/humanis/export-xlsx?periodId=${encodeURIComponent(humanisOverview.activePeriod.id)}&format=xlsx`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-cream"
+          >
+            Unduh Excel (.xlsx)
+          </a>
+        ) : null}
         <span className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
           {user.roles.map((role) => ROLE_LABELS[role]).join(', ')}
         </span>

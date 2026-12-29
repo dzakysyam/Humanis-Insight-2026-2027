@@ -46,6 +46,7 @@ export default async function AccountSettingsPage({
     <UnifiedSettingsStack
       initialProfile={profile}
       canManageSystem={canManageSystem}
+      canResetPassword={user.roles.includes('ADMIN_IT')}
       initialOverview={overview}
       initialAccounts={accounts}
       currentUserId={user.id}

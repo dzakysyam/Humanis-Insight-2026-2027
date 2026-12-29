@@ -27,9 +27,11 @@ function notifyStrukturChanged() {
 export function RbacManager({
   initialAccounts,
   currentUserId,
+  canResetPassword = true,
 }: {
   initialAccounts: readonly PublicAccount[];
   currentUserId: string;
+  canResetPassword?: boolean;
 }) {
   const [accounts, setAccounts] = useState<readonly PublicAccount[]>(initialAccounts);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -39,14 +41,99 @@ export function RbacManager({
   const [konfirmasiReset, setKonfirmasiReset] = useState<string | null>(null);
   const [sandiSementara, setSandiSementara] = useState<{ nama: string; sandi: string } | null>(null);
 
+  // Impor Massal Excel/CSV (Direkomendasikan)
+  const [showImportPanel, setShowImportPanel] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
+  const [importPreview, setImportPreview] = useState<{
+    fileName: string;
+    totalValid: number;
+    totalErrors: number;
+    preview: Array<{
+      displayName: string;
+      identifierKind: 'NIP' | 'NISN';
+      identifier: string;
+      role: RoleKey;
+      className: string | null;
+    }>;
+    errors: Array<{ row: number; message: string }>;
+  } | null>(null);
+
   // Form Tambah User
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newName, setNewName] = useState('');
   const [newIdentifierKind, setNewIdentifierKind] = useState<'NIP' | 'NISN'>('NIP');
   const [newIdentifier, setNewIdentifier] = useState('');
+  const [newClassName, setNewClassName] = useState('');
   const [newRole, setNewRole] = useState<RoleKey>('GURU');
   const [newPassword, setNewPassword] = useState('');
   const [creating, setCreating] = useState(false);
+
+  async function handleBulkImport(mode: 'preview' | 'commit') {
+    if (!importFile) {
+      setFeedback({ tone: 'error', message: 'Pilih file Excel (.xlsx) atau CSV terlebih dahulu.' });
+      return;
+    }
+    setImportBusy(true);
+    setFeedback(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', importFile);
+      fd.append('mode', mode);
+      const res = await fetch('/api/v1/admin/accounts/import', { method: 'POST', body: fd });
+      const body = (await res.json().catch(() => null)) as {
+        data?: {
+          fileName?: string;
+          totalValid?: number;
+          totalErrors?: number;
+          preview?: Array<{
+            displayName: string;
+            identifierKind: 'NIP' | 'NISN';
+            identifier: string;
+            role: RoleKey;
+            className: string | null;
+          }>;
+          errors?: Array<{ row: number; message: string }>;
+          createdCount?: number;
+          skippedCount?: number;
+          accounts?: PublicAccount[];
+        };
+        error?: { message?: string };
+      } | null;
+
+      if (!res.ok || !body?.data) {
+        setFeedback({ tone: 'error', message: body?.error?.message ?? 'Gagal memproses file impor.' });
+        return;
+      }
+
+      if (mode === 'preview') {
+        setImportPreview({
+          fileName: body.data.fileName ?? importFile.name,
+          totalValid: body.data.totalValid ?? 0,
+          totalErrors: body.data.totalErrors ?? 0,
+          preview: body.data.preview ?? [],
+          errors: body.data.errors ?? [],
+        });
+        setFeedback({
+          tone: (body.data.totalErrors ?? 0) > 0 ? 'error' : 'ok',
+          message: `Pratinjau impor selesai: ${body.data.totalValid ?? 0} baris valid, ${body.data.totalErrors ?? 0} bermasalah.`,
+        });
+      } else {
+        if (body.data.accounts && body.data.accounts.length > 0) {
+          setAccounts((prev) => [...prev, ...body.data!.accounts!]);
+          notifyStrukturChanged();
+        }
+        setImportPreview(null);
+        setImportFile(null);
+        setFeedback({
+          tone: 'ok',
+          message: `Impor massal selesai: ${body.data.createdCount ?? 0} akun baru dibuat, ${body.data.skippedCount ?? 0} dilewati.`,
+        });
+      }
+    } finally {
+      setImportBusy(false);
+    }
+  }
 
   async function handleCreateUser(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,6 +148,7 @@ export function RbacManager({
           identifierKind: newIdentifierKind,
           identifier: newIdentifier,
           roles: [newIdentifierKind === 'NISN' ? 'SISWA' : newRole],
+          className: newIdentifierKind === 'NISN' ? newClassName.trim() || null : null,
           password: newPassword,
         }),
       });
@@ -78,6 +166,7 @@ export function RbacManager({
       notifyStrukturChanged();
       setNewName('');
       setNewIdentifier('');
+      setNewClassName('');
       setNewPassword('');
       setShowCreateForm(false);
       setFeedback({
@@ -240,13 +329,130 @@ export function RbacManager({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowCreateForm((v) => !v)}
+              onClick={() => {
+                setShowImportPanel((v) => !v);
+                setShowCreateForm(false);
+              }}
               className="rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-cream hover:bg-navy/90"
             >
-              {showCreateForm ? 'Tutup Form' : '+ Tambah User'}
+              {showImportPanel ? 'Tutup Impor Massal' : 'Impor Massal Excel / CSV (Direkomendasikan)'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowCreateForm((v) => !v);
+                setShowImportPanel(false);
+              }}
+              className="rounded-lg border border-line bg-cream px-3 py-1.5 text-xs font-semibold text-navy hover:bg-line/40"
+            >
+              {showCreateForm ? 'Tutup Form' : '+ Tambah Satuan'}
             </button>
           </div>
         </div>
+
+        {showImportPanel ? (
+          <div className="mt-4 space-y-3 rounded-xl border-2 border-navy/25 bg-cream p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-navy">
+                  Impor Massal Siswa &amp; Pegawai (Excel .xlsx / CSV)
+                </p>
+                <p className="mt-0.5 text-xs text-muted">
+                  Tambahkan banyak akun siswa sekaligus tanpa input satu per satu. Format Excel (.xlsx)
+                  direkomendasikan; CSV juga didukung.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href="/api/v1/admin/accounts/template?format=xlsx"
+                  className="rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-cream hover:bg-navy/90"
+                >
+                  Unduh Template Excel (.xlsx)
+                </a>
+                <a
+                  href="/api/v1/admin/accounts/template?format=csv"
+                  className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-line/30"
+                >
+                  Template CSV
+                </a>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="file"
+                accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                aria-label="Pilih file Excel atau CSV impor akun"
+                onChange={(e) => {
+                  setImportFile(e.target.files?.[0] ?? null);
+                  setImportPreview(null);
+                }}
+                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-ink"
+              />
+              <button
+                type="button"
+                disabled={importBusy || !importFile}
+                onClick={() => void handleBulkImport('preview')}
+                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-navy hover:bg-line/30 disabled:opacity-50"
+              >
+                {importBusy ? 'Memvalidasi...' : 'Pratinjau & Validasi'}
+              </button>
+              <button
+                type="button"
+                disabled={importBusy || !importFile || (importPreview !== null && importPreview.totalValid === 0)}
+                onClick={() => void handleBulkImport('commit')}
+                className="rounded-lg bg-navy px-3.5 py-1.5 text-xs font-semibold text-cream hover:bg-navy/90 disabled:opacity-50"
+              >
+                {importBusy ? 'Menyimpan...' : 'Simpan Impor Massal'}
+              </button>
+            </div>
+
+            {importPreview ? (
+              <div className="space-y-2 text-xs">
+                <p className="font-medium text-ink">
+                  File: <strong>{importPreview.fileName}</strong> · Valid:{' '}
+                  <strong className="text-navy">{importPreview.totalValid}</strong> · Bermasalah:{' '}
+                  <strong className="text-orange">{importPreview.totalErrors}</strong>
+                </p>
+                {importPreview.errors.length > 0 ? (
+                  <ul className="list-disc rounded-lg border border-orange/40 bg-surface p-2.5 pl-6 text-orange">
+                    {importPreview.errors.slice(0, 8).map((err, idx) => (
+                      <li key={idx}>
+                        Baris {err.row}: {err.message}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {importPreview.preview.length > 0 ? (
+                  <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-line bg-cream text-muted">
+                          <th className="px-2.5 py-1.5">Nama</th>
+                          <th className="px-2.5 py-1.5">Identitas</th>
+                          <th className="px-2.5 py-1.5">Role</th>
+                          <th className="px-2.5 py-1.5">Kelas</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line">
+                        {importPreview.preview.slice(0, 10).map((row) => (
+                          <tr key={row.identifier}>
+                            <td className="px-2.5 py-1.5 font-medium text-ink">{row.displayName}</td>
+                            <td className="tabular px-2.5 py-1.5 text-muted">
+                              {row.identifierKind}: {row.identifier}
+                            </td>
+                            <td className="px-2.5 py-1.5 text-ink">{ROLE_LABELS[row.role]}</td>
+                            <td className="px-2.5 py-1.5 text-muted">{row.className ?? '-'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         {showCreateForm ? (
           <form
@@ -309,6 +515,16 @@ export function RbacManager({
               aria-label="Kata sandi awal"
               className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
             />
+            {newIdentifierKind === 'NISN' ? (
+              <input
+                type="text"
+                value={newClassName}
+                onChange={(e) => setNewClassName(e.target.value)}
+                placeholder="Kelas siswa (contoh: XI TJKT 1)"
+                aria-label="Kelas siswa"
+                className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink sm:col-span-2"
+              />
+            ) : null}
             <div className="sm:col-span-2 lg:col-span-5">
               <button
                 type="submit"
@@ -419,7 +635,7 @@ export function RbacManager({
                       >
                         {account.isActive ? 'Aktif' : 'Nonaktif'}
                       </button>
-                      {isSelf ? null : konfirmasiReset === account.id ? (
+                      {isSelf || !canResetPassword ? null : konfirmasiReset === account.id ? (
                         <span className="ml-2 inline-flex items-center gap-1 text-xs">
                           <span className="text-muted">Sudah cek identitas?</span>
                           <button type="button" disabled={disabled} onClick={() => void resetSandi(account)} className="rounded-lg border border-line bg-orange px-2 py-1 font-semibold text-ink">Ya, reset</button>

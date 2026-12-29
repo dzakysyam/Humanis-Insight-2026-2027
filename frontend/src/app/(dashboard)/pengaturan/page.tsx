@@ -36,7 +36,11 @@ export default async function PengaturanPage() {
         description="Kelola akun pengguna, pemetaan SSO internal, penugasan role, dan matriks akses modul."
       />
 
-      <RbacManager initialAccounts={accounts} currentUserId={user.id} />
+      <RbacManager
+        initialAccounts={accounts}
+        currentUserId={user.id}
+        canResetPassword={user.roles.includes('ADMIN_IT')}
+      />
     </>
   );
 }

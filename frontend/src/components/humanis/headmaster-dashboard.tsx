@@ -145,15 +145,21 @@ export function HeadmasterDashboard({
           >
             Unduh Presentasi (.pptx)
           </a>
-          <button
-            type="button"
-            onClick={() => exportRecapCsv(selectedPeriod.label, overview)}
+          <a
+            href={`/api/v1/humanis/export-xlsx?periodId=${encodeURIComponent(selectedPeriod.id)}&format=xlsx`}
             className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-cream"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5" aria-hidden="true">
               <path d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16" />
             </svg>
-            Unduh Excel
+            Unduh Excel (.xlsx)
+          </a>
+          <button
+            type="button"
+            onClick={() => exportRecapCsv(selectedPeriod.label, overview)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-semibold text-muted transition-colors hover:bg-cream hover:text-ink"
+          >
+            CSV
           </button>
           <Link
             href="/humanis/persetujuan"

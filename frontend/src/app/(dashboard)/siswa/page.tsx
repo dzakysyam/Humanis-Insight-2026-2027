@@ -59,6 +59,12 @@ export default async function SiswaPage() {
         title={`Halo, ${user.displayName}`}
         description="Beranda pribadi siswa. Anda hanya dapat melihat informasi yang terhubung dengan akun Anda sendiri."
       >
+        <a
+          href="/api/v1/humanis/export-pptx"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-navy px-3.5 py-2 text-xs font-semibold text-cream shadow-sm transition hover:bg-navy/90"
+        >
+          Unduh Presentasi (.pptx)
+        </a>
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-2">

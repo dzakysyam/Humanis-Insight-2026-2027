@@ -160,7 +160,7 @@ export class ManageRbac {
       studentId: isStudent ? `student-${identifier}` : null,
       className: isStudent ? (input.className?.trim() || null) : null,
       isActive: true,
-      isDemo: true,
+      isDemo: false,
       passwordHash: this.passwordHasher.hash(input.password),
     });
 
