@@ -24,13 +24,19 @@ export function getSharedPgPool(): Pool | null {
       connectionString = raw;
     }
     const isLocal = connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
+    const caCert = process.env.PG_CA_CERT?.replace(/\\n/g, '\n');
     sharedPool = new Pool({
       connectionString,
       max: 1,
       connectionTimeoutMillis: 10_000,
       idleTimeoutMillis: 2_000,
       allowExitOnIdle: true,
-      ssl: isLocal ? undefined : { rejectUnauthorized: false },
+      ssl: isLocal
+        ? undefined
+        : {
+            rejectUnauthorized: process.env.PG_SSL_REJECT_UNAUTHORIZED !== 'false',
+            ...(caCert ? { ca: caCert } : {}),
+          },
     });
   }
   return sharedPool;
